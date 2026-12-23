@@ -1,4 +1,11 @@
+import { pageMetadata } from "@/lib/seo";
 import Footer from "@/components/Footer";
+
+export const metadata = pageMetadata({
+  title: "Shipping",
+  description: "JITTOK shipping and delivery information for orders across India.",
+  path: "/shipping",
+});
 
 export default function ShippingPage() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/StoreImage";
 import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { useCart } from "@/context/CartContext";
 import {

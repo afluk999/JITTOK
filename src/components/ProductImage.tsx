@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/StoreImage";
 import type { ImgHTMLAttributes } from "react";
 
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height"> & { src?: string; width?: number; height?: number };

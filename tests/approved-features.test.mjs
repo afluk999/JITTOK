@@ -66,6 +66,7 @@ function catalog(allowed = true, queryError = null) {
   };
   const service = load("src/lib/productService.ts", {
     "firebase/firestore": fs, "@/lib/firebase": { db: {} },
+    "@/lib/contentService": { resolveCollectionSlug: slug => slug },
     "@/lib/adminAccess": { requireAdmin: async () => { if (!allowed) throw new Error("Admin required"); } },
   });
   return { service, calls };
@@ -117,12 +118,12 @@ test("launch changes at the exact India-time boundary and requires a valid image
   const home = load("src/lib/homePresentation.ts");
   const time = Date.parse("2026-10-04T18:00:00+05:30");
   const value = home.normalizeHomePresentation({ launchEnabled: true, launchAt: "2026-10-04T18:00:00+05:30", launchDesktop: "/launch.png", launchHref: "/collections/new" });
-  assert.equal(home.resolveHero(value, time - 1).desktop, "/hero-slide-1.png");
+  assert.equal(home.resolveHero(value, time - 1).desktop, "/hero/jittok-hero-desktop.jpg");
   assert.equal(home.resolveHero(value, time).desktop, "/launch.png");
   assert.equal(home.resolveHero(value, time).mobile, "/launch.png");
-  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/hero-slide-1.png");
-  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/hero-slide-1.png");
-  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/hero-slide-1.png");
+  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/hero/jittok-hero-desktop.jpg");
+  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/hero/jittok-hero-desktop.jpg");
+  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/hero/jittok-hero-desktop.jpg");
   assert.equal(home.normalizeHomePresentation({ heroHref: "//outside.example", heroDesktop: "javascript:alert(1)" }).heroHref, "/collections");
 });
 
@@ -140,4 +141,13 @@ test("CSV exports quote multiline text and neutralize spreadsheet formulas", () 
   for (const input of ["=1+1", " +123", "@SUM(A1)", "-1+2", "\t=1"]) {
     assert.ok(csvCell(input).startsWith('"\''));
   }
+});
+
+test("Cloudinary photos are resized by Cloudinary, after any saved crop", () => {
+  const { cloudinaryLoader, isCloudinaryImage } = load("src/lib/cloudinaryUrl.ts");
+  const base = "https://res.cloudinary.com/demo/image/upload/";
+  assert.equal(cloudinaryLoader({ src: base + "v1/tee.png", width: 640 }), base + "f_auto,q_auto,c_limit,w_640/v1/tee.png");
+  assert.equal(cloudinaryLoader({ src: base + "tee.png", width: 640 }), base + "f_auto,q_auto,c_limit,w_640/tee.png");
+  assert.equal(cloudinaryLoader({ src: base + "c_crop,w_900/v1/tee.png", width: 640 }), base + "c_crop,w_900/f_auto,q_auto,c_limit,w_640/v1/tee.png");
+  assert.equal(isCloudinaryImage("/hero/jittok-hero-desktop.jpg"), false);
 });

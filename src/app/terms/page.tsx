@@ -1,4 +1,11 @@
+import { pageMetadata } from "@/lib/seo";
 import Footer from "@/components/Footer";
+
+export const metadata = pageMetadata({
+  title: "Terms & Conditions",
+  description: "The terms that apply when you shop with JITTOK.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
