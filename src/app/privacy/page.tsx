@@ -1,60 +1,20 @@
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+import InfoPage from "@/components/InfoPage";
+import { SUPPORT_EMAIL } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Privacy", description: "What information JITTOK collects when you order, and how it is used." };
 
 export default function PrivacyPage() {
-  return (
-    <>
-
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#f6f2eb",
-          padding: "150px 54px 90px",
-          fontFamily: '"Outfit", sans-serif',
-          color: "#111",
-        }}
-      >
-        <div style={{ maxWidth: "860px", margin: "0 auto" }}>
-          <p
-            style={{
-              margin: "0 0 14px",
-              color: "#77736c",
-              fontSize: "12px",
-              fontWeight: 800,
-              letterSpacing: "1.3px",
-              textTransform: "uppercase",
-            }}
-          >
-            JITTOK
-          </p>
-
-          <h1
-            style={{
-              margin: "0 0 32px",
-              fontFamily: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
-              fontSize: "clamp(56px, 7vw, 96px)",
-              lineHeight: 0.9,
-              fontWeight: 400,
-              textTransform: "uppercase",
-            }}
-          >
-            Privacy Policy
-          </h1>
-
-          <p style={{ margin: "0 0 20px", color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            This is a placeholder Privacy Policy for JITTOK. Replace this
-            text with your real policy covering what customer data you
-            collect (name, phone, address), how it's used to process orders,
-            and that it is never sold to third parties.
-          </p>
-
-          <p style={{ margin: 0, color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            Questions about your data? Contact us at
-            jittokoofficial@gmail.com.
-          </p>
-        </div>
-      </main>
-
-      <Footer />
-    </>
-  );
+  return <InfoPage title="Privacy">
+    <h2>What we collect</h2>
+    <p>When you order, we ask for your name, phone number, address, state and pincode, and your email if you choose to give it. We also keep a record of what you ordered.</p>
+    <h2>How we use it</h2>
+    <p>We use these details to confirm, deliver and support your order. We share your name, phone number and address with the courier or production partner who handles it. We do not sell your information.</p>
+    <h2>On your device</h2>
+    <p>Your cart, saved items and recent order IDs are kept in your own browser so you can come back to them. Clearing your browser data removes them.</p>
+    <h2>Services we rely on</h2>
+    <p>Orders are stored with Google Firebase. Conversations happen on WhatsApp, under WhatsApp’s own privacy policy.</p>
+    <h2>Your choices</h2>
+    <p>To see, correct or delete your information, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+  </InfoPage>;
 }

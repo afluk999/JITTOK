@@ -1,59 +1,21 @@
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+import Link from "next/link";
+import InfoPage from "@/components/InfoPage";
+import { SUPPORT_EMAIL } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Terms", description: "The terms for ordering from JITTOK." };
 
 export default function TermsPage() {
-  return (
-    <>
-
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#f6f2eb",
-          padding: "150px 54px 90px",
-          fontFamily: '"Outfit", sans-serif',
-          color: "#111",
-        }}
-      >
-        <div style={{ maxWidth: "860px", margin: "0 auto" }}>
-          <p
-            style={{
-              margin: "0 0 14px",
-              color: "#77736c",
-              fontSize: "12px",
-              fontWeight: 800,
-              letterSpacing: "1.3px",
-              textTransform: "uppercase",
-            }}
-          >
-            JITTOK
-          </p>
-
-          <h1
-            style={{
-              margin: "0 0 32px",
-              fontFamily: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
-              fontSize: "clamp(56px, 7vw, 96px)",
-              lineHeight: 0.9,
-              fontWeight: 400,
-              textTransform: "uppercase",
-            }}
-          >
-            Terms & Conditions
-          </h1>
-
-          <p style={{ margin: "0 0 20px", color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            These are placeholder Terms & Conditions for JITTOK. Replace this
-            text with your actual terms covering site usage, orders, payments,
-            returns, and customer responsibilities.
-          </p>
-
-          <p style={{ margin: 0, color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            If you have questions about these terms, contact us at
-            jittokoofficial@gmail.com before placing an order.
-          </p>
-        </div>
-      </main>
-
-      <Footer />
-    </>
-  );
+  return <InfoPage title="Terms">
+    <h2>Orders</h2>
+    <p>Placing an order on this website sends us a request. The order is accepted when we confirm it with you on WhatsApp. If a size or product is not available, we will tell you and you can choose another or cancel.</p>
+    <h2>Prices and payment</h2>
+    <p>Prices are in Indian rupees. The total, including shipping, is shown before you order. Pay before dispatch for prepaid orders, or pay the courier for cash on delivery, where your pincode allows it.</p>
+    <h2>Delivery and exchanges</h2>
+    <p>Delivery times, charges and size exchanges are on the <Link href="/shipping">shipping and returns page</Link>.</p>
+    <h2>Colours and photos</h2>
+    <p>We photograph products as accurately as we can. Colours can look a little different from one screen to another.</p>
+    <h2>Questions</h2>
+    <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> before you order.</p>
+  </InfoPage>;
 }

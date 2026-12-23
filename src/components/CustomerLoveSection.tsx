@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { DELIVERY_TIME } from "@/lib/site";
 import { ChevronDown, Star } from "lucide-react";
 
 type Review = {
@@ -58,12 +59,12 @@ const faqItems: FaqItem[] = [
   {
     question: "Do you offer Cash on Delivery?",
     answer:
-      "Yes. Cash on Delivery is available for eligible pin codes. Prepaid orders may receive extra shipping benefits.",
+      "Yes. Cash on Delivery is available for eligible pin codes. Prepaid orders ship free.",
   },
   {
     question: "How long does delivery take?",
     answer:
-      "Orders are normally dispatched within 24 hours. Delivery usually takes 3–7 working days depending on your location.",
+      `Delivery takes ${DELIVERY_TIME}. We send your tracking ID on WhatsApp once your order is dispatched.`,
   },
   {
     question: "Can I exchange the size?",

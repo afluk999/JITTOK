@@ -241,9 +241,52 @@ export async function getProducts() {
 }
 
 // Public queries must constrain status: Firestore rules are not result filters.
-export async function getPublicProducts(): Promise<FirebaseProduct[]> {
+async function fetchPublicProducts(): Promise<FirebaseProduct[]> {
   const snapshot = await getDocsFromServer(query(productsCollection, where("status", "in", ["published", "sold-out"])));
   return snapshot.docs.map(item => normaliseProduct({ ...item.data(), id: item.id } as FirebaseProduct));
+}
+
+// Several sections on one page need the catalogue. In the browser they share
+// one read for 30 seconds, which saves Firestore's daily free reads.
+let publicRequest: { value: Promise<FirebaseProduct[]>; expires: number } | null = null;
+export async function getPublicProducts(): Promise<FirebaseProduct[]> {
+  if (typeof window === "undefined") return fetchPublicProducts();
+  if (!publicRequest || publicRequest.expires < Date.now()) {
+    const request = { value: fetchPublicProducts(), expires: Date.now() + 30000 };
+    publicRequest = request;
+    request.value.catch(() => { if (publicRequest === request) publicRequest = null; });
+  }
+  return publicRequest.value;
+}
+
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL"];
+
+// Sizes without repeats and in wearing order, however they were typed in admin.
+export function getProductSizes(product: Pick<FirebaseProduct, "sizes">): string[] {
+  const unique = Array.from(new Set((product.sizes ?? []).map(size => size.trim()).filter(Boolean)));
+  if (unique.length === 0) return ["Free Size"];
+  const rank = (size: string) => { const index = SIZE_ORDER.indexOf(size.toUpperCase()); return index < 0 ? SIZE_ORDER.length : index; };
+  return unique.map((size, index) => ({ size, index }))
+    .sort((a, b) => rank(a.size) - rank(b.size) || a.index - b.index).map(entry => entry.size);
+}
+
+export function isProductSoldOut(product: Pick<FirebaseProduct, "status" | "stock">) {
+  return product.status === "sold-out" || Number(product.stock || 0) <= 0;
+}
+
+export function getProductImage(product: FirebaseProduct, role: "front" | "back") {
+  const settings = [...(product.imageSettings ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const front = settings.find(image => image.role === "front") ?? settings[0];
+  const chosen = role === "front" ? front : settings.find(image => image.role === "back") ?? settings.find(image => image !== front);
+  const url = chosen?.url || product.images?.[role === "front" ? 0 : 1];
+  if (!url) return null;
+  return { url, fit: chosen?.fit ?? "cover", position: `${chosen?.positionX ?? 50}% ${chosen?.positionY ?? 50}%` };
+}
+
+// Some saved descriptions are only a word or two typed as a filler ("Hy").
+export function getProductDescription(product: Pick<FirebaseProduct, "description">) {
+  const text = product.description?.trim() ?? "";
+  return text.length >= 15 ? text : "";
 }
 
 // Products tagged with the collection match directly. Products with NO
@@ -256,6 +299,14 @@ export function productBelongsToCollection(p: FirebaseProduct, slug: string) {
   }
   const label = [p.name, p.slug, p.category].filter(Boolean).join(" ").toLowerCase();
   return new RegExp(`(^|[^a-z])${wanted}([^a-z]|$)`).test(label);
+}
+
+const NAMED_COLLECTIONS = ["ringer", "raglan", "waffle", "polo", "slub", "henley"];
+
+// The saved collection, or the one its name shows ("BLACK WAFFLE" is Waffle).
+export function getProductCollection(product: FirebaseProduct): string {
+  const saved = resolveCollectionSlug(product.collection);
+  return saved || NAMED_COLLECTIONS.find(slug => productBelongsToCollection(product, slug)) || "";
 }
 
 export async function getProductsByCollection(slug: string) {

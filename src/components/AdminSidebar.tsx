@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import {
+  IndianRupee,
   LayoutDashboard,
   Package,
   Receipt,
@@ -18,6 +19,7 @@ const navItems = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: Receipt },
+  { label: "Profit", href: "/admin/profit", icon: IndianRupee },
   { label: "Content", href: "/admin/content", icon: Settings },
 ];
 

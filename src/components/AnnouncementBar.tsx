@@ -1,14 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
-
-const messages = [
-  "EASY RETURNS",
-  "FREE SHIPPING ON PREPAID",
-  "COD AVAILABLE",
-];
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { getHomeContent } from "@/lib/contentService";
+import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
 
 export default function AnnouncementBar() {
+  const still = useReducedMotion();
+  const [messages, setMessages] = useState(DEFAULT_ANNOUNCEMENTS);
+  useEffect(() => { void getHomeContent().then((content) => setMessages(content.announcements)).catch(() => {}); }, []);
+
   return (
     <div
       style={{
@@ -29,7 +30,7 @@ export default function AnnouncementBar() {
       }}
     >
       <motion.div
-        animate={{ x: ["0%", "-50%"] }}
+        animate={still ? undefined : { x: ["0%", "-50%"] }}
         transition={{
           repeat: Infinity,
           duration: 24,
@@ -51,7 +52,7 @@ export default function AnnouncementBar() {
                 alignItems: "center",
                 gap: "22px",
                 paddingRight: "38px",
-                fontSize: "10px",
+                fontSize: "11px",
                 fontWeight: 900,
                 letterSpacing: "1.4px",
                 textTransform: "uppercase",

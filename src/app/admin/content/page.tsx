@@ -12,6 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import AdminHomePresentation from "@/components/AdminHomePresentation";
+import AdminShopSettings from "@/components/AdminShopSettings";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import {
@@ -58,7 +59,12 @@ const SECTION_LABELS: Array<{
 }> = [
   { key: "hero", label: "Hero banner" },
   { key: "jittokLineup", label: "Collection story circles" },
+  { key: "shopLines", label: "Streetwear, Essentials, Utility" },
   { key: "editorial", label: "Promo banner" },
+  { key: "campaign", label: "Campaign banner" },
+  { key: "social", label: "Instagram, WhatsApp, Email buttons" },
+  { key: "gallery", label: "Six photos with Shop now" },
+  { key: "productGrid", label: "Nine product grid" },
   { key: "reels", label: "Instagram Reels" },
   { key: "customerLove", label: "Customer Love" },
   { key: "brandStatement", label: "Brand Statement" },
@@ -922,6 +928,7 @@ export default function AdminContentPage() {
         </header>
 
         <AdminHomePresentation />
+        <AdminShopSettings />
         <Spacer />
         <SettingsBlock
           brandStatement={brandStatement}

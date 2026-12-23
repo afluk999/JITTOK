@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/adminAccess";
-import { defaultHomePresentation, normalizeHomePresentation, type HomePresentation } from "@/lib/homePresentation";
+import { defaultHomePresentation, normalizeHomePresentation, validImageSource, type HomePresentation } from "@/lib/homePresentation";
 import {
   doc,
   getDoc,
@@ -7,6 +7,8 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { defaultCheckoutSettings, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
+import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
 import { signatureProducts } from "@/data/signatureProducts";
 
 export type SocialItem = {
@@ -81,7 +83,27 @@ export type StoreCategoryDefinition = {
   order: number;
 };
 
+/*
+ * The three big homepage categories. Each one gathers one or more
+ * collections, or the Store's accessories when "store" is listed.
+ */
+export type ShopLine = {
+  id: string;
+  name: string;
+  tagline: string;
+  image: string;
+  collections: string[];
+};
+
+// One tile of the six-image homepage gallery.
+export type GalleryItem = { image: string; link: string };
+
 export type HomeSectionVisibility = {
+  campaign?: boolean;
+  shopLines?: boolean;
+  productGrid?: boolean;
+  social?: boolean;
+  gallery?: boolean;
   accessories?: boolean;
   storeBestSellers?: boolean;
   posterStrip?: boolean;
@@ -97,6 +119,14 @@ export type HomeSectionVisibility = {
 
 export type HomeContent = {
   presentation: HomePresentation;
+  checkout: CheckoutSettings;
+  shopLines: ShopLine[];
+  // Empty slots are filled with photos of current products.
+  galleryItems: GalleryItem[];
+  // Wide photo with the JITTOKCULTURE name across it.
+  campaignImage: string;
+  // Short lines that move across the red bar at the top.
+  announcements: string[];
   heroImages: string[];
   editorialImages: string[];
   iconicImages: string[];
@@ -148,6 +178,11 @@ export type HomeContent = {
 };
 
 const defaultSectionVisibility: HomeSectionVisibility = {
+  campaign: true,
+  shopLines: true,
+  productGrid: true,
+  social: true,
+  gallery: true,
   accessories: true,
   storeBestSellers: true,
   posterStrip: true,
@@ -274,8 +309,26 @@ export const defaultStoreCategoriesList: StoreCategoryDefinition[] = [
   { id: "pants-store", name: "Pants", slug: "pants", order: 5 },
 ];
 
+export const defaultShopLines: ShopLine[] = [
+  { id: "streetwear", name: "Streetwear", tagline: "Contrast trims and statement cuts", image: "", collections: ["ringer", "raglan"] },
+  { id: "essentials", name: "Essentials", tagline: "Texture you can wear every day", image: "", collections: ["waffle", "slub", "henley", "polo"] },
+  { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/lookbook/camo-raglan-cap.jpg", collections: ["store"] },
+];
+
+// The founder's own lookbook photos. Admin can swap any of them.
+export const defaultGallery: GalleryItem[] = [
+  "camo-raglan-side", "black-long-sleeve-1", "camo-raglan-front", "black-long-sleeve-2", "camo-raglan-back", "camo-raglan-cap",
+].map((name) => ({ image: `/lookbook/${name}.jpg`, link: "/collections" }));
+
+const DEFAULT_CAMPAIGN_IMAGE = "/lookbook/campaign-car.jpg";
+
 export const defaultHomeContent: HomeContent = {
   presentation: defaultHomePresentation,
+  checkout: defaultCheckoutSettings,
+  shopLines: defaultShopLines,
+  galleryItems: defaultGallery,
+  campaignImage: DEFAULT_CAMPAIGN_IMAGE,
+  announcements: DEFAULT_ANNOUNCEMENTS,
   heroImages: [],
   editorialImages: [],
   iconicImages: [],
@@ -314,6 +367,32 @@ function cleanImageArray(value: unknown): string[] {
         typeof item === "string" && item.trim().length > 0,
     )
     .map((item) => item.trim());
+}
+
+function normaliseShopLines(value: unknown): ShopLine[] {
+  const saved = Array.isArray(value) ? (value as Array<Partial<ShopLine> | null>) : [];
+  return defaultShopLines.map((fallback) => {
+    const item = saved.find((entry) => entry?.id === fallback.id);
+    if (!item) return fallback;
+    return {
+      id: fallback.id,
+      name: cleanText(item.name, fallback.name),
+      tagline: typeof item.tagline === "string" ? item.tagline.trim() : fallback.tagline,
+      image: typeof item.image === "string" && validImageSource(item.image.trim()) ? item.image.trim() : fallback.image,
+      collections: Array.isArray(item.collections) ? cleanImageArray(item.collections) : fallback.collections,
+    };
+  });
+}
+
+function normaliseGallery(value: unknown): GalleryItem[] {
+  if (!Array.isArray(value)) return defaultGallery;
+  return (value as Array<Partial<GalleryItem> | null>).slice(0, 6).map((item) => {
+    const image = typeof item?.image === "string" ? item.image.trim() : "";
+    return {
+      image: validImageSource(image) ? image : "",
+      link: typeof item?.link === "string" ? item.link.trim() : "",
+    };
+  });
 }
 
 function cleanSignatureProductImages(
@@ -897,6 +976,11 @@ function normaliseHomeContent(
     ...data,
 
     presentation: normalizeHomePresentation(data.presentation),
+    checkout: normaliseCheckoutSettings(data.checkout),
+    shopLines: normaliseShopLines(data.shopLines),
+    galleryItems: normaliseGallery(data.galleryItems),
+    campaignImage: typeof data.campaignImage === "string" && validImageSource(data.campaignImage.trim()) ? data.campaignImage.trim() : DEFAULT_CAMPAIGN_IMAGE,
+    announcements: cleanStringArray(data.announcements, DEFAULT_ANNOUNCEMENTS),
     heroImages: cleanImageArray(data.heroImages),
     editorialImages: cleanImageArray(data.editorialImages),
     iconicImages: cleanImageArray(data.iconicImages),

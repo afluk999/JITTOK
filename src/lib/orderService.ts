@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  setDoc,
   orderBy,
   query,
   serverTimestamp,
@@ -12,6 +13,8 @@ import {
 } from "firebase/firestore";
 import { requireAdmin } from "@/lib/adminAccess";
 import { db } from "@/lib/firebase";
+import type { PaymentMethod } from "@/lib/checkout";
+import type { OrderCosts } from "@/lib/profit";
 
 export type OrderStatus =
   | "new"
@@ -41,14 +44,16 @@ export type Order = {
   items: OrderItem[];
 
   subtotal: number;
+  discount?: number;
   shipping: number;
   total: number;
+  paymentMethod?: PaymentMethod;
 
   /*
-   * These start empty — the customer types them inside WhatsApp,
-   * not on the website. Fill them in from the admin Orders page
-   * once you see the customer's message.
+   * Filled in by the customer at checkout. Older orders have these
+   * empty; add them from the WhatsApp chat on the admin Orders page.
    */
+  customerEmail?: string;
   customerName?: string;
   customerPhone?: string;
   deliveryAddress?: string;
@@ -59,6 +64,9 @@ export type Order = {
   trackingNumber?: string;
   trackingUrl?: string;
   internalNotes?: string;
+  // Who makes or ships this order (own stock, Qikink, Printrove...). A note only.
+  fulfilment?: string;
+  costs?: OrderCosts;
   aftercare?: "none" | "exchange-requested" | "exchange-completed" | "refund-requested" | "refund-completed";
   aftercareNotes?: string;
 
@@ -72,25 +80,84 @@ export type Order = {
 
 const ordersCollection = collection(db, "orders");
 
+// Order IDs open the public tracking page, so they include random characters
+// that cannot be guessed from the time of an order.
 export function generateOrderReference() {
-  return `JT-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+  const alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+  const random = crypto.getRandomValues(new Uint8Array(8));
+  return `JT-${Array.from(random, (byte) => alphabet[byte % alphabet.length]).join("")}`;
+}
+
+type NewOrder = Omit<Order, "id" | "status" | "createdAt" | "updatedAt">;
+
+function isPermissionDenied(error: unknown) {
+  return (error as { code?: string } | null)?.code === "permission-denied";
 }
 
 /*
- * Saves a new order the moment the customer clicks a WhatsApp
- * order button. Customer details are filled in later by admin.
+ * Saves a new order request when the customer places it.
+ *
+ * The published Firestore rules may be older than this website, and older
+ * rules refuse the payment, discount and email fields. If that happens the
+ * order is saved again in the older shape, so no order is ever lost.
  */
-export async function createOrder(
-  order: Omit<Order, "id" | "status" | "createdAt" | "updatedAt">,
-) {
-  const result = await addDoc(ordersCollection, {
-    ...order,
-    status: "new" as OrderStatus,
-    createdAt: serverTimestamp(),
+export async function createOrder(order: NewOrder) {
+  const stamp = { status: "new" as OrderStatus, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+
+  try {
+    return (await addDoc(ordersCollection, { ...order, ...stamp })).id;
+  } catch (error) {
+    if (!isPermissionDenied(error)) throw error;
+
+    const { paymentMethod, discount = 0, customerEmail, ...older } = order;
+    const notes = [
+      paymentMethod ? `Payment: ${paymentMethod === "cod" ? "Cash on delivery" : "Prepaid"}` : "",
+      discount > 0 ? `Prepaid offer already taken off: ${discount}` : "",
+      customerEmail ? `Email: ${customerEmail}` : "",
+    ].filter(Boolean);
+
+    return (await addDoc(ordersCollection, {
+      ...older,
+      subtotal: older.subtotal - discount,
+      deliveryAddress: [older.deliveryAddress, ...notes].filter(Boolean).join("\n"),
+      ...stamp,
+    })).id;
+  }
+}
+
+/*
+ * What a customer can see with their order ID: status and tracking only.
+ * Names, phone numbers, addresses and items are never copied here.
+ */
+export type OrderTracking = {
+  status: OrderStatus;
+  courier: string;
+  trackingNumber: string;
+  trackingUrl: string;
+  updatedAt?: unknown;
+};
+
+export function normaliseOrderReference(value: string) {
+  const clean = value.trim().toUpperCase().replace(/\s+/g, "");
+  return /^JT-?[A-Z0-9]{4,20}$/.test(clean) ? clean.replace(/^JT-?/, "JT-") : "";
+}
+
+export async function getOrderTracking(reference: string): Promise<OrderTracking | null> {
+  const clean = normaliseOrderReference(reference);
+  if (!clean) return null;
+  const snapshot = await getDoc(doc(db, "orderTracking", clean));
+  return snapshot.exists() ? (snapshot.data() as OrderTracking) : null;
+}
+
+export async function publishOrderTracking(order: Order) {
+  await requireAdmin();
+  await setDoc(doc(db, "orderTracking", order.orderReference), {
+    status: order.status,
+    courier: order.courier ?? "",
+    trackingNumber: order.trackingNumber ?? "",
+    trackingUrl: order.trackingUrl ?? "",
     updatedAt: serverTimestamp(),
   });
-
-  return result.id;
 }
 
 /*
@@ -157,6 +224,7 @@ export async function updateOrder(
       | "customerPhone"
       | "deliveryAddress"
       | "pincode"
+      | "customerEmail" | "paymentMethod" | "fulfilment" | "costs"
       | "courier" | "trackingNumber" | "trackingUrl" | "internalNotes" | "aftercare" | "aftercareNotes"
     >
   >,

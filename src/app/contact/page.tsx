@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { getHomeContent } from "@/lib/contentService";
@@ -22,17 +23,7 @@ export default function ContactPage() {
 
   useEffect(() => {
     function checkPhone() {
-      const phoneUserAgent =
-        /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-          navigator.userAgent
-        );
-
-      const smallScreen = window.innerWidth <= 768;
-      const touchLikeDevice =
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia("(pointer: coarse)").matches;
-
-      setIsPhone(smallScreen && (phoneUserAgent || touchLikeDevice));
+      setIsPhone(window.innerWidth <= 768);
     }
 
     checkPhone();
@@ -181,7 +172,7 @@ ${message || "I want to know more about your products."}`;
               </ContactItem>
 
               <ContactItem icon={<Mail size={18} />} title="Email">
-                hello@jittok.com
+                <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "inherit" }}>{SUPPORT_EMAIL}</a>
               </ContactItem>
 
               <ContactItem icon={<MapPin size={18} />} title="Location">

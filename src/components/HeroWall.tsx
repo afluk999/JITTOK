@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import ResponsiveImage from "@/components/ResponsiveImage";
 import { resolveHero, type HomePresentation } from "@/lib/homePresentation";
@@ -11,9 +12,10 @@ export default function HeroWall({ presentation, initialTime, preview = false }:
   }, [preview]);
   const hero = resolveHero(presentation, now);
   return <section className="home-hero" aria-label="JITTOK collection">
-    <ResponsiveImage desktop={hero.desktop} mobile={hero.mobile} alt={hero.title || "JITTOK streetwear collection"} priority />
+    <ResponsiveImage desktop={hero.desktop} mobile={hero.mobile} alt="" priority />
     <div className="home-hero-copy">
-      {hero.title && <h1>{hero.title}</h1>}
+      <h1>{hero.title || "JITTOKCULTURE"}</h1>
+      {hero.button && <Link href={hero.href}>{hero.button}</Link>}
     </div>
   </section>;
 }

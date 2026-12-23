@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,8 +10,19 @@ import {
   type ReactNode,
 } from "react";
 import {
+  defaultCheckoutSettings,
+  getQuote,
+  resolvePaymentMethod,
+  type CheckoutSettings,
+  type PaymentMethod,
+  type Quote,
+} from "@/lib/checkout";
+import { getHomeContent } from "@/lib/contentService";
+import {
   type FirebaseProduct,
   getProductSellingPrice,
+  getPublicProducts,
+  isProductSoldOut,
 } from "@/lib/productService";
 
 export type CartItem = {
@@ -23,19 +35,32 @@ type CartContextType = {
   cartItems: CartItem[];
   cartCount: number;
   subtotal: number;
-  shipping: number;
-  total: number;
+  checkout: CheckoutSettings;
+  paymentMethod: PaymentMethod;
+  setPaymentMethod: (method: PaymentMethod) => void;
+  quote: Quote;
   addToCart: (product: FirebaseProduct, size: string, quantity?: number) => void;
   increaseQuantity: (productId: string, size: string) => void;
   decreaseQuantity: (productId: string, size: string) => void;
   removeFromCart: (productId: string, size: string) => void;
   clearCart: () => void;
-  getWhatsAppMessage: () => string;
+  // Puts exactly this many in the cart, so pressing Buy now twice does not double the order.
+  setCartQuantity: (product: FirebaseProduct, size: string, quantity: number) => void;
+  // Brings saved items up to date with today's prices, photos and stock.
+  refreshCart: () => Promise<CartItem[]>;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
 
 const STORAGE_KEY = "jittok-cart";
+const PAYMENT_KEY = "jittok-payment";
+
+// How many of this size can still be ordered.
+export function getItemLimit(product: FirebaseProduct, size: string) {
+  if (isProductSoldOut(product)) return 0;
+  const sizeStock = product.sizeStock?.[size];
+  return typeof sizeStock === "number" ? Math.min(sizeStock, product.stock) : product.stock;
+}
 
 export function getProductId(product: FirebaseProduct): string {
   // Firebase products use `id`, but fall back to slug just in case
@@ -46,6 +71,8 @@ export function getProductId(product: FirebaseProduct): string {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [mounted, setMounted] = useState(false);
+  const [checkout, setCheckout] = useState<CheckoutSettings>(defaultCheckoutSettings);
+  const [wantedPayment, setWantedPayment] = useState<PaymentMethod>("prepaid");
 
   useEffect(() => {
     setMounted(true);
@@ -55,9 +82,38 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (savedCart) {
         setCartItems(JSON.parse(savedCart));
       }
+      if (localStorage.getItem(PAYMENT_KEY) === "cod") setWantedPayment("cod");
     } catch {
       setCartItems([]);
     }
+
+    void getHomeContent().then((content) => setCheckout(content.checkout)).catch(() => {});
+  }, []);
+
+  function setPaymentMethod(method: PaymentMethod) {
+    setWantedPayment(method);
+    localStorage.setItem(PAYMENT_KEY, method);
+  }
+
+  function setCartQuantity(product: FirebaseProduct, size: string, quantity: number) {
+    const productId = getProductId(product);
+    setCartItems((prev) => [
+      ...prev.filter((item) => !(getProductId(item.product) === productId && item.size === size)),
+      { product, size, quantity },
+    ]);
+  }
+
+  const refreshCart = useCallback(async () => {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]") as CartItem[];
+    if (saved.length === 0) return saved;
+    const products = await getPublicProducts();
+    const fresh = saved.map((item) => {
+      const product = products.find((candidate) => getProductId(candidate) === getProductId(item.product));
+      // A product taken off the site stays visible in the cart, marked sold out.
+      return { ...item, product: product ?? { ...item.product, status: "sold-out" as const, stock: 0 } };
+    });
+    setCartItems(fresh);
+    return fresh;
   }, []);
 
   useEffect(() => {
@@ -133,37 +189,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   }, [cartItems]);
 
-  const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 99;
-  const total = subtotal + shipping;
-
-  function getWhatsAppMessage() {
-    if (cartItems.length === 0) {
-      return "Hi JITTOK, I want to know more about your products.";
-    }
-
-    const productLines = cartItems
-      .map((item, index) => {
-        const unitPrice = getProductSellingPrice(item.product);
-        const itemTotal = unitPrice * item.quantity;
-
-        return `${index + 1}. ${item.product.name}
-Variant: ${item.product.variant}
-Size: ${item.size}
-Quantity: ${item.quantity}
-Price: ₹${itemTotal.toLocaleString("en-IN")}.00`;
-      })
-      .join("\n\n");
-
-    return `Hi JITTOK, I want to place an order.
-
-${productLines}
-
-Subtotal: ₹${subtotal.toLocaleString("en-IN")}.00
-Shipping: ${shipping === 0 ? "Free" : `₹${shipping}.00`}
-Total: ₹${total.toLocaleString("en-IN")}.00
-
-Please confirm availability and delivery details.`;
-  }
+  const paymentMethod = resolvePaymentMethod(wantedPayment, checkout);
+  const quote = getQuote(subtotal, paymentMethod, checkout);
 
   return (
     <CartContext.Provider
@@ -171,14 +198,17 @@ Please confirm availability and delivery details.`;
         cartItems,
         cartCount,
         subtotal,
-        shipping,
-        total,
+        checkout,
+        paymentMethod,
+        setPaymentMethod,
+        quote,
         addToCart,
         increaseQuantity,
         decreaseQuantity,
         removeFromCart,
         clearCart,
-        getWhatsAppMessage,
+        setCartQuantity,
+        refreshCart,
       }}
     >
       {children}
