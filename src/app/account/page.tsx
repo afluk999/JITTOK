@@ -1,6 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import { User, Mail, Lock, ArrowRight, Package, Heart, MapPin } from "lucide-react";
+
+export const metadata = pageMetadata({
+  title: "My Account",
+  description: "Your JITTOK account.",
+  path: "/account",
+  index: false,
+});
 
 export default function AccountPage() {
   return (

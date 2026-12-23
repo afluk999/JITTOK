@@ -1,4 +1,11 @@
+import { pageMetadata } from "@/lib/seo";
 import Footer from "@/components/Footer";
+
+export const metadata = pageMetadata({
+  title: "Size Guide",
+  description: "Find your size in JITTOK oversized T-shirts and streetwear.",
+  path: "/size-guide",
+});
 
 export default function SizeGuidePage() {
   return (

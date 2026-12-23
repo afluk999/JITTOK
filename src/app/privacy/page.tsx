@@ -1,4 +1,11 @@
+import { pageMetadata } from "@/lib/seo";
 import Footer from "@/components/Footer";
+
+export const metadata = pageMetadata({
+  title: "Privacy Policy",
+  description: "How JITTOK collects, uses and protects your personal information.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
