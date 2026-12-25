@@ -12,6 +12,6 @@ export default function StorefrontShell({ children }: { children: React.ReactNod
   return <>
     {!admin && <><SiteLoader /><AnnouncementBar /><Navbar /></>}
     {children}
-    {!admin && path !== "/cart" && <FloatingSocialButtons />}
+    {!admin && path !== "/cart" && path !== "/checkout" && <FloatingSocialButtons />}
   </>;
 }

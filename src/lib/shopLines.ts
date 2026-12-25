@@ -2,9 +2,9 @@ import type { ShopLine } from "@/lib/contentService";
 import { getProductCollection, type FirebaseProduct } from "@/lib/productService";
 
 export function getLineProducts(line: ShopLine, products: FirebaseProduct[]) {
-  return products.filter((product) => product.storeCategory
+  return products.filter((product) => line.products?.includes(product.slug) || (product.storeCategory
     ? line.collections.includes("store")
-    : line.collections.includes(getProductCollection(product)));
+    : line.collections.includes(getProductCollection(product))));
 }
 
 // Takes one product from each collection in turn, so a short list shows variety.

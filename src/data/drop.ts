@@ -1,0 +1,65 @@
+import type { FirebaseProduct } from "@/lib/productService";
+
+/*
+ * The new drop (December 2026), straight from the founder's own photos.
+ *
+ * These live in the code until they are added in Admin > Products. To take one
+ * over, add a product there with the same slug: the admin version then replaces
+ * the one below, with its own price, sizes and stock.
+ */
+const PRICE = 1199;
+
+function piece(slug: string, name: string, variant: string, collection: string, description: string, photos: string[], order: number): FirebaseProduct {
+  const images = photos.map((photo) => `/drop/${photo}`);
+  return {
+    id: slug, slug, name, variant, category: "T-Shirts", collection, description,
+    price: PRICE, sellingPrice: PRICE, originalPrice: PRICE, displayPrice: `₹${PRICE}`,
+    images, sizes: ["S", "M", "L", "XL"], stock: 20, status: "published", badge: "new",
+    isBestSeller: true, bestSellerOrder: order, homepageOrder: order, collectionOrder: order,
+  };
+}
+
+export const dropProducts: FirebaseProduct[] = [
+  piece("camo-raglan-long-sleeve", "Camo Raglan", "White / Camo", "raglan",
+    "Long-sleeve raglan with a white body, camo sleeves and collar, and the JITTOK tag on the chest.",
+    ["camo-raglan-front.webp", "camo-raglan-back.webp", "model-camo-front.jpg", "model-camo-side.jpg", "model-camo-close.jpg", "model-camo-back.jpg"], 1),
+  piece("burgundy-raglan-long-sleeve", "Burgundy Raglan", "Cream / Burgundy", "raglan",
+    "Long-sleeve raglan with a cream body, burgundy sleeves and collar, and Jittok Culture stars across the front.",
+    ["burgundy-raglan-front.webp", "burgundy-raglan-back.webp"], 2),
+  piece("black-crewneck-long-sleeve", "Black Crewneck", "Black", "crewneck",
+    "All-black long-sleeve crewneck in an oversized cut, with the JITTOK tag in white on the chest.",
+    ["black-crewneck-front.webp", "black-crewneck-back.webp", "model-black-1.jpg", "model-black-2.jpg"], 3),
+  piece("blue-raglan-long-sleeve", "Blue Raglan", "White / Blue", "raglan",
+    "Long-sleeve raglan with a white body, blue sleeves and collar, and Jittok Culture stars across the front.",
+    ["blue-raglan-front.webp", "blue-raglan-back.webp"], 4),
+  piece("ivory-crewneck-long-sleeve", "Ivory Crewneck", "Ivory", "crewneck",
+    "Ivory long-sleeve crewneck in an oversized cut, with the JITTOK tag in black on the chest.",
+    ["ivory-crewneck-front.webp", "ivory-crewneck-back.webp", "model-ivory-close.jpg", "model-ivory.jpg"], 5),
+];
+
+/*
+ * Tees from before the new drop. They stay untouched in the database and are
+ * only left out of this website. Remove a line to show that tee again.
+ */
+const retiredSlugs = new Set([
+  "blue-ringer-sky-blueandwhite",
+  "henley-01-black-black",
+  "henley-02-white-white",
+  "ringer-tee-black-blackandwhite",
+  "ringer-tee-golden-offwhiteandgoldenyellow",
+  "ringer-tee-maroon-offwhiteandmaroon",
+  "ringer-tee-white-whiteandblack",
+  "rust-ringer-chocolate-andcream",
+  "slub-01-black-black",
+  "slub-02-white-white",
+  "waffle-01-black-black",
+  "waffle-02-acid-wash-acid-wash",
+  "waffle-02-white-white",
+  "waffle-03-brown-brown",
+]);
+
+export function mergeCatalogue(saved: FirebaseProduct[]): FirebaseProduct[] {
+  const current = saved.filter((product) => !retiredSlugs.has(product.slug));
+  const taken = new Set(current.map((product) => product.slug));
+  return [...dropProducts.filter((product) => !taken.has(product.slug)), ...current];
+}

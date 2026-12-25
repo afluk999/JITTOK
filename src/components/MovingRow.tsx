@@ -6,8 +6,9 @@ import { useEffect, useRef, type ReactNode } from "react";
  * A row that drifts sideways by itself and can still be swiped or scrolled.
  * It waits while someone is pointing at it, touching it or using the keyboard
  * in it, and stays still for people who ask their device for less motion.
+ * With `loop` the items are repeated, so the row never reaches an end.
  */
-export default function MovingRow({ label, reverse = false, paused, children }: { label: string; reverse?: boolean; paused: boolean; children: ReactNode }) {
+export default function MovingRow({ label, paused, loop = false, children }: { label: string; paused: boolean; loop?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,8 +20,7 @@ export default function MovingRow({ label, reverse = false, paused, children }: 
     let holdUntil = 0;
     let visible = false;
     let position = row.scrollLeft;
-    let direction = reverse ? -1 : 1;
-    if (reverse && position === 0) position = row.scrollLeft = row.scrollWidth - row.clientWidth;
+    let direction = 1;
 
     const hold = () => { holdUntil = performance.now() + 2500; };
     const step = (time: number) => {
@@ -33,9 +33,15 @@ export default function MovingRow({ label, reverse = false, paused, children }: 
         position = row.scrollLeft;
         return;
       }
-      position += direction * elapsed * 0.035;
-      if (position >= end) { position = end; direction = -1; }
-      if (position <= 0) { position = 0; direction = 1; }
+      position += direction * elapsed * 0.045;
+      if (loop) {
+        const [first, second] = row.children as HTMLCollectionOf<HTMLElement>;
+        const length = second.offsetLeft - first.offsetLeft;
+        if (position >= length) position -= length;
+      } else {
+        if (position >= end) { position = end; direction = -1; }
+        if (position <= 0) { position = 0; direction = 1; }
+      }
       row.scrollLeft = position;
     };
 
@@ -52,7 +58,12 @@ export default function MovingRow({ label, reverse = false, paused, children }: 
       row.removeEventListener("touchmove", hold);
       row.removeEventListener("wheel", hold);
     };
-  }, [paused, reverse]);
+  }, [paused, loop]);
 
-  return <div ref={ref} className="jt-moving" role="group" aria-label={label}>{children}</div>;
+  // The repeats are for the eye only: screen readers and the Tab key skip them.
+  return <div ref={ref} className="jt-moving" role="group" aria-label={label}>
+    {loop ? [0, 1, 2].map((copy) => <div key={copy} className="jt-moving__set" aria-hidden={copy > 0} ref={(node) => {
+      node?.querySelectorAll("a").forEach((link) => { link.tabIndex = copy > 0 ? -1 : 0; });
+    }}>{children}</div>) : children}
+  </div>;
 }

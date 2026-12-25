@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
@@ -43,31 +44,40 @@ export default function ThankYou({ reference, products }: { reference: string; p
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
       <div className="jt-thanks">
-        <div>
-          <h1 className="jt-title">Thank you, {order.name.split(/\s+/)[0]}</h1>
-          <p className="jt-lede">{saved
-            ? "We have your order. Send it to us on WhatsApp now and we will check your size and confirm it there."
-            : "One more step: your order has not reached us yet. Send it on WhatsApp and we will take it from there."}</p>
-          <a className="jt-btn jt-btn--big" style={{ marginTop: 28 }} href={whatsappLink(whatsappNumber, message)} target="_blank" rel="noopener noreferrer">
-            <FaWhatsapp size={21} aria-hidden="true" /> Confirm on WhatsApp
-          </a>
-          <ol className="jt-steps">
-            <li data-done={saved}>Order placed</li>
-            <li>We check your size and confirm on WhatsApp</li>
-            <li>{order.paymentMethod === "cod" ? `Keep ${formatPrice(order.total)} ready for the delivery` : "You pay by UPI or bank transfer"}</li>
-            <li>We dispatch it and send your tracking ID</li>
-          </ol>
-        </div>
-        <section className="jt-ticket" aria-label="Your order">
-          <p>Order ID</p>
-          <p className="jt-ticket__ref">{order.reference}</p>
-          <dl className="jt-rows">
-            {order.items.map((item) => <div key={`${item.slug}-${item.size}`}><dt>{item.productName}, {item.size} × {item.quantity}</dt><dd>{formatPrice(item.lineTotal)}</dd></div>)}
-            <div><dt>Payment</dt><dd>{paymentLabels[order.paymentMethod]}</dd></div>
-            <div className="is-total"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
-          </dl>
-          <Link href={`/orders?ref=${order.reference}`} className="jt-link">Track this order</Link>
+        <section className="jt-thankcard" aria-label="Your order">
+          <div className="jt-thankcard__top">
+            <Image src="/drop/jittokculture-white.webp" alt="JITTOKCULTURE" width={1747} height={320} sizes="300px" loading="eager" />
+            {saved ? <svg className="jt-thankcard__check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1" /><path d="M20 33l8.5 8.5L45 24" pathLength="1" /></svg> : null}
+            <h1 className="jt-title">Thank you for your order!</h1>
+            <div className="jt-thankcard__message">
+              <p>Hey {order.name.split(/\s+/)[0]},</p>
+              <p>Thank you for choosing JITTOK CULTURE. {saved
+                ? "Your order is with us. Send it on WhatsApp now and we will check your size and confirm it there."
+                : "One more step: your order has not reached us yet. Send it on WhatsApp and we will take it from there."}</p>
+            </div>
+          </div>
+          <div className="jt-thankcard__details">
+            <dl className="jt-rows">
+              <div><dt>Order ID</dt><dd>{order.reference}</dd></div>
+              {order.items.map((item) => <div key={`${item.slug}-${item.size}`}><dt>{item.productName}, {item.size} × {item.quantity}</dt><dd>{formatPrice(item.lineTotal)}</dd></div>)}
+              <div><dt>Payment</dt><dd>{paymentLabels[order.paymentMethod]}</dd></div>
+              <div><dt>Status</dt><dd><span className="jt-status" data-saved={saved}>{saved ? "Received, waiting for confirmation" : "Not sent yet"}</span></dd></div>
+              <div className="is-total"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
+            </dl>
+            <div className="jt-thankcard__actions">
+              <a className="jt-btn jt-btn--big" href={whatsappLink(whatsappNumber, message)} target="_blank" rel="noopener noreferrer">
+                <FaWhatsapp size={21} aria-hidden="true" /> Confirm on WhatsApp
+              </a>
+              <Link href={`/orders?ref=${order.reference}`} className="jt-link">Track this order</Link>
+            </div>
+          </div>
         </section>
+        <ol className="jt-steps">
+          <li data-done={saved}>Order placed</li>
+          <li>We check your size and confirm on WhatsApp</li>
+          <li>{order.paymentMethod === "cod" ? `Keep ${formatPrice(order.total)} ready for the delivery` : "You pay by UPI or bank transfer"}</li>
+          <li>We dispatch it and send your tracking ID</li>
+        </ol>
       </div>
       {related.length > 0 ? <section className="jt-more" aria-labelledby="related">
         <div className="jt-head"><h2 id="related" className="jt-title jt-title--section">More for you</h2><Link href="/collections" className="jt-link">View all</Link></div>

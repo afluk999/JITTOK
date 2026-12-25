@@ -47,6 +47,7 @@ type CartContextType = {
   // Puts exactly this many in the cart, so pressing Buy now twice does not double the order.
   setCartQuantity: (product: FirebaseProduct, size: string, quantity: number) => void;
   // Brings saved items up to date with today's prices, photos and stock.
+  changeSize: (productId: string, from: string, to: string) => void;
   refreshCart: () => Promise<CartItem[]>;
 };
 
@@ -60,6 +61,14 @@ export function getItemLimit(product: FirebaseProduct, size: string) {
   if (isProductSoldOut(product)) return 0;
   const sizeStock = product.sizeStock?.[size];
   return typeof sizeStock === "number" ? Math.min(sizeStock, product.stock) : product.stock;
+}
+
+// What is stopping this item from being ordered, or "" when nothing is.
+export function getItemProblem(item: CartItem) {
+  const limit = getItemLimit(item.product, item.size);
+  if (limit <= 0) return "Sold out. Remove it to continue.";
+  if (item.quantity > limit) return `Only ${limit} left. Lower the quantity to continue.`;
+  return "";
 }
 
 export function getProductId(product: FirebaseProduct): string {
@@ -101,6 +110,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ...prev.filter((item) => !(getProductId(item.product) === productId && item.size === size)),
       { product, size, quantity },
     ]);
+  }
+
+  // Moves an item to another size, joining it with that size if it is already in the cart.
+  function changeSize(productId: string, from: string, to: string) {
+    if (from === to) return;
+    setCartItems((prev) => {
+      const moving = prev.find((item) => getProductId(item.product) === productId && item.size === from);
+      if (!moving) return prev;
+      const already = prev.find((item) => getProductId(item.product) === productId && item.size === to);
+      return prev.filter((item) => item !== already)
+        .map((item) => item === moving ? { ...item, size: to, quantity: item.quantity + (already?.quantity ?? 0) } : item);
+    });
   }
 
   const refreshCart = useCallback(async () => {
@@ -208,6 +229,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         clearCart,
         setCartQuantity,
+        changeSize,
         refreshCart,
       }}
     >

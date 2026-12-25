@@ -13,6 +13,8 @@ export type CheckoutSettings = {
   codShipping: number;
   // Shipping is free from this subtotal upwards, for both methods. 0 = never.
   freeShippingOver: number;
+  // What delivery would normally cost. Shown as the saving when prepaid ships free.
+  shippingValue: number;
 };
 
 export const defaultCheckoutSettings: CheckoutSettings = {
@@ -22,6 +24,7 @@ export const defaultCheckoutSettings: CheckoutSettings = {
   codEnabled: true,
   codShipping: 100,
   freeShippingOver: 0,
+  shippingValue: 199,
 };
 
 function amount(value: unknown, fallback: number, maximum = 100000) {
@@ -39,6 +42,7 @@ export function normaliseCheckoutSettings(value: unknown): CheckoutSettings {
     codEnabled: data.codEnabled !== false,
     codShipping: amount(data.codShipping, defaults.codShipping),
     freeShippingOver: amount(data.freeShippingOver, defaults.freeShippingOver),
+    shippingValue: amount(data.shippingValue, defaults.shippingValue),
   };
   // A shop with no payment method cannot take orders, so prepaid stays on.
   if (!settings.prepaidEnabled && !settings.codEnabled) settings.prepaidEnabled = true;
@@ -68,13 +72,15 @@ export const paymentLabels: Record<PaymentMethod, string> = {
 export type CustomerDetails = {
   name: string;
   phone: string;
+  altPhone: string;
   email: string;
   address: string;
+  city: string;
   pincode: string;
   state: string;
 };
 
-export const emptyCustomer: CustomerDetails = { name: "", phone: "", email: "", address: "", pincode: "", state: "" };
+export const emptyCustomer: CustomerDetails = { name: "", address: "", email: "", phone: "", altPhone: "", pincode: "", state: "", city: "" };
 
 export const INDIAN_STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
@@ -96,9 +102,15 @@ export function validateCustomer(customer: CustomerDetails) {
   const errors: Partial<Record<keyof CustomerDetails, string>> = {};
   if (customer.name.trim().length < 2) errors.name = "Enter your full name";
   if (!cleanIndianMobile(customer.phone)) errors.phone = "Enter a 10-digit mobile number";
+  if (customer.altPhone.trim()) {
+    const other = cleanIndianMobile(customer.altPhone);
+    if (!other) errors.altPhone = "Enter a 10-digit mobile number, or leave it empty";
+    else if (other === cleanIndianMobile(customer.phone)) errors.altPhone = "Use a different number, or leave it empty";
+  }
   if (customer.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) errors.email = "Check this email address";
-  if (customer.address.trim().length < 10) errors.address = "Enter your house, street and town";
+  if (customer.address.trim().length < 10) errors.address = "Enter your house, street and area";
   if (!/^[1-9]\d{5}$/.test(customer.pincode.trim())) errors.pincode = "Enter a 6-digit pincode";
+  if (customer.city.trim().length < 2) errors.city = "Enter your city or town";
   if (!INDIAN_STATES.includes(customer.state)) errors.state = "Choose your state";
   return errors;
 }

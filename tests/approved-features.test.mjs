@@ -65,6 +65,7 @@ function catalog(allowed = true, queryError = null) {
     writeBatch: () => ({ update: (...args) => calls.push(["batch", ...args]), commit: async () => calls.push(["commit"]) }),
   };
   const service = load("src/lib/productService.ts", {
+    "@/data/drop": { mergeCatalogue: (saved) => saved },
     "@/lib/contentService": { resolveCollectionSlug: (slug) => (slug ?? "").trim().toLowerCase() },
     "firebase/firestore": fs, "@/lib/firebase": { db: {} },
     "@/lib/adminAccess": { requireAdmin: async () => { if (!allowed) throw new Error("Admin required"); } },
@@ -118,12 +119,12 @@ test("launch changes at the exact India-time boundary and requires a valid image
   const home = load("src/lib/homePresentation.ts");
   const time = Date.parse("2026-10-04T18:00:00+05:30");
   const value = home.normalizeHomePresentation({ launchEnabled: true, launchAt: "2026-10-04T18:00:00+05:30", launchDesktop: "/launch.png", launchHref: "/collections/new" });
-  assert.equal(home.resolveHero(value, time - 1).desktop, "/hero/jittok-hero-desktop.jpg");
+  assert.equal(home.resolveHero(value, time - 1).desktop, "/drop/hero-phone-call.jpg");
   assert.equal(home.resolveHero(value, time).desktop, "/launch.png");
   assert.equal(home.resolveHero(value, time).mobile, "/launch.png");
-  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/hero/jittok-hero-desktop.jpg");
-  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/hero/jittok-hero-desktop.jpg");
-  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/hero/jittok-hero-desktop.jpg");
+  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/drop/hero-phone-call.jpg");
+  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/drop/hero-phone-call.jpg");
+  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/drop/hero-phone-call.jpg");
   assert.equal(home.normalizeHomePresentation({ heroHref: "//outside.example", heroDesktop: "javascript:alert(1)" }).heroHref, "/collections");
 });
 
@@ -164,9 +165,10 @@ test("a discount only applies to prepaid, and one payment method always stays on
 });
 
 test("customer details accept Indian numbers and reject incomplete addresses", () => {
-  const good = { name: "Shini", phone: "+91 98765 43210", email: "", address: "12 Test House, Kochi", pincode: "682001", state: "Kerala" };
+  const good = { name: "Shini", phone: "+91 98765 43210", altPhone: "", email: "", address: "12 Test House, Kochi", city: "Kochi", pincode: "682001", state: "Kerala" };
   assert.deepEqual(plain(checkout.validateCustomer(good)), {});
-  assert.deepEqual(Object.keys(checkout.validateCustomer({ ...good, phone: "12345", pincode: "0123", state: "" })).sort(), ["phone", "pincode", "state"]);
+  assert.deepEqual(Object.keys(checkout.validateCustomer({ ...good, phone: "12345", pincode: "0123", city: "", state: "" })).sort(), ["city", "phone", "pincode", "state"]);
+  assert.deepEqual(Object.keys(checkout.validateCustomer({ ...good, altPhone: "9876543210" })), ["altPhone"]);
 });
 
 const sampleOrder = { orderReference: "JT-TEST2345", customerName: "Shini K", customerPhone: "9876543210", status: "new", source: "cart", paymentMethod: "prepaid",
@@ -214,4 +216,14 @@ test("orders are still saved when the published rules are the older ones", async
   assert.equal(data.total, data.subtotal + data.shipping);
   assert.match(data.deliveryAddress, /Prepaid[^]*a@b\.in/);
   assert.match(older.service.generateOrderReference(), /^JT-[2-9A-HJ-NP-Z]{8}$/);
+});
+
+test("the new drop hides old tees and gives way to the admin version", () => {
+  const drop = load("src/data/drop.ts");
+  const merged = drop.mergeCatalogue([{ slug: "henley-01-black-black" }, { slug: "brand-new-tee" }, { slug: "camo-raglan-long-sleeve", price: 1 }]);
+  const slugs = merged.map((product) => product.slug);
+  assert.equal(slugs.includes("henley-01-black-black"), false);
+  assert.equal(slugs.includes("brand-new-tee"), true);
+  assert.equal(slugs.filter((slug) => slug === "camo-raglan-long-sleeve").length, 1);
+  assert.equal(merged.find((product) => product.slug === "camo-raglan-long-sleeve").price, 1);
 });

@@ -94,7 +94,7 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
   function startOrder(method: PaymentMethod) {
     setCartQuantity(product, size, quantity);
     setPaymentMethod(method);
-    router.push("/cart#details");
+    router.push("/checkout");
   }
 
   function moveZoom(step: number) {

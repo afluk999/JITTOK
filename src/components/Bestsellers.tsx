@@ -1,38 +1,43 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { Pause, Play } from "lucide-react";
-import MovingRow from "@/components/MovingRow";
 import ProductCard from "@/components/ProductCard";
+import Reveal from "@/components/Reveal";
 import type { FirebaseProduct } from "@/lib/productService";
 
-// Products ticked as Best Seller in admin, in the order set there.
+const POSITIONS = 12;
+
+/*
+ * Two rows of six. Products ticked as Best Seller in admin come first, in the
+ * order set there. While there are fewer than twelve, the open positions show
+ * the same shirts in other photos, never the same photo twice.
+ */
+function fillPositions(best: FirebaseProduct[]) {
+  const positions: Array<{ product: FirebaseProduct; photo?: string }> = best.slice(0, POSITIONS).map((product) => ({ product }));
+  const longest = Math.max(...best.map((product) => product.images.length));
+  // Photos of people first (the third photo onwards), then the backs.
+  for (const index of [...Array.from({ length: Math.max(longest - 2, 0) }, (_, place) => place + 2), 1]) {
+    for (const product of best) {
+      if (positions.length < POSITIONS && product.images[index]) positions.push({ product, photo: product.images[index] });
+    }
+  }
+  return positions;
+}
+
 export default function BestSellers({ products }: { products: FirebaseProduct[] }) {
-  const [paused, setPaused] = useState(false);
   const best = products.filter((product) => product.isBestSeller)
     .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
   if (best.length === 0) return null;
 
-  const half = best.length >= 10 ? Math.ceil(best.length / 2) : best.length;
-  const rows = [best.slice(0, half), best.slice(half)].filter((row) => row.length > 0);
-
   return <section className="jt jt-section" aria-labelledby="best-sellers">
-    <div className="jt-wrap jt-head">
-      <h2 id="best-sellers" className="jt-title jt-title--section">Best sellers</h2>
-      <div className="jt-head__tools">
-        <button type="button" className="jt-icon-btn" aria-label={paused ? "Play movement" : "Pause movement"} onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={17} /> : <Pause size={17} />}
-        </button>
+    <div className="jt-wrap">
+      <div className="jt-head">
+        <h2 id="best-sellers" className="jt-title jt-title--section">Best sellers</h2>
         <Link href="/collections" className="jt-link">View all</Link>
       </div>
-    </div>
-    <div className="jt-moving-rows">
-      {rows.map((row, index) => (
-        <MovingRow key={index} label={`Best sellers, row ${index + 1}`} reverse={index === 1} paused={paused}>
-          {row.map((product) => <ProductCard key={product.slug} product={product} />)}
-        </MovingRow>
-      ))}
+      <div className="jt-best">
+        {fillPositions(best).map(({ product, photo }, index) => (
+          <Reveal key={index} delay={(index % 6) * 0.06}><ProductCard product={product} photo={photo} shop /></Reveal>
+        ))}
+      </div>
     </div>
   </section>;
 }

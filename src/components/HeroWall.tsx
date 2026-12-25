@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ResponsiveImage from "@/components/ResponsiveImage";
@@ -14,7 +15,7 @@ export default function HeroWall({ presentation, initialTime, preview = false }:
   return <section className="home-hero" aria-label="JITTOK collection">
     <ResponsiveImage desktop={hero.desktop} mobile={hero.mobile} alt="" priority />
     <div className="home-hero-copy">
-      <h1>{hero.title || "JITTOKCULTURE"}</h1>
+      <h1>{hero.title || <Image src="/drop/jittokculture-white.webp" alt="JITTOKCULTURE" width={1747} height={320} sizes="(max-width: 767px) 92vw, 72vw" loading="eager" />}</h1>
       {hero.button && <Link href={hero.href}>{hero.button}</Link>}
     </div>
   </section>;

@@ -93,12 +93,18 @@ export type ShopLine = {
   tagline: string;
   image: string;
   collections: string[];
+  // Extra products by slug, whatever collection they are in.
+  products?: string[];
 };
 
 // One tile of the six-image homepage gallery.
 export type GalleryItem = { image: string; link: string };
 
+// Photos behind the three social cards.
+export type SocialImages = { instagram: string; facebook: string; whatsapp: string };
+
 export type HomeSectionVisibility = {
+  showcase?: boolean;
   campaign?: boolean;
   shopLines?: boolean;
   productGrid?: boolean;
@@ -125,6 +131,10 @@ export type HomeContent = {
   galleryItems: GalleryItem[];
   // Wide photo with the JITTOKCULTURE name across it.
   campaignImage: string;
+  campaignTitle: string;
+  socialImages: SocialImages;
+  // Empty until the shop has a Facebook page to link to.
+  facebookUrl: string;
   // Short lines that move across the red bar at the top.
   announcements: string[];
   heroImages: string[];
@@ -178,6 +188,7 @@ export type HomeContent = {
 };
 
 const defaultSectionVisibility: HomeSectionVisibility = {
+  showcase: true,
   campaign: true,
   shopLines: true,
   productGrid: true,
@@ -291,6 +302,7 @@ export const defaultCollectionsList: CollectionDefinition[] = [
   { id: "polo", name: "Polo", slug: "polo", status: "live", order: 3 },
   { id: "slub", name: "Slub", slug: "slub", status: "live", order: 4 },
   { id: "henley", name: "Henley", slug: "henley", status: "live", order: 5 },
+  { id: "crewneck", name: "Crewneck", slug: "crewneck", status: "live", order: 6 },
 ];
 
 export const defaultCategoriesList: CategoryDefinition[] = [
@@ -310,17 +322,20 @@ export const defaultStoreCategoriesList: StoreCategoryDefinition[] = [
 ];
 
 export const defaultShopLines: ShopLine[] = [
-  { id: "streetwear", name: "Streetwear", tagline: "Contrast trims and statement cuts", image: "", collections: ["ringer", "raglan"] },
-  { id: "essentials", name: "Essentials", tagline: "Texture you can wear every day", image: "", collections: ["waffle", "slub", "henley", "polo"] },
-  { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/lookbook/camo-raglan-cap.jpg", collections: ["store"] },
+  { id: "streetwear", name: "Streetwear", tagline: "Contrast trims and statement cuts", image: "/drop/poster-streetwear.jpg", collections: ["ringer", "raglan"] },
+  { id: "essentials", name: "Essentials", tagline: "Texture you can wear every day", image: "/drop/poster-essentials.jpg", collections: ["crewneck", "waffle", "slub", "henley", "polo"] },
+  { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/drop/poster-utility.jpg", collections: ["store"], products: ["camo-raglan-long-sleeve"] },
 ];
 
 // The founder's own lookbook photos. Admin can swap any of them.
 export const defaultGallery: GalleryItem[] = [
-  "camo-raglan-side", "black-long-sleeve-1", "camo-raglan-front", "black-long-sleeve-2", "camo-raglan-back", "camo-raglan-cap",
-].map((name) => ({ image: `/lookbook/${name}.jpg`, link: "/collections" }));
+  ["model-camo-close", "camo-raglan-long-sleeve"], ["model-black-2", "black-crewneck-long-sleeve"], ["model-camo-side", "camo-raglan-long-sleeve"],
+  ["model-ivory", "ivory-crewneck-long-sleeve"], ["model-camo-front", "camo-raglan-long-sleeve"], ["model-black-1", "black-crewneck-long-sleeve"],
+].map(([photo, slug]) => ({ image: `/drop/${photo}.jpg`, link: `/product/${slug}` }));
 
-const DEFAULT_CAMPAIGN_IMAGE = "/lookbook/campaign-car.jpg";
+export const defaultSocialImages: SocialImages = { instagram: "/drop/model-black-3.jpg", facebook: "/drop/model-camo-back.jpg", whatsapp: "/drop/hero-phone-call.jpg" };
+
+const DEFAULT_CAMPAIGN_IMAGE = "/drop/campaign-studio.jpg";
 
 export const defaultHomeContent: HomeContent = {
   presentation: defaultHomePresentation,
@@ -328,6 +343,9 @@ export const defaultHomeContent: HomeContent = {
   shopLines: defaultShopLines,
   galleryItems: defaultGallery,
   campaignImage: DEFAULT_CAMPAIGN_IMAGE,
+  campaignTitle: "Wear it your way",
+  socialImages: defaultSocialImages,
+  facebookUrl: "",
   announcements: DEFAULT_ANNOUNCEMENTS,
   heroImages: [],
   editorialImages: [],
@@ -380,8 +398,15 @@ function normaliseShopLines(value: unknown): ShopLine[] {
       tagline: typeof item.tagline === "string" ? item.tagline.trim() : fallback.tagline,
       image: typeof item.image === "string" && validImageSource(item.image.trim()) ? item.image.trim() : fallback.image,
       collections: Array.isArray(item.collections) ? cleanImageArray(item.collections) : fallback.collections,
+      products: Array.isArray(item.products) ? cleanImageArray(item.products) : fallback.products,
     };
   });
+}
+
+function normaliseSocialImages(value: unknown): SocialImages {
+  const saved = value && typeof value === "object" ? (value as Partial<SocialImages>) : {};
+  const pick = (key: keyof SocialImages) => typeof saved[key] === "string" && validImageSource(saved[key].trim()) ? saved[key].trim() : defaultSocialImages[key];
+  return { instagram: pick("instagram"), facebook: pick("facebook"), whatsapp: pick("whatsapp") };
 }
 
 function normaliseGallery(value: unknown): GalleryItem[] {
@@ -980,6 +1005,9 @@ function normaliseHomeContent(
     shopLines: normaliseShopLines(data.shopLines),
     galleryItems: normaliseGallery(data.galleryItems),
     campaignImage: typeof data.campaignImage === "string" && validImageSource(data.campaignImage.trim()) ? data.campaignImage.trim() : DEFAULT_CAMPAIGN_IMAGE,
+    campaignTitle: typeof data.campaignTitle === "string" ? data.campaignTitle.trim() : defaultHomeContent.campaignTitle,
+    socialImages: normaliseSocialImages(data.socialImages),
+    facebookUrl: typeof data.facebookUrl === "string" && data.facebookUrl.trim().startsWith("https://") ? data.facebookUrl.trim() : "",
     announcements: cleanStringArray(data.announcements, DEFAULT_ANNOUNCEMENTS),
     heroImages: cleanImageArray(data.heroImages),
     editorialImages: cleanImageArray(data.editorialImages),

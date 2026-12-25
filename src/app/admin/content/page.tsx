@@ -58,21 +58,12 @@ const SECTION_LABELS: Array<{
   label: string;
 }> = [
   { key: "hero", label: "Hero banner" },
-  { key: "jittokLineup", label: "Collection story circles" },
   { key: "shopLines", label: "Streetwear, Essentials, Utility" },
-  { key: "editorial", label: "Promo banner" },
+  { key: "showcase", label: "Moving product row" },
   { key: "campaign", label: "Campaign banner" },
-  { key: "social", label: "Instagram, WhatsApp, Email buttons" },
-  { key: "gallery", label: "Six photos with Shop now" },
-  { key: "productGrid", label: "Nine product grid" },
-  { key: "reels", label: "Instagram Reels" },
-  { key: "customerLove", label: "Customer Love" },
-  { key: "brandStatement", label: "Brand Statement" },
-  { key: "trustStrip", label: "Trust Strip" },
+  { key: "social", label: "Instagram, Facebook, WhatsApp cards" },
+  { key: "gallery", label: "Six photos" },
   { key: "newArrivals", label: "Best sellers" },
-  { key: "accessories", label: "Accessories" },
-  { key: "storeBestSellers", label: "Store best sellers" },
-  { key: "posterStrip", label: "JITTOK on FITTOK strip" },
 ];
 
 function createSocialId() {

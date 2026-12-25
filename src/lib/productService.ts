@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import { requireAdmin } from "@/lib/adminAccess";
 import { resolveCollectionSlug } from "@/lib/contentService";
+import { mergeCatalogue } from "@/data/drop";
 import { db } from "@/lib/firebase";
 
 export type ProductStatus =
@@ -243,7 +244,7 @@ export async function getProducts() {
 // Public queries must constrain status: Firestore rules are not result filters.
 async function fetchPublicProducts(): Promise<FirebaseProduct[]> {
   const snapshot = await getDocsFromServer(query(productsCollection, where("status", "in", ["published", "sold-out"])));
-  return snapshot.docs.map(item => normaliseProduct({ ...item.data(), id: item.id } as FirebaseProduct));
+  return mergeCatalogue(snapshot.docs.map(item => normaliseProduct({ ...item.data(), id: item.id } as FirebaseProduct)));
 }
 
 // Several sections on one page need the catalogue. In the browser they share
@@ -301,7 +302,7 @@ export function productBelongsToCollection(p: FirebaseProduct, slug: string) {
   return new RegExp(`(^|[^a-z])${wanted}([^a-z]|$)`).test(label);
 }
 
-const NAMED_COLLECTIONS = ["ringer", "raglan", "waffle", "polo", "slub", "henley"];
+const NAMED_COLLECTIONS = ["ringer", "raglan", "waffle", "polo", "slub", "henley", "crewneck"];
 
 // The saved collection, or the one its name shows ("BLACK WAFFLE" is Waffle).
 export function getProductCollection(product: FirebaseProduct): string {

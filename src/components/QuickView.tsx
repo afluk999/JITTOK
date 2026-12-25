@@ -10,7 +10,7 @@ import SizePicker from "@/components/SizePicker";
 import { useCart } from "@/context/CartContext";
 import { getProductSizes, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
-export default function QuickView({ product, onClose }: { product: FirebaseProduct; onClose: () => void }) {
+export default function QuickView({ product, getOrigin, onClose }: { product: FirebaseProduct; getOrigin?: () => DOMRect | null; onClose: () => void }) {
   const { addToCart } = useCart();
   const sizes = getProductSizes(product);
   const [size, setSize] = useState(sizes.length === 1 ? sizes[0] : "");
@@ -24,9 +24,9 @@ export default function QuickView({ product, onClose }: { product: FirebaseProdu
     setAdded(true);
   }
 
-  return <Modal label={`Quick view: ${product.name}`} onClose={onClose}>
+  return <Modal label={`Quick view: ${product.name}`} getOrigin={getOrigin} onClose={onClose}>{(close) =>
     <div className="jt-quick">
-      <button type="button" className="jt-icon-btn jt-quick__close" aria-label="Close quick view" onClick={onClose}><X size={20} /></button>
+      <button type="button" className="jt-icon-btn jt-quick__close" aria-label="Close quick view" onClick={close}><X size={20} /></button>
       <div className="jt-quick__photos" tabIndex={0} aria-label="Product photos, swipe to see more">
         {product.images.slice(0, 4).map((image, index) => (
           <ProductImage key={image + index} src={image} alt={`${product.name}, photo ${index + 1}`} sizes="(max-width: 640px) 100vw, 470px" />
@@ -49,6 +49,6 @@ export default function QuickView({ product, onClose }: { product: FirebaseProdu
           <Link href={`/product/${product.slug}`} className="jt-btn jt-btn--line" onClick={onClose}>See full details</Link>
         </div>
       </div>
-    </div>
+    </div>}
   </Modal>;
 }

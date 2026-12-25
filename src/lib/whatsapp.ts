@@ -69,9 +69,10 @@ export function orderRequest(input: {
     "*Deliver to*",
     customer.name,
     customer.phone,
+    customer.altPhone ? `Alternate: ${customer.altPhone}` : false,
     customer.email || false,
     customer.address,
-    `${customer.state} ${customer.pincode}`,
+    `${customer.city}, ${customer.state} ${customer.pincode}`,
     "",
     "Please confirm my order.",
   );
