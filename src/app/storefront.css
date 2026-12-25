@@ -229,20 +229,37 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 
 /* Instagram, Facebook, WhatsApp */
-.jt-socials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); }
-.jt-socials__card { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: #222; text-decoration: none; transform: translateZ(0); }
-.jt a.jt-socials__card, .jt div.jt-socials__card { color: #fff; }
-.jt-socials__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; transition: transform 1100ms var(--jt-ease); }
-.jt-socials__card::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(12, 12, 12, 0.8)); }
-.jt-socials__icon { position: absolute; z-index: 1; top: 18px; left: 18px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--jt-ink); font-size: 25px; transition: transform 480ms var(--jt-ease); }
-.jt-socials__text { position: absolute; z-index: 1; right: 22px; bottom: 22px; left: 22px; }
-.jt-socials__text strong { display: block; font-family: var(--jt-display); font-size: clamp(38px, 4.2vw, 64px); font-weight: 400; line-height: 0.92; text-transform: uppercase; }
-.jt-socials__text span { font-size: 15px; }
+.jt-call { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: clamp(560px, 52vw, 860px); padding: 40px clamp(16px, 7vw, 130px); overflow: hidden; background: #14100d; }
+.jt-call__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 20%; }
+.jt-call::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, transparent 30%, rgba(12, 9, 6, 0.82)); }
+.jt-call__chat { position: relative; z-index: 2; display: grid; gap: 12px; width: min(100%, 430px); font-size: 17px; }
+.jt-call__chat > :is(p, a, .is-soon) { display: flex; align-items: center; gap: 12px; width: max-content; max-width: 88%; min-height: 52px; padding: 12px 21px; border-radius: 24px 24px 24px 7px; background: #fff; color: var(--jt-ink); }
+.jt-call__chat > .is-reply { justify-self: end; border-radius: 24px 24px 7px 24px; background: #7d0717; color: #fff; }
+.jt-call__chat > a { min-height: 60px; font-size: 19px; font-weight: 700; text-decoration: none; }
+.jt-call__chat > .is-soon { background: rgba(255, 255, 255, 0.8); color: #45413b; }
+.jt-call__chat svg { flex: none; font-size: 25px; }
+.jt-call__typing { position: absolute; top: 134px; left: 0; display: flex; gap: 6px; padding: 19px 21px; border-radius: 24px 24px 24px 7px; background: #fff; opacity: 0; }
+.jt-call__typing i { width: 8px; height: 8px; border-radius: 50%; background: #8b867e; }
 @media (hover: hover) {
-  .jt-socials__card:hover img { transform: scale(1.06); }
-  a.jt-socials__card:hover .jt-socials__icon { transform: scale(1.12) rotate(-8deg); }
+  .jt-call__chat > a { transition: background-color 200ms ease, color 200ms ease, translate 320ms var(--jt-ease); }
+  .jt-call__chat > a:hover { background: #7d0717; color: #fff; translate: 10px 0; }
 }
-@media (max-width: 760px) { .jt-socials { grid-template-columns: 1fr; } .jt-socials__card { aspect-ratio: 5 / 4; } }
+@media (prefers-reduced-motion: no-preference) {
+  .jt-call[data-started="false"] .jt-call__chat > * { opacity: 0; }
+  .jt-call[data-started="true"] .jt-call__chat > :is(p, a, .is-soon) { animation: jt-call-in 460ms calc(300ms + var(--step) * 420ms) var(--jt-ease) both; }
+  .jt-call[data-started="true"] .jt-call__typing { animation: jt-call-typing 760ms 1240ms both; }
+  .jt-call[data-started="true"] .jt-call__typing i { animation: jt-call-dot 420ms infinite alternate; }
+  .jt-call__typing i:nth-child(2) { animation-delay: 140ms !important; }
+  .jt-call__typing i:nth-child(3) { animation-delay: 280ms !important; }
+}
+@keyframes jt-call-in { from { opacity: 0; transform: translateY(18px) scale(0.86); } }
+@keyframes jt-call-typing { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+@keyframes jt-call-dot { to { transform: translateY(-5px); } }
+@media (max-width: 760px) {
+  .jt-call { align-items: flex-end; min-height: 720px; padding: 24px 18px 34px; }
+  .jt-call__photo { object-position: 35% 0; }
+  .jt-call::before { background: linear-gradient(transparent 30%, rgba(12, 9, 6, 0.86)); }
+}
 
 /* Six reel-shaped photos */
 .jt-gallery { padding-bottom: clamp(44px, 6vw, 88px); overflow: hidden; }

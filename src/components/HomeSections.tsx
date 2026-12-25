@@ -5,7 +5,7 @@ import ShopLines from "@/components/ShopLines";
 import Showcase from "@/components/Showcase";
 import BestSellers from "@/components/Bestsellers";
 import CampaignBanner from "@/components/CampaignBanner";
-import SocialCards from "@/components/SocialCards";
+import SocialCall from "@/components/SocialCall";
 import HomeGallery from "@/components/HomeGallery";
 
 export default function HomeSections({ content, products, now }: { content: HomeContent; products: FirebaseProduct[]; now: number }) {
@@ -16,7 +16,7 @@ export default function HomeSections({ content, products, now }: { content: Home
     {v.showcase !== false && <Showcase products={products} />}
     {v.newArrivals && <BestSellers products={products} />}
     {v.campaign !== false && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
-    {v.social !== false && <SocialCards content={content} />}
+    {v.social !== false && <SocialCall content={content} />}
     {v.gallery !== false && <HomeGallery items={content.galleryItems} products={products} />}
   </>;
 }

@@ -102,12 +102,12 @@ export default function AdminShopSettings() {
       <label className="admin-field">Wide photo<input value={campaignImage} onChange={(event) => setCampaignImage(event.target.value)} />
         <input type="file" accept="image/*" aria-label="Upload campaign photo" onChange={(event) => void upload(event.target.files?.[0], setCampaignImage)} /></label>
 
-      <h2 style={{ marginTop: 28 }}>Social cards</h2>
+      <h2 style={{ marginTop: 28 }}>Phone call section</h2>
       <p>The Instagram link and WhatsApp number are under Site settings below.</p>
       <label className="admin-field">Facebook page link<input placeholder="https://www.facebook.com/..." value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} /></label>
-      <div className="admin-field-grid">{(["instagram", "facebook", "whatsapp"] as const).map((key) => <label key={key} className="admin-field">Photo for {{ instagram: "Instagram", facebook: "Facebook", whatsapp: "WhatsApp" }[key]}
-        <input value={socialImages[key]} onChange={(event) => setSocialImages({ ...socialImages, [key]: event.target.value })} />
-        <input type="file" accept="image/*" aria-label={`Upload photo for ${key}`} onChange={(event) => void upload(event.target.files?.[0], (url) => setSocialImages((current) => ({ ...current, [key]: url })))} /></label>)}</div>
+      <label className="admin-field">Photo behind the chat messages
+        <input value={socialImages.whatsapp} onChange={(event) => setSocialImages({ ...socialImages, whatsapp: event.target.value })} />
+        <input type="file" accept="image/*" aria-label="Upload photo behind the chat messages" onChange={(event) => void upload(event.target.files?.[0], (url) => setSocialImages((current) => ({ ...current, whatsapp: url })))} /></label>
 
       <h2 style={{ marginTop: 28 }}>Six homepage photos</h2>
       <p>Tall photos work best. Link each one to its product, for example /product/camo-raglan-long-sleeve.</p>
