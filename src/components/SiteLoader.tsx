@@ -7,9 +7,10 @@ const MINIMUM_VISIBLE_TIME = 600;
 const MAXIMUM_VISIBLE_TIME = 3000;
 const EXIT_DURATION = 700;
 
-export default function SiteLoader() {
+export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
   const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
+  useEffect(() => { if (leaving) onLeave(); }, [leaving, onLeave]);
   const [pageReady, setPageReady] = useState(false);
   const [minimumTimePassed, setMinimumTimePassed] =
     useState(false);

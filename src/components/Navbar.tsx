@@ -22,23 +22,33 @@ const moreLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
-export default function Navbar() {
+// The bar opens once the loader has cleared, after a beat as a small logo pill.
+const PILL_HOLD = 1000;
+
+export default function Navbar({ ready }: { ready: boolean }) {
   const pathname = usePathname();
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const [open, setOpen] = useState(true);
+  const [unfolded, setUnfolded] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => { drawer.current?.close(); }, [pathname]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(() => setUnfolded(true), PILL_HOLD);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const cartLabel = cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart";
 
   return <>
-    <div className="jt-nav" data-open={open}>
+    <div className="jt-nav" data-open={open} data-expanded={open && unfolded}>
       <header className="jt-nav__bar">
         <button type="button" className="jt-nav__menu" aria-label="Open menu" onClick={() => drawer.current?.showModal()}><Menu size={22} strokeWidth={1.8} /></button>
-        <Link href="/" className="jt-nav__logo" aria-label="JITTOK home">
+        <Link href="/" className="jt-nav__logo jt-nav__logo--bar" aria-label="JITTOK home">
           {/* eslint-disable-next-line @next/next/no-img-element -- preloaded in the page head */}
           <img src="/jittok-logo.png" alt="" />
         </Link>
