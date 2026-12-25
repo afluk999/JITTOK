@@ -91,7 +91,7 @@ body {
 .home-hero-copy { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(22px, 3vw, 40px); text-align: center; padding: 0 16px clamp(34px, 6vh, 72px); color: white; }
 .home-hero picture img { object-position: 50% 14%; animation: hero-settle 2.6s cubic-bezier(.22,1,.36,1) both; }
 @keyframes hero-settle { from { transform: scale(1.1); } }
-.home-hero-copy h1 img { display: block; width: min(72vw, 1180px); height: auto; }
+.home-hero-copy h1 img { display: block; max-width: none; width: min(76.4vw, 1252px); height: auto; }
 @media (prefers-reduced-motion: reduce) { .home-hero picture img { animation: none; } }
 .home-hero-copy h1 { font-family: var(--font-bebas-neue), Impact, sans-serif; font-weight: 400; font-size: clamp(64px, 17vw, 270px); line-height: .86; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .home-hero-copy a { display: inline-flex; align-items: center; min-height: 54px; padding: 0 30px; background: #fff; color: #111; text-decoration: none; font: 700 15px var(--font-outfit), sans-serif; }
@@ -120,7 +120,7 @@ body {
 @media (max-width: 768px) {
   .home-hero { min-height: 450px; height: 92svh; }
   .home-hero-copy h1 { font-size: 20.5vw; }
-  .home-hero-copy h1 img { width: 92vw; }
+  .home-hero-copy h1 img { width: 96vw; }
         .admin-shell { flex-direction: column; }
   .admin-sidebar { width: 100% !important; min-height: 0 !important; height: auto; position: relative !important; }
   .admin-sidebar nav { display: flex; flex-wrap: wrap; gap: 5px; }

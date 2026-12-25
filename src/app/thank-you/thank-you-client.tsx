@@ -46,7 +46,7 @@ export default function ThankYou({ reference, products }: { reference: string; p
       <div className="jt-thanks">
         <section className="jt-thankcard" aria-label="Your order">
           <div className="jt-thankcard__top">
-            <Image src="/drop/jittokculture-white.webp" alt="JITTOKCULTURE" width={1747} height={320} sizes="300px" loading="eager" />
+            <Image src="/drop/jittokculture-white-centred.webp" alt="JITTOKCULTURE" width={1853} height={320} sizes="300px" loading="eager" />
             {saved ? <svg className="jt-thankcard__check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1" /><path d="M20 33l8.5 8.5L45 24" pathLength="1" /></svg> : null}
             <h1 className="jt-title">Thank you for your order!</h1>
             <div className="jt-thankcard__message">
