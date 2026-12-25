@@ -112,7 +112,8 @@ function shapeOf(image: HTMLImageElement | HTMLCanvasElement, puff: number, hang
     }
   }
 
-  const reach = 0.13; // how far in from the edge the cloth keeps rising
+  // How far in from the edge the cloth keeps rising. The hem is open, so it stays wide there.
+  const reach = 0.12;
   const depth = new Float32Array(total);
   let filled = 0;
   for (let k = 0; k < total; k++) {
@@ -122,10 +123,18 @@ function shapeOf(image: HTMLImageElement | HTMLCanvasElement, puff: number, hang
     let near = reach;
     for (let a = 0; a < 20; a++) {
       const dx = Math.cos((a * Math.PI) / 10), dy = Math.sin((a * Math.PI) / 10);
-      for (let d = 0.005; d < near; d += 0.005) if (!inside(u + (dx * d) / aspect, v + dy * d)) { near = d; break; }
+      for (let d = 0.005; d < near; d += 0.005) if (!inside(u + (dx * d) / aspect, v + (dy > 0.3 ? dy * 0.4 : dy) * d)) { near = d; break; }
     }
     const t = 1 - near / reach;
-    depth[k] = Math.sqrt(1 - t * t);
+    depth[k] = 1 - t * t;
+  }
+  // Even out the rise, so the cloth looks soft from the side.
+  for (let pass = 0; pass < 3; pass++) {
+    const old = depth.slice();
+    for (let k = 0; k < total; k++) {
+      const i = k % stride;
+      if (kind[k] === 2 && i > 0 && i < n && k >= stride && k < total - stride) depth[k] = (old[k] * 2 + old[k - 1] + old[k + 1] + old[k - stride] + old[k + stride]) / 6;
+    }
   }
   const plain = filled > 0.96 * total; // an ordinary photo, not a cut-out
 
@@ -185,6 +194,25 @@ function shapeOf(image: HTMLImageElement | HTMLCanvasElement, puff: number, hang
     const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
     // Cut each square along the diagonal that keeps the most cloth.
     if (kind[a] && kind[d] && (!kind[b] || !kind[c])) { add(a, b, d); add(a, d, c); } else { add(a, b, c); add(b, d, c); }
+  }
+  // Edges that belong to one triangle only make up the outline. Smooth along them.
+  const uses = new Map<number, number>();
+  for (let t = 0; t < triangles.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = triangles[t + e], b = triangles[t + ((e + 1) % 3)], key = Math.min(a, b) * total + Math.max(a, b);
+    uses.set(key, (uses.get(key) ?? 0) + 1);
+  }
+  const beside = new Map<number, number[]>();
+  uses.forEach((count, key) => {
+    if (count !== 1) return;
+    const a = Math.floor(key / total), b = key % total;
+    beside.set(a, [...(beside.get(a) ?? []), b]); beside.set(b, [...(beside.get(b) ?? []), a]);
+  });
+  for (let pass = 0; pass < 6; pass++) {
+    const old = points.slice();
+    beside.forEach((next, k) => {
+      if (next.length !== 2) return;
+      for (const axis of [0, 1]) points[k * 3 + axis] = old[k * 3 + axis] * 0.5 + (old[next[0] * 3 + axis] + old[next[1] * 3 + axis]) * 0.25;
+    });
   }
   // Sleeves first, body last, so both sides overlap the body in the same way.
   const order: number[] = [];
