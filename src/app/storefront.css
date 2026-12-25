@@ -127,19 +127,43 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 /* A frame that is waiting for its photo */
 .jt-placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: #dedbd5; color: var(--jt-soft); font-size: 14px; font-weight: 600; }
 
-/* Three categories: posters that open out like an app */
-.jt-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); padding: clamp(10px, 1.4vw, 22px); }
-.jt-line { display: block; text-decoration: none; }
-.jt-line__photo { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: #2a2927; transform: translateZ(0); }
-.jt-line__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1100ms var(--jt-ease); }
-.jt-line__text { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 6px 6px; }
-.jt-line__text strong { font-family: var(--jt-display); font-size: clamp(38px, 4.2vw, 68px); font-weight: 400; line-height: 0.9; text-transform: uppercase; }
-.jt-line__text svg { flex: none; width: clamp(26px, 2.4vw, 38px); height: auto; transition: transform 420ms var(--jt-ease); }
-.jt-line:active .jt-line__photo { transform: scale(0.98); transition: transform 180ms ease; }
+/* Three categories: the floors of a white lift. A photo opens out like an app. */
+.jt-lift { --door: 950ms; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(20px, 3.4vw, 56px); height: clamp(640px, 100svh, 1000px); padding: 92px var(--jt-gutter) 0; overflow: hidden; background: linear-gradient(#fff, #f3f3f2); }
+.jt-lift::before { content: ""; position: absolute; inset: auto 0 0; height: 8%; border-top: 10px solid #fff; background: linear-gradient(#d9d9d7, #f1f1f0); box-shadow: 0 -1px 0 #d4d4d2; }
+.jt-lift__frame { position: relative; display: flex; flex-direction: column; width: min(64vw, 660px); height: 97%; padding: 0 20px; background: linear-gradient(90deg, #dcdcda, #fff 3%, #f6f6f5 50%, #fff 97%, #d6d6d4); box-shadow: 0 0 0 1px #cfcfcc, 0 24px 60px rgba(17, 17, 17, 0.13); }
+.jt-lift__dial { flex: none; align-self: center; width: min(76%, 320px); margin: 14px 0; border-radius: 4px; background: #111; color: #fff; font-family: var(--jt-display); font-size: 34px; line-height: 48px; text-align: center; text-transform: uppercase; white-space: nowrap; }
+.jt-lift__shaft { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #1c1b1a; box-shadow: 0 0 0 1px #bdbdba; }
+.jt-lift__scene { position: absolute; inset: 0; visibility: hidden; text-decoration: none; }
+.jt-lift__scene[data-here="true"] { visibility: visible; }
+.jt-lift__scene img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transform: scale(1.12); transition: transform 1500ms var(--jt-ease); }
+.jt-lift[data-phase="open"] .jt-lift__scene img { transform: none; }
+.jt-lift__shop { position: absolute; right: 0; bottom: 24px; left: 0; display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; min-height: 54px; margin-inline: auto; padding: 0 26px; border-radius: 27px; background: #fff; color: var(--jt-ink); font-size: 17px; font-weight: 700; transition: background-color 200ms ease, color 200ms ease; }
+.jt-lift__door { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50.1%; overflow: hidden; background: linear-gradient(100deg, #e9e9e7, #fff 32%, #f1f1ef 58%, #fff 82%, #ebebe9); transition: transform var(--door) cubic-bezier(0.7, 0, 0.25, 1); }
+.jt-lift__door--left { left: 0; box-shadow: inset -1px 0 #b9b9b6; }
+.jt-lift__door--right { right: 0; box-shadow: inset 1px 0 #b9b9b6; }
+.jt-lift__door i { position: absolute; top: 38%; width: 172%; aspect-ratio: 869 / 347; background: #111; -webkit-mask: url("/drop/jittok-tag.webp") center / 100% no-repeat; mask: url("/drop/jittok-tag.webp") center / 100% no-repeat; }
+.jt-lift__door--left i { left: 14%; }
+.jt-lift__door--right i { right: 14%; }
+.jt-lift[data-phase="open"] .jt-lift__door--left { transform: translateX(-100%); }
+.jt-lift[data-phase="open"] .jt-lift__door--right { transform: translateX(100%); }
+.jt-lift__light { position: absolute; z-index: 2; top: 0; left: 50%; width: 3px; height: 34%; margin-left: -1.5px; background: linear-gradient(transparent, #ffc861, transparent); opacity: 0; }
+.jt-lift__panel { position: relative; z-index: 1; align-self: center; display: grid; gap: 20px; padding: 26px 30px 26px 24px; border-radius: 10px; background: linear-gradient(120deg, #fff, #f0f0ee); box-shadow: 0 0 0 1px #d3d3d0, 0 10px 26px rgba(17, 17, 17, 0.12); }
+.jt-lift__panel button { display: flex; align-items: center; gap: 16px; border: 0; padding: 0; background: none; color: var(--jt-ink); font-family: var(--jt-display); font-size: clamp(26px, 2.5vw, 38px); line-height: 1; text-align: left; text-transform: uppercase; cursor: pointer; }
+.jt-lift__panel span { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #c4c4c1, 0 0 0 6px #f4f4f2, 0 0 0 7px #cfcfcc, 0 5px 10px rgba(17, 17, 17, 0.14); font-size: 30px; transition: background-color 200ms ease, box-shadow 200ms ease, transform 120ms ease; }
+.jt-lift__panel button:active span { transform: scale(0.93); }
+.jt-lift__panel [aria-pressed="true"] span { background: #ffe3a6; box-shadow: 0 0 0 2px #f0a32b, 0 0 0 6px #fff, 0 0 0 7px #cfcfcc, 0 0 22px 4px rgba(255, 178, 51, 0.6); }
 @media (hover: hover) {
-  .jt-line:hover .jt-line__photo img { transform: scale(1.06); }
-  .jt-line:hover svg { transform: translate(5px, -5px); }
+  .jt-lift__scene:hover .jt-lift__shop { background: var(--jt-ink); color: #fff; }
+  .jt-lift__panel button:hover span { background: #ffe3a6; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .jt-lift[data-phase="moving"] .jt-lift__light { opacity: 1; animation: jt-lift-pass 460ms linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-lift__door, .jt-lift__light { display: none; }
+  .jt-lift .jt-lift__scene img { transform: none; transition: none; }
+}
+@keyframes jt-lift-pass { from { transform: translateY(-100%); } to { transform: translateY(300%); } }
 .jt-app { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: transparent; overflow: hidden; }
 .jt-app::backdrop { background: rgba(17, 17, 17, 0.5); animation: jt-fade 420ms ease both; }
 .jt-app[data-closing="true"]::backdrop { animation: jt-fade 420ms ease reverse both; }
@@ -157,8 +181,13 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-app__poster { position: relative; }
 }
 @media (max-width: 760px) {
-  .jt-lines { grid-template-columns: 1fr; gap: 20px; padding: 14px; }
-  .jt-line__text strong { font-size: 52px; }
+  .jt-lift { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; height: auto; padding: 16px 14px 24px; }
+  .jt-lift::before { display: none; }
+  .jt-lift__frame { width: 100%; height: auto; padding: 0 12px 12px; border-radius: 8px 8px 0 0; }
+  .jt-lift__dial { margin: 12px 0; }
+  .jt-lift__shaft { flex: none; aspect-ratio: 4 / 5; }
+  .jt-lift__panel { display: flex; justify-content: space-around; gap: 4px; width: 100%; padding: 22px 6px 18px; border-radius: 0 0 8px 8px; }
+  .jt-lift__panel button { flex: 1; flex-direction: column; gap: 16px; font-size: 24px; }
 }
 
 /* The row of shirts that keeps moving */
@@ -173,7 +202,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 @media (hover: hover) { .jt-showcase__item:hover img { transform: translateY(-8px) scale(1.05); } }
 
 /* New drop: the clothes rail */
-.jt-rail { position: relative; margin-top: 18px; background: linear-gradient(#ebeae6 0 58%, #d6d4ce 86%, #e2e0db); user-select: none; -webkit-user-select: none; }
+.jt-rail { position: relative; margin-top: 18px; background: #fff; user-select: none; -webkit-user-select: none; }
 .jt-rail__stage { position: relative; height: clamp(440px, 46vw, 680px); touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .jt-rail canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease; }
 .jt-rail[data-ready="true"] canvas { opacity: 1; }
