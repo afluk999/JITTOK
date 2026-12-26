@@ -97,8 +97,8 @@ export default function AdminShopSettings() {
           <input type="checkbox" checked={line.collections.includes(item.slug)} onChange={(event) => patchLine(line.id, { collections: event.target.checked ? [...line.collections, item.slug] : line.collections.filter((slug) => slug !== item.slug) })} /> {item.name}</label>)}
       </div>)}</div>
 
-      <h2 style={{ marginTop: 28 }}>Campaign photo</h2>
-      <label className="admin-field">Words on the photo<input value={campaignTitle} onChange={(event) => setCampaignTitle(event.target.value)} /></label>
+      <h2 style={{ marginTop: 28 }}>Campaign banner</h2>
+      <label className="admin-field">Big words (the photo shows inside them)<input value={campaignTitle} onChange={(event) => setCampaignTitle(event.target.value)} /></label>
       <label className="admin-field">Wide photo<input value={campaignImage} onChange={(event) => setCampaignImage(event.target.value)} />
         <input type="file" accept="image/*" aria-label="Upload campaign photo" onChange={(event) => void upload(event.target.files?.[0], setCampaignImage)} /></label>
 
