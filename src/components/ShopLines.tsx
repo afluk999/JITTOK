@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { ArrowRight } from "lucide-react";
 import LineSheet from "@/components/LineSheet";
 import ProductImage from "@/components/ProductImage";
+import Reveal from "@/components/Reveal";
 import type { ShopLine } from "@/lib/contentService";
 import { getLineProducts } from "@/lib/shopLines";
 import { getProductImage, type FirebaseProduct } from "@/lib/productService";
@@ -15,7 +16,7 @@ const FLOOR_MS = 460;
 /*
  * Streetwear, Essentials, Utility as the floors of a lift. Press a floor: the
  * doors close, the lift travels, and they open on that photo. The photo then
- * opens the category.
+ * opens the category. Phones show the three photos as simple cards instead.
  */
 export default function ShopLines({ lines, products }: { lines: ShopLine[]; products: FirebaseProduct[] }) {
   const [openId, setOpenId] = useState("");
@@ -23,6 +24,7 @@ export default function ShopLines({ lines, products }: { lines: ShopLine[]; prod
   const [floor, setFloor] = useState(0);
   const [target, setTarget] = useState(0);
   const shaft = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
   const open = lines.find((line) => line.id === openId);
 
   // The doors open the first time the lift is on screen.
@@ -59,14 +61,26 @@ export default function ShopLines({ lines, products }: { lines: ShopLine[]; prod
     // Ctrl, middle and shift clicks still open the normal page in a new tab.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
+    opener.current = event.currentTarget;
     setOpenId(id);
   }
 
-  const getOrigin = useCallback(() => shaft.current?.getBoundingClientRect() ?? null, []);
+  const getOrigin = useCallback(() => opener.current?.getBoundingClientRect() ?? null, []);
   const close = useCallback(() => setOpenId(""), []);
   const travel = phase === "moving" && floor !== target ? (target > floor ? "▲ " : "▼ ") : "";
 
   return <section className="jt jt-lift" data-phase={phase} aria-label="Shop by category">
+    <div className="jt-lift__cards">
+      {lines.map((line, index) => {
+        const image = imageOf(line);
+        return <Reveal key={line.id} delay={index * 0.08}>
+          <Link href={`/collections?line=${line.id}`} aria-haspopup="dialog" onClick={(event) => openLine(event, line.id)}>
+            {image ? <ProductImage src={image} alt="" sizes="50vw" /> : <span className="jt-placeholder">Photo coming soon</span>}
+            <span className="jt-lift__shop">Shop {line.name}</span>
+          </Link>
+        </Reveal>;
+      })}
+    </div>
     <div className="jt-lift__frame">
       <div className="jt-lift__dial" aria-hidden="true">{travel}{floor + 1} {lines[floor]?.name}</div>
       <div className="jt-lift__shaft" ref={shaft}>

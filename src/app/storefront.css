@@ -130,6 +130,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 /* Three categories: the floors of a white lift. A photo opens out like an app. */
 .jt-lift { --door: 950ms; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(20px, 3.4vw, 56px); height: clamp(640px, 100svh, 1000px); padding: 92px var(--jt-gutter) 0; overflow: hidden; background: linear-gradient(#fff, #f3f3f2); }
 .jt-lift::before { content: ""; position: absolute; inset: auto 0 0; height: 8%; border-top: 10px solid #fff; background: linear-gradient(#d9d9d7, #f1f1f0); box-shadow: 0 -1px 0 #d4d4d2; }
+.jt-lift__cards { display: none; }
 .jt-lift__frame { position: relative; display: flex; flex-direction: column; width: min(64vw, 660px); height: 97%; padding: 0 20px; background: linear-gradient(90deg, #dcdcda, #fff 3%, #f6f6f5 50%, #fff 97%, #d6d6d4); box-shadow: 0 0 0 1px #cfcfcc, 0 24px 60px rgba(17, 17, 17, 0.13); }
 .jt-lift__dial { flex: none; align-self: center; width: min(76%, 320px); margin: 14px 0; border-radius: 4px; background: #111; color: #fff; font-family: var(--jt-display); font-size: 34px; line-height: 48px; text-align: center; text-transform: uppercase; white-space: nowrap; }
 .jt-lift__shaft { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #1c1b1a; box-shadow: 0 0 0 1px #bdbdba; }
@@ -181,13 +182,14 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-app__poster { position: relative; }
 }
 @media (max-width: 760px) {
-  .jt-lift { flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; height: auto; padding: 16px 14px 24px; }
-  .jt-lift::before { display: none; }
-  .jt-lift__frame { width: 100%; height: auto; padding: 0 12px 12px; border-radius: 8px 8px 0 0; }
-  .jt-lift__dial { margin: 12px 0; }
-  .jt-lift__shaft { flex: none; aspect-ratio: 4 / 5; }
-  .jt-lift__panel { display: flex; justify-content: space-around; gap: 4px; width: 100%; padding: 22px 6px 18px; border-radius: 0 0 8px 8px; }
-  .jt-lift__panel button { flex: 1; flex-direction: column; gap: 16px; font-size: 24px; }
+  .jt-lift { display: block; height: auto; padding: 20px 14px 28px; background: #fff; }
+  .jt-lift::before, .jt-lift__frame, .jt-lift__panel { display: none; }
+  .jt-lift__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .jt-lift__cards > * { width: calc(50% - 6px); }
+  .jt-lift__cards a { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 18px; background: var(--jt-photo); text-decoration: none; }
+  .jt-lift__cards img { width: 100%; height: 100%; object-fit: cover; }
+  .jt-lift__cards .jt-lift__shop { bottom: 12px; min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .jt-lift__cards a:active .jt-lift__shop { background: var(--jt-ink); color: #fff; }
 }
 
 /* The row of shirts that keeps moving */
