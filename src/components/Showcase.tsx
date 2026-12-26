@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Pause, Play, X } from "lucide-react";
 import MovingRow from "@/components/MovingRow";
 import Price from "@/components/Price";
 import ProductImage from "@/components/ProductImage";
-import { ClothesRail } from "@/lib/clothesRail";
+import type { ClothesRail } from "@/lib/clothesRail";
 import { getProductImage, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
 const TURN_EVERY = 2600; // the rail turns the next shirt by itself this often
@@ -50,11 +50,13 @@ export default function Showcase({ products }: { products: FirebaseProduct[] }) 
     let cancelled = false;
     let ready = false;
     const size = new ResizeObserver(() => current?.resize(box.clientWidth, box.clientHeight));
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || current) return;
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
       near.disconnect();
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       try {
+        const { ClothesRail } = await import("@/lib/clothesRail");
+        if (cancelled) return;
         current = new ClothesRail(surface, pieces.map((product) => {
           const front = getProductImage(product, "front")!.url;
           return { key: product.slug, front, back: getProductImage(product, "back")?.url || front };

@@ -3,7 +3,7 @@ import { getServerProducts } from "@/lib/serverCatalog";
 import type { FirebaseProduct } from "@/lib/productService";
 import SavedItems from "./saved-items";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Saved items", robots: { index: false, follow: true } };
 
 export default async function AccountPage() {

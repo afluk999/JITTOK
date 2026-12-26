@@ -1,7 +1,5 @@
 "use client";
 
-import loaderLogo from "@/assets/jittok-loader-logo.png";
-
 type JittokLoadingLogoProps = {
   minHeight?: number | string;
   background?: string;
@@ -36,7 +34,7 @@ export default function JittokLoadingLogo({
         style={{ width: finalLogoWidth }}
       >
         <img
-          src={loaderLogo.src}
+          src="/jittok-logo.webp"
           alt="JITTOK"
           className="jittokInlineLogo"
           draggable={false}
@@ -46,8 +44,8 @@ export default function JittokLoadingLogo({
           className="jittokInlineShine"
           aria-hidden="true"
           style={{
-            WebkitMaskImage: `url("${loaderLogo.src}")`,
-            maskImage: `url("${loaderLogo.src}")`,
+            WebkitMaskImage: 'url("/jittok-logo.webp")',
+            maskImage: 'url("/jittok-logo.webp")',
           }}
         />
       </div>

@@ -10,13 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import {
-  defaultCheckoutSettings,
   getQuote,
   resolvePaymentMethod,
   type CheckoutSettings,
   type PaymentMethod,
   type Quote,
 } from "@/lib/checkout";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { getHomeContent } from "@/lib/contentService";
 import {
   type FirebaseProduct,
@@ -80,7 +80,7 @@ export function getProductId(product: FirebaseProduct): string {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [mounted, setMounted] = useState(false);
-  const [checkout, setCheckout] = useState<CheckoutSettings>(defaultCheckoutSettings);
+  const [checkout, setCheckout] = useState<CheckoutSettings>(useShopInfo().checkout);
   const [wantedPayment, setWantedPayment] = useState<PaymentMethod>("prepaid");
 
   useEffect(() => {
@@ -95,8 +95,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {
       setCartItems([]);
     }
-
-    void getHomeContent().then((content) => setCheckout(content.checkout)).catch(() => {});
   }, []);
 
   function setPaymentMethod(method: PaymentMethod) {
@@ -127,6 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const refreshCart = useCallback(async () => {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]") as CartItem[];
     if (saved.length === 0) return saved;
+    void getHomeContent().then((content) => setCheckout(content.checkout)).catch(() => {});
     const products = await getPublicProducts();
     const fresh = saved.map((item) => {
       const product = products.find((candidate) => getProductId(candidate) === getProductId(item.product));

@@ -8,7 +8,11 @@ import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
 import { productBelongsToCollection, type FirebaseProduct } from "@/lib/productService";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await getServerHome()).content.collectionsList.map(({ slug }) => ({ slug }));
+}
 type Props = { params: Promise<{ slug: string }> };
 
 async function findCollection(slug: string) {

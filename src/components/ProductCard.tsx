@@ -8,7 +8,7 @@ import QuickView from "@/components/QuickView";
 import Price from "@/components/Price";
 import { getProductId } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
-import { getProductImage, getProductSizes, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
+import { getProductImage, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
 function getTag(product: FirebaseProduct) {
   if (isProductSoldOut(product)) return { label: "Sold out", dark: true };
@@ -19,9 +19,8 @@ function getTag(product: FirebaseProduct) {
   return null;
 }
 
-// The one product card used on every shopping page. `photo` shows another photo
-// than the front, and `shop` adds the sizes and a Shop now button.
-export default function ProductCard({ product, photo, shop = false }: { product: FirebaseProduct; photo?: string; shop?: boolean }) {
+// The product card used on every shopping page. The home page has ProductBox.
+export default function ProductCard({ product }: { product: FirebaseProduct }) {
   const { toggle, isWishlisted } = useWishlist();
   const [quickOpen, setQuickOpen] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
@@ -29,9 +28,8 @@ export default function ProductCard({ product, photo, shop = false }: { product:
   const id = getProductId(product);
   const liked = isWishlisted(id);
   const soldOut = isProductSoldOut(product);
-  const main = getProductImage(product, "front");
-  const front = photo ? { url: photo, fit: "cover" as const, position: "50% 50%" } : main;
-  const back = photo ? main : getProductImage(product, "back");
+  const front = getProductImage(product, "front");
+  const back = getProductImage(product, "back");
   const tag = getTag(product);
   const href = `/product/${product.slug}`;
   const sizes = "(max-width: 760px) 68vw, (max-width: 1100px) 33vw, 25vw";
@@ -56,9 +54,7 @@ export default function ProductCard({ product, photo, shop = false }: { product:
         <h3 className="jt-card__name">{product.name}</h3>
         {product.variant ? <p className="jt-card__variant">{product.variant}</p> : null}
         <Price product={product} />
-        {shop ? <p className="jt-card__sizes"><span className="jt-sr">Sizes: </span>{getProductSizes(product).map((size) => <span key={size} data-out={product.sizeStock?.[size] === 0}>{size}</span>)}</p> : null}
       </Link>
-      {shop ? <Link href={href} className="jt-btn jt-card__shop" aria-label={`Shop now: ${product.name}`}>{soldOut ? "See details" : "Shop now"}</Link> : null}
       {quickOpen ? <QuickView product={product} getOrigin={() => frame.current?.getBoundingClientRect() ?? null} onClose={() => setQuickOpen(false)} /> : null}
     </article>
   );

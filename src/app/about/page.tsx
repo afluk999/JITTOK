@@ -11,7 +11,7 @@ import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
 import { DELIVERY_TIME, FALLBACK_WHATSAPP } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const models = [
   { src: "/about/black.webp", width: 375, height: 1108, alt: "Model in the Black Crewneck" },

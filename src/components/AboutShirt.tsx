@@ -36,7 +36,7 @@ export default function AboutShirt() {
   return <section className="jt-about__shirt" data-step={step} aria-label="How we make a shirt">
     <div className="jt-about__stage" aria-hidden="true">
       <div>
-        {sides.map(({ name, src }) => <Image key={name} className={`is-${name}`} src={src} alt="" width={1200} height={1600} sizes="1200px" />)}
+        {sides.map(({ name, src }) => <Image key={name} className={`is-${name}`} src={src} alt="" width={1200} height={1600} sizes="(max-width: 760px) 600px, 1200px" />)}
       </div>
     </div>
     <ol ref={list}>

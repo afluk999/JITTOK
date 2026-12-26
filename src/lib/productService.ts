@@ -1,23 +1,6 @@
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  deleteField,
-  writeBatch,
-  doc,
-  getDoc,
-  getDocs,
-  getDocsFromServer,
-  orderBy,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-} from "firebase/firestore";
-import { requireAdmin } from "@/lib/adminAccess";
 import { resolveCollectionSlug } from "@/lib/contentService";
 import { mergeCatalogue } from "@/data/drop";
-import { db } from "@/lib/firebase";
+import { adminFirestore, firestore, showChangesNow } from "@/lib/firestoreAccess";
 
 export type ProductStatus =
   | "draft"
@@ -139,7 +122,6 @@ export type FirebaseProduct = {
   archivedAt?: unknown;
 };
 
-const productsCollection = collection(db, "products");
 
 /*
  * Firestore does not accept undefined values.
@@ -225,9 +207,9 @@ export function getProductOriginalPrice(
  * Draft and archived products are included.
  */
 export async function getProducts() {
-  await requireAdmin();
+  const { collection, getDocs, orderBy, query, db } = await adminFirestore();
   const productsQuery = query(
-    productsCollection,
+    collection(db, "products"),
     orderBy("createdAt", "desc"),
   );
 
@@ -243,7 +225,8 @@ export async function getProducts() {
 
 // Public queries must constrain status: Firestore rules are not result filters.
 async function fetchPublicProducts(): Promise<FirebaseProduct[]> {
-  const snapshot = await getDocsFromServer(query(productsCollection, where("status", "in", ["published", "sold-out"])));
+  const { collection, getDocsFromServer, query, where, db } = await firestore();
+  const snapshot = await getDocsFromServer(query(collection(db, "products"), where("status", "in", ["published", "sold-out"])));
   return mergeCatalogue(snapshot.docs.map(item => normaliseProduct({ ...item.data(), id: item.id } as FirebaseProduct)));
 }
 
@@ -337,7 +320,7 @@ export async function getProductBySlugFromFirebase(slug: string) {
  * This is used by the admin edit page.
  */
 export async function getProductById(productId: string) {
-  await requireAdmin();
+  const { doc, getDoc, db } = await adminFirestore();
   const productReference = doc(db, "products", productId);
   const snapshot = await getDoc(productReference);
 
@@ -360,8 +343,8 @@ export async function isSlugTaken(
   slug: string,
   excludeProductId?: string,
 ): Promise<boolean> {
-  await requireAdmin();
-  const productQuery = query(productsCollection, where("slug", "==", slug));
+  const { collection, getDocs, query, where, db } = await adminFirestore();
+  const productQuery = query(collection(db, "products"), where("slug", "==", slug));
   const snapshot = await getDocs(productQuery);
   return snapshot.docs.some((item) => item.id !== excludeProductId);
 }
@@ -372,7 +355,7 @@ export async function isSlugTaken(
 export async function createProduct(
   product: Omit<FirebaseProduct, "id">,
 ) {
-  await requireAdmin();
+  const { addDoc, collection, serverTimestamp, db } = await adminFirestore();
   const sellingPrice =
     product.sellingPrice ?? product.price;
 
@@ -390,7 +373,7 @@ export async function createProduct(
     product as unknown as Record<string, unknown>,
   );
 
-  const result = await addDoc(productsCollection, {
+  const result = await addDoc(collection(db, "products"), {
     ...cleanProduct,
 
     /*
@@ -411,6 +394,7 @@ export async function createProduct(
     updatedAt: serverTimestamp(),
   });
 
+  await showChangesNow();
   return result.id;
 }
 
@@ -421,7 +405,7 @@ export async function updateProduct(
   productId: string,
   product: Partial<FirebaseProduct>,
 ) {
-  await requireAdmin();
+  const { deleteField, doc, serverTimestamp, updateDoc, db } = await adminFirestore();
   const productReference = doc(
     db,
     "products",
@@ -460,13 +444,14 @@ export async function updateProduct(
   }
 
   await updateDoc(productReference, updateData);
+  await showChangesNow();
 }
 
 /*
  * Archives a product without permanently deleting it.
  */
 export async function archiveProduct(productId: string) {
-  await requireAdmin();
+  const { doc, serverTimestamp, updateDoc, db } = await adminFirestore();
   const productReference = doc(
     db,
     "products",
@@ -478,13 +463,14 @@ export async function archiveProduct(productId: string) {
     archivedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  await showChangesNow();
 }
 
 /*
  * Restores an archived product.
  */
 export async function restoreProduct(productId: string) {
-  await requireAdmin();
+  const { doc, serverTimestamp, updateDoc, db } = await adminFirestore();
   const productReference = doc(
     db,
     "products",
@@ -496,6 +482,7 @@ export async function restoreProduct(productId: string) {
     archivedAt: null,
     updatedAt: serverTimestamp(),
   });
+  await showChangesNow();
 }
 
 /*
@@ -503,7 +490,7 @@ export async function restoreProduct(productId: string) {
  * Use this only from the admin Danger Zone.
  */
 export async function deleteProduct(productId: string) {
-  await requireAdmin();
+  const { deleteDoc, doc, db } = await adminFirestore();
   const productReference = doc(
     db,
     "products",
@@ -511,9 +498,10 @@ export async function deleteProduct(productId: string) {
   );
 
   await deleteDoc(productReference);
+  await showChangesNow();
 }
 export async function bulkSetProductStatus(ids: string[], status: ProductStatus) {
-  await requireAdmin();
+  const { doc, serverTimestamp, writeBatch, db } = await adminFirestore();
   const uniqueIds = [...new Set(ids)];
   if (!uniqueIds.length || uniqueIds.length > 200) throw new Error("Select between 1 and 200 products.");
   const batch = writeBatch(db);
@@ -523,6 +511,7 @@ export async function bulkSetProductStatus(ids: string[], status: ProductStatus)
     archivedAt: status === "archived" ? serverTimestamp() : null,
   });
   await batch.commit();
+  await showChangesNow();
 }
 
 export async function duplicateProduct(product: FirebaseProduct) {
@@ -534,10 +523,11 @@ export async function duplicateProduct(product: FirebaseProduct) {
 }
 
 export async function bulkUpdateProductDetails(ids: string[], patch: { category: string }) {
-  await requireAdmin();
+  const { doc, serverTimestamp, writeBatch, db } = await adminFirestore();
   const uniqueIds = [...new Set(ids)];
   if (!uniqueIds.length || uniqueIds.length > 200 || !patch.category.trim()) throw new Error("Select up to 200 products and enter a category.");
   const batch = writeBatch(db);
   for (const id of uniqueIds) batch.update(doc(db, "products", id), { category: patch.category.trim(), updatedAt: serverTimestamp() });
   await batch.commit();
+  await showChangesNow();
 }

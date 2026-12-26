@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { getHomeContent } from "@/lib/contentService";
-import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
+import { useShopInfo } from "@/context/ShopInfoContext";
 
 export default function AnnouncementBar() {
-  const still = useReducedMotion();
-  const [messages, setMessages] = useState(DEFAULT_ANNOUNCEMENTS);
-  useEffect(() => { void getHomeContent().then((content) => setMessages(content.announcements)).catch(() => {}); }, []);
+  const { announcements: messages } = useShopInfo();
 
   return (
     <div
@@ -29,20 +24,7 @@ export default function AnnouncementBar() {
         fontFamily: '"Outfit", sans-serif',
       }}
     >
-      <motion.div
-        animate={still ? undefined : { x: ["0%", "-50%"] }}
-        transition={{
-          repeat: Infinity,
-          duration: 24,
-          ease: "linear",
-        }}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          whiteSpace: "nowrap",
-          minWidth: "200%",
-        }}
-      >
+      <div className="jt-ticker">
         {Array.from({ length: 8 }).flatMap((_, groupIndex) =>
           messages.map((message, messageIndex) => (
             <span
@@ -72,7 +54,7 @@ export default function AnnouncementBar() {
             </span>
           ))
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -67,8 +67,10 @@ function catalog(allowed = true, queryError = null) {
   const service = load("src/lib/productService.ts", {
     "@/data/drop": { mergeCatalogue: (saved) => saved },
     "@/lib/contentService": { resolveCollectionSlug: (slug) => (slug ?? "").trim().toLowerCase() },
-    "firebase/firestore": fs, "@/lib/firebase": { db: {} },
-    "@/lib/adminAccess": { requireAdmin: async () => { if (!allowed) throw new Error("Admin required"); } },
+    "@/lib/firestoreAccess": {
+      firestore: async () => fs, showChangesNow: async () => {},
+      adminFirestore: async () => { if (!allowed) throw new Error("Admin required"); return fs; },
+    },
   });
   return { service, calls };
 }
@@ -197,9 +199,8 @@ test("profit counts confirmed orders only and flags unknown product costs", () =
 function orders(reject) {
   const saved = [];
   const service = load("src/lib/orderService.ts", {
-    "firebase/firestore": { collection: (_db, name) => name, serverTimestamp: () => "NOW",
-      addDoc: async (_ref, data) => { if (reject && "paymentMethod" in data) throw Object.assign(new Error("denied"), { code: "permission-denied" }); saved.push(data); return { id: "o1" }; } },
-    "@/lib/adminAccess": { requireAdmin: async () => {} }, "@/lib/firebase": { db: {} },
+    "@/lib/firestoreAccess": { firestore: async () => ({ collection: (_db, name) => name, serverTimestamp: () => "NOW",
+      addDoc: async (_ref, data) => { if (reject && "paymentMethod" in data) throw Object.assign(new Error("denied"), { code: "permission-denied" }); saved.push(data); return { id: "o1" }; } }) },
   });
   return { service, saved };
 }

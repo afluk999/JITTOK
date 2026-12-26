@@ -1,6 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-import { requireAdmin } from "@/lib/adminAccess";
-import { db } from "@/lib/firebase";
+import { adminFirestore } from "@/lib/firestoreAccess";
 import { normaliseCostSettings, type CostSettings } from "@/lib/profit";
 
 /*
@@ -9,17 +7,16 @@ import { normaliseCostSettings, type CostSettings } from "@/lib/profit";
  */
 export type AdminSettings = { costs: CostSettings; paymentDetails: string };
 
-const settingsRef = doc(db, "adminSettings", "shop");
 
 export async function getAdminSettings(): Promise<AdminSettings> {
-  await requireAdmin();
-  const data = (await getDoc(settingsRef)).data();
+  const { doc, getDoc, db } = await adminFirestore();
+  const data = (await getDoc(doc(db, "adminSettings", "shop"))).data();
   return { costs: normaliseCostSettings(data?.costs), paymentDetails: typeof data?.paymentDetails === "string" ? data.paymentDetails : "" };
 }
 
 export async function updateAdminSettings(settings: AdminSettings) {
-  await requireAdmin();
-  await setDoc(settingsRef, { costs: normaliseCostSettings(settings.costs), paymentDetails: settings.paymentDetails.trim(), updatedAt: serverTimestamp() });
+  const { doc, serverTimestamp, setDoc, db } = await adminFirestore();
+  await setDoc(doc(db, "adminSettings", "shop"), { costs: normaliseCostSettings(settings.costs), paymentDetails: settings.paymentDetails.trim(), updatedAt: serverTimestamp() });
 }
 
 export function explainAdminError(error: unknown) {

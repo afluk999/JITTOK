@@ -9,7 +9,11 @@ import { getQuote } from "@/lib/checkout";
 import { absoluteUrl, getSearchName, pageMetadata, productUrl } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await getServerProducts()).map(({ slug }) => ({ slug }));
+}
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getServerProduct((await params).slug);

@@ -1,18 +1,4 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  orderBy,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-} from "firebase/firestore";
-import { requireAdmin } from "@/lib/adminAccess";
-import { db } from "@/lib/firebase";
+import { adminFirestore, firestore } from "@/lib/firestoreAccess";
 import type { PaymentMethod } from "@/lib/checkout";
 import type { OrderCosts } from "@/lib/profit";
 
@@ -78,7 +64,6 @@ export type Order = {
   updatedAt?: unknown;
 };
 
-const ordersCollection = collection(db, "orders");
 
 // Order IDs open the public tracking page, so they include random characters
 // that cannot be guessed from the time of an order.
@@ -102,10 +87,11 @@ function isPermissionDenied(error: unknown) {
  * order is saved again in the older shape, so no order is ever lost.
  */
 export async function createOrder(order: NewOrder) {
+  const { addDoc, collection, serverTimestamp, db } = await firestore();
   const stamp = { status: "new" as OrderStatus, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
 
   try {
-    return (await addDoc(ordersCollection, { ...order, ...stamp })).id;
+    return (await addDoc(collection(db, "orders"), { ...order, ...stamp })).id;
   } catch (error) {
     if (!isPermissionDenied(error)) throw error;
 
@@ -116,7 +102,7 @@ export async function createOrder(order: NewOrder) {
       customerEmail ? `Email: ${customerEmail}` : "",
     ].filter(Boolean);
 
-    return (await addDoc(ordersCollection, {
+    return (await addDoc(collection(db, "orders"), {
       ...older,
       subtotal: older.subtotal - discount,
       deliveryAddress: [older.deliveryAddress, ...notes].filter(Boolean).join("\n"),
@@ -143,6 +129,7 @@ export function normaliseOrderReference(value: string) {
 }
 
 export async function getOrderTracking(reference: string): Promise<OrderTracking | null> {
+  const { doc, getDoc, db } = await firestore();
   const clean = normaliseOrderReference(reference);
   if (!clean) return null;
   const snapshot = await getDoc(doc(db, "orderTracking", clean));
@@ -150,7 +137,7 @@ export async function getOrderTracking(reference: string): Promise<OrderTracking
 }
 
 export async function publishOrderTracking(order: Order) {
-  await requireAdmin();
+  const { doc, serverTimestamp, setDoc, db } = await adminFirestore();
   await setDoc(doc(db, "orderTracking", order.orderReference), {
     status: order.status,
     courier: order.courier ?? "",
@@ -164,8 +151,8 @@ export async function publishOrderTracking(order: Order) {
  * Gets every order, most recent first, for the admin Orders page.
  */
 export async function getOrders() {
-  await requireAdmin();
-  const ordersQuery = query(ordersCollection, orderBy("createdAt", "desc"));
+  const { collection, getDocs, orderBy, query, db } = await adminFirestore();
+  const ordersQuery = query(collection(db, "orders"), orderBy("createdAt", "desc"));
   const snapshot = await getDocs(ordersQuery);
 
   return snapshot.docs.map(
@@ -181,9 +168,9 @@ export async function getOrders() {
  * Gets orders filtered to a single status, for tab/filter views.
  */
 export async function getOrdersByStatus(status: OrderStatus) {
-  await requireAdmin();
+  const { collection, getDocs, orderBy, query, where, db } = await adminFirestore();
   const ordersQuery = query(
-    ordersCollection,
+    collection(db, "orders"),
     where("status", "==", status),
     orderBy("createdAt", "desc"),
   );
@@ -200,7 +187,7 @@ export async function getOrdersByStatus(status: OrderStatus) {
 }
 
 export async function getOrderById(orderId: string) {
-  await requireAdmin();
+  const { doc, getDoc, db } = await adminFirestore();
   const orderReference = doc(db, "orders", orderId);
   const snapshot = await getDoc(orderReference);
 
@@ -229,7 +216,7 @@ export async function updateOrder(
     >
   >,
 ) {
-  await requireAdmin();
+  const { doc, serverTimestamp, updateDoc, db } = await adminFirestore();
   if (patch.trackingUrl) {
     const url = new URL(patch.trackingUrl);
     if (url.protocol !== "https:") throw new Error("Tracking links must use https://.");

@@ -49,8 +49,8 @@ export default function Navbar({ ready }: { ready: boolean }) {
       <header className="jt-nav__bar">
         <button type="button" className="jt-nav__menu" aria-label="Open menu" onClick={() => drawer.current?.showModal()}><Menu size={22} strokeWidth={1.8} /></button>
         <Link href="/" className="jt-nav__logo jt-nav__logo--bar" aria-label="JITTOK home">
-          {/* eslint-disable-next-line @next/next/no-img-element -- preloaded in the page head */}
-          <img src="/jittok-logo.png" alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- already small, and shared with the loader */}
+          <img src="/jittok-logo.webp" alt="" />
         </Link>
         <nav className="jt-nav__links" aria-label="Main">
           {mainLinks.map((link) => <Link key={link.href} href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>{link.label}</Link>)}
@@ -70,8 +70,8 @@ export default function Navbar({ ready }: { ready: boolean }) {
 
     <dialog ref={drawer} className="jt-drawer" aria-label="Menu" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="jt-drawer__top">
-        {/* eslint-disable-next-line @next/next/no-img-element -- preloaded in the page head */}
-        <span className="jt-nav__logo"><img src="/jittok-logo.png" alt="JITTOK" /></span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- already small, and shared with the loader */}
+        <span className="jt-nav__logo"><img src="/jittok-logo.webp" alt="JITTOK" /></span>
         <button type="button" className="jt-icon-btn" aria-label="Close menu" onClick={() => drawer.current?.close()}><X size={22} strokeWidth={1.8} /></button>
       </div>
       <nav className="jt-drawer__main" aria-label="Shop">

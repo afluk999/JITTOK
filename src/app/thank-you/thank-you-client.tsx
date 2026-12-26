@@ -11,11 +11,11 @@ import { formatPrice } from "@/lib/format";
 import type { FirebaseProduct } from "@/lib/productService";
 import { getOrderMessage, getRecentOrders, type RecentOrder } from "@/lib/recentOrders";
 import { mixProducts } from "@/lib/shopLines";
-import { useHomeContent } from "@/lib/useHomeContent";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { trackingQuestion, whatsappLink } from "@/lib/whatsapp";
 
 export default function ThankYou({ reference, products }: { reference: string; products: FirebaseProduct[] }) {
-  const { whatsappNumber } = useHomeContent();
+  const { whatsappNumber } = useShopInfo();
   const [state, setState] = useState<{ order?: RecentOrder; message: string; saved: boolean } | null>(null);
 
   // The order lives in this browser's storage, so it can only be read here.
