@@ -293,25 +293,30 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-call { display: none; }
 }
 
-/* The same section on phones: a contact card */
-.jt-contact { display: none; }
+/* The same section on phones: an incoming call */
+.jt-ring { display: none; }
 @media (max-width: 760px) {
-  .jt-contact { --unit: min(1vw, 5px); display: block; padding: 24px 14px 18px; overflow: hidden; background: #fff; }
-  .jt-contact__name { color: #7d0717; font-size: calc(45 * var(--unit)); line-height: 0.8; text-align: center; }
-  .jt-contact__photo { display: block; width: calc(133 * var(--unit)); max-width: none; height: auto; margin: calc(1.5 * var(--unit)) 0 0 calc(50% - 63.3 * var(--unit)); }
-  .jt-contact__photo.is-whole { width: calc(100% + 28px); margin-left: -14px; aspect-ratio: 1.25; object-fit: cover; object-position: 35% 20%; }
-  .jt-contact__card { position: relative; max-width: 560px; margin: -22px auto 0; padding: 6px 18px; border: 1px solid #ddd; border-radius: 28px; background: #fff; }
-  .jt-contact__row { display: flex; align-items: center; gap: 15px; min-height: 80px; color: var(--jt-ink); font-size: 18px; font-weight: 600; line-height: 1.25; text-decoration: none; }
-  .jt-contact__row + .jt-contact__row { border-top: 1px solid #e6e6e6; }
-  .jt-contact__row > svg { flex: none; font-size: 26px; }
-  .jt-contact__row small { display: block; color: #555; font-size: 15px; font-weight: 400; }
-  .jt-contact__row b { margin-left: auto; color: #7d0717; font-family: var(--jt-display); font-size: 26px; font-weight: 400; }
-  a.jt-contact__row:active b { translate: 5px 0; }
+  .jt-ring { position: relative; display: block; height: clamp(600px, 185vw, 780px); overflow: hidden; background: #14100d; color: #fff; }
+  .jt-ring__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 43% 50%; transition: scale 1200ms var(--jt-ease); }
+  .jt-ring[data-call="answered"] .jt-ring__photo { scale: 1.12; }
+  .jt-ring::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.6), transparent 30%, transparent 55%, rgba(0, 0, 0, 0.8)); }
+  .jt-ring__who { position: absolute; z-index: 2; top: 44px; right: 0; left: 0; display: grid; text-align: center; font-variant-numeric: tabular-nums; }
+  .jt-ring__who .jt-title { font-size: 62px; line-height: 1; }
+  .jt-ring__buttons { position: absolute; z-index: 2; right: 0; bottom: 44px; left: 0; display: flex; justify-content: center; gap: clamp(24px, 10vw, 56px); transition: opacity 400ms ease, translate 600ms var(--jt-ease); }
+  .jt-ring__buttons.is-ringing { gap: clamp(60px, 22vw, 120px); }
+  .jt-ring__buttons[inert] { opacity: 0; pointer-events: none; }
+  .jt-ring__buttons.is-links[inert] { translate: 0 40px; }
+  .jt-ring__buttons > * { display: grid; justify-items: center; gap: 8px; width: 80px; padding: 0; border: 0; background: none; color: #fff; font-family: inherit; font-size: 16px; font-weight: 500; text-decoration: none; }
+  .jt-ring__buttons i { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: #fff; color: var(--jt-ink); font-size: 30px; }
+  .jt-ring__buttons .is-decline i { background: #c9201f; color: #fff; }
+  .jt-ring__buttons .is-decline svg { rotate: 225deg; }
+  .jt-ring__buttons .is-answer i { background: #1f8a45; color: #fff; }
+  .jt-ring__buttons > :active i { scale: 0.92; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .jt-contact__photo:not(.is-whole) { animation: jt-contact-float 3s ease-in-out infinite alternate; }
+  .jt-ring[data-call="ringing"] .is-answer i { animation: jt-ring 1500ms infinite; }
 }
-@keyframes jt-contact-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+@keyframes jt-ring { 0%, 45%, 100% { rotate: 0deg; } 5%, 15%, 25%, 35% { rotate: -13deg; } 10%, 20%, 30%, 40% { rotate: 13deg; } }
 
 /* Six reel-shaped photos */
 .jt-gallery { padding-bottom: clamp(44px, 6vw, 88px); overflow: hidden; }
