@@ -329,8 +329,8 @@ export const defaultShopLines: ShopLine[] = [
 
 // The founder's own lookbook photos. Admin can swap any of them.
 export const defaultGallery: GalleryItem[] = [
-  ["model-camo-close", "camo-raglan-long-sleeve"], ["model-black-2", "black-crewneck-long-sleeve"], ["model-camo-side", "camo-raglan-long-sleeve"],
-  ["model-ivory", "ivory-crewneck-long-sleeve"], ["model-camo-front", "camo-raglan-long-sleeve"], ["model-black-1", "black-crewneck-long-sleeve"],
+  ["model-ivory", "ivory-crewneck-long-sleeve"], ["model-black-1", "black-crewneck-long-sleeve"], ["model-camo-side", "camo-raglan-long-sleeve"],
+  ["model-camo-close", "camo-raglan-long-sleeve"], ["model-black-2", "black-crewneck-long-sleeve"], ["model-camo-front", "camo-raglan-long-sleeve"],
 ].map(([photo, slug]) => ({ image: `/drop/${photo}.jpg`, link: `/product/${slug}` }));
 
 export const defaultSocialImages: SocialImages = { instagram: "/drop/model-black-3.jpg", facebook: "/drop/model-camo-back.jpg", whatsapp: "/drop/hero-phone-call.jpg" };

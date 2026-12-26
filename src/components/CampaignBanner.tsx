@@ -1,9 +1,10 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
 import { useInView } from "framer-motion";
+import { photoUrl } from "@/lib/photoUrl";
 
 // Rough width of a word in Bebas Neue, in ems. Used to make the lines equally wide.
 const width = (text: string) => [...text].reduce((total, letter) => total + (/[\sIil1.,'!]/.test(letter) ? 0.17 : /[MmWw]/.test(letter) ? 0.52 : 0.4), 0);
@@ -31,7 +32,7 @@ export default function CampaignBanner({ image, title, href }: { image: string; 
   const visible = useInView(ref);
   const text = title.trim() || "JITTOK CULTURE";
   const lines = twoLines(text);
-  const photo = image && near ? getImageProps({ src: image, alt: "", width: 1920, height: 847 }).props.srcSet?.split(" ")[0] ?? image : "";
+  const photo = image && near ? photoUrl(image, 1920) : "";
   const style = {
     "--word": Math.max(...text.split(/\s+/).map(width)),
     ...(photo ? { backgroundImage: `url("${photo}")` } : {}),

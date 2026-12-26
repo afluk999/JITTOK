@@ -318,20 +318,67 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @keyframes jt-ring { 0%, 45%, 100% { rotate: 0deg; } 5%, 15%, 25%, 35% { rotate: -13deg; } 10%, 20%, 30%, 40% { rotate: 13deg; } }
 
-/* Six reel-shaped photos */
-.jt-gallery { padding-bottom: clamp(44px, 6vw, 88px); overflow: hidden; }
-.jt-gallery__rail { display: flex; align-items: flex-start; gap: clamp(8px, 1vw, 16px); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--jt-gutter); padding-inline: var(--jt-gutter); scrollbar-width: none; }
-.jt-gallery__rail::-webkit-scrollbar { display: none; }
-.jt-gallery__slot { flex: 0 0 clamp(220px, 21vw, 340px); scroll-snap-align: start; }
-.jt-gallery__slot:nth-child(even) { padding-top: clamp(24px, 4vw, 64px); }
-.jt-gallery__slot a { position: relative; display: block; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 16px; background: var(--jt-photo); color: #fff; text-decoration: none; transform: translateZ(0); }
-.jt-gallery__slot img { width: 100%; height: 100%; object-fit: cover; transition: transform 1100ms var(--jt-ease); }
-.jt-gallery__name { position: absolute; right: 12px; bottom: 12px; left: 12px; width: fit-content; padding: 9px 13px; border-radius: 999px; background: #fff; color: var(--jt-ink); font-size: 13px; font-weight: 700; }
+/* The last section: a lit street billboard on white */
+.jt-board { --lamp-light: 255, 232, 186; padding: clamp(30px, 4vw, 64px) var(--jt-gutter) clamp(36px, 4vw, 60px); overflow: hidden; background: #fff; }
+.jt-board__stand { position: relative; width: min(100%, 1240px); margin-inline: auto; }
+
+/* Lamps: a thin arm up from the frame, bent forward, with a shade */
+.jt-board__lamps { position: relative; z-index: 2; display: flex; justify-content: space-around; height: clamp(54px, 6vw, 84px); }
+.jt-board__lamps i { position: relative; flex: 1; }
+.jt-board__lamps i::before { content: ""; position: absolute; bottom: 0; left: calc(50% - 2px); width: 4px; height: 82%; background: linear-gradient(90deg, #1a1a1a, #6d6d6d 45%, #111); }
+.jt-board__lamps i::after { content: ""; position: absolute; top: 0; left: 50%; width: clamp(62px, 8vw, 112px); height: clamp(20px, 2.3vw, 32px); border-radius: 46% 46% 8px 8px / 90% 90% 8px 8px; background: linear-gradient(#4a4a4a, #161616 70%); box-shadow: inset 0 -3px #101010, 0 5px 0 -1px #6b675e; translate: -50% 0; }
+
+.jt-board__frame { position: relative; z-index: 1; padding: clamp(6px, 0.8vw, 12px); border-radius: 3px; background: linear-gradient(#2b2b2b, #111 12%, #161616); box-shadow: 0 2px 0 #3a3a3a inset, 0 34px 60px -26px rgba(0, 0, 0, 0.42), 0 10px 22px -8px rgba(0, 0, 0, 0.3); }
+.jt-board__screen { position: relative; overflow: hidden; aspect-ratio: 2.26; background: #0c0c0c; container-type: inline-size; isolation: isolate; }
+
+/* The turning strips. Each one is a prism with three sides. */
+.jt-board__strips { display: flex; height: 100%; perspective: 1700px; }
+.jt-board__strips > div { --depth: calc(100cqw / var(--strips) * 0.2887); position: relative; flex: 1; transform-style: preserve-3d; transform: translateZ(calc(-1 * var(--depth))) rotateY(calc(var(--turn) * -120deg)); transition: transform 1050ms calc(var(--strip) * 34ms) cubic-bezier(0.6, 0, 0.25, 1); }
+.jt-board__strips span { position: absolute; inset: 0 -0.3px; overflow: hidden; background: #1b1b1b; backface-visibility: hidden; transform: rotateY(calc(var(--face) * 120deg)) translateZ(var(--depth)); }
+.jt-board__strips b { position: absolute; top: 0; bottom: 0; background: center / cover no-repeat; }
+.jt-board__strips .is-logo { background: #111 url("/drop/jittokculture-white.webp") center / 62% auto no-repeat; }
+
+/* What the lamps do to the photos: dark until they switch on, brightest at the top */
+.jt-board__light { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.jt-board__light::before, .jt-board__light::after { content: ""; position: absolute; inset: 0; transition: opacity 900ms ease; }
+.jt-board__light::before { background: rgba(8, 7, 6, 0.66); }
+.jt-board__light::after { background: linear-gradient(transparent 52%, rgba(8, 7, 6, 0.5)); opacity: 0; }
+.jt-board__light i { position: absolute; top: 0; height: 100%; background: radial-gradient(50% 24% at 50% 0, rgba(255, 246, 224, 0.6), transparent), radial-gradient(50% 92% at 50% 0, rgba(var(--lamp-light), 0.26), rgba(var(--lamp-light), 0.08) 55%, transparent); mix-blend-mode: screen; opacity: 0; translate: -50% 0; }
+/* The light itself, between the lamp and the frame */
+.jt-board__stand::before { content: ""; pointer-events: none; position: absolute; top: clamp(18px, 2vw, 30px); right: 2%; left: 2%; height: 34%; background: radial-gradient(50% 50% at 50% 40%, rgba(var(--lamp-light), 0.55), transparent); opacity: 0; transition: opacity 1200ms 500ms ease; }
+.jt-board[data-lit="true"] .jt-board__stand::before { opacity: 1; }
+.jt-board[data-lit="true"] .jt-board__light::before { opacity: 0; transition-delay: 500ms; }
+.jt-board[data-lit="true"] .jt-board__light::after { opacity: 1; }
+.jt-board[data-lit="true"] .jt-board__light i { opacity: 1; animation: jt-lamp-on 700ms calc(250ms + var(--lamp) * 320ms) both; }
+.jt-board[data-lit="true"] .jt-board__lamps i::after { animation: jt-lamp-glow 700ms calc(250ms + var(--lamp) * 320ms) both; }
+@keyframes jt-lamp-on { 0% { opacity: 0; } 12% { opacity: 0.8; } 24% { opacity: 0.1; } 42% { opacity: 0.9; } 54% { opacity: 0.35; } 100% { opacity: 1; } }
+@keyframes jt-lamp-glow { to { box-shadow: inset 0 -3px #101010, 0 5px 0 -1px #fff3cf, 0 12px 22px 2px rgba(255, 214, 130, 0.95); } }
+
+.jt-board__links { position: absolute; z-index: 2; inset: 0; display: flex; }
+.jt-board__links a { position: relative; flex: 1; }
+.jt-board__links a:focus-visible { outline-offset: -5px; outline-color: #fff; }
+.jt-board__links span { position: absolute; bottom: clamp(8px, 1.4vw, 18px); left: 50%; width: max-content; max-width: 92%; padding: 9px 14px; border-radius: 999px; background: #fff; color: var(--jt-ink); font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; translate: -50% 0; }
 @media (hover: hover) {
-  .jt-gallery__name { opacity: 0; transform: translateY(8px); transition: opacity 240ms ease, transform 360ms var(--jt-ease); }
-  .jt-gallery__slot a:hover .jt-gallery__name, .jt-gallery__slot a:focus-visible .jt-gallery__name { opacity: 1; transform: none; }
-  .jt-gallery__slot a:hover img { transform: scale(1.06); }
+  .jt-board__links span { opacity: 0; transition: opacity 240ms ease; }
+  .jt-board__links a:hover span, .jt-board__links a:focus-visible span { opacity: 1; }
 }
+
+.jt-board__legs { display: flex; justify-content: space-between; height: clamp(84px, 9vw, 128px); padding-inline: 24%; }
+.jt-board__legs i { position: relative; width: clamp(13px, 1.6vw, 22px); background: linear-gradient(90deg, #242424, #8f8f8f 38%, #3a3a3a 70%, #1b1b1b); }
+.jt-board__legs i::before { content: ""; position: absolute; right: -90%; bottom: 0; left: -90%; height: 7px; border-radius: 2px 2px 0 0; background: #1b1b1b; }
+.jt-board__legs i::after { content: ""; position: absolute; z-index: -1; right: -340%; bottom: -9px; left: -340%; height: 20px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.32), transparent); }
+.jt-board .jt-board__turn { position: absolute; bottom: clamp(18px, 2.2vw, 36px); left: 50%; translate: -50% 0; }
+@media (max-width: 760px) {
+  .jt-board { padding-inline: 12px; }
+  .jt-board__screen { aspect-ratio: 1.18; }
+  .jt-board__legs { padding-inline: 13%; }
+  .jt-board__strips .is-logo { background-size: 84% auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-board__strips > div { transition: none; }
+  .jt-board[data-lit="true"] .jt-board__light i { animation: none; }
+}
+
 
 /* Product page */
 .jt-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; font-size: 13px; color: var(--jt-mute); }
