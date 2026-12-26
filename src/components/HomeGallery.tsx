@@ -15,12 +15,12 @@ const watchPhone = (changed: () => void) => {
 };
 
 /*
- * A street billboard on white, seen from the front or from below at an angle.
+ * A street billboard on white, seen from below at an angle.
  * It is made of upright strips with three sides, like the real ones, and turns
  * by itself to the next photos.
  * Wide screens: three photos, three more, then the logo. Phones: two at a time.
  */
-export default function HomeGallery({ items, products, view = "front" }: { items: GalleryItem[]; products: FirebaseProduct[]; view?: "front" | "angle" }) {
+export default function HomeGallery({ items, products }: { items: GalleryItem[]; products: FirebaseProduct[] }) {
   const section = useRef<HTMLElement>(null);
   const near = useInView(section, { once: true, margin: "600px" });
   const visible = useInView(section, { amount: 0.3 });
@@ -51,7 +51,7 @@ export default function HomeGallery({ items, products, view = "front" }: { items
   });
   const shown = photos.slice(side * across, (side + 1) * across);
 
-  return <section ref={section} className="jt jt-board" data-view={view} aria-label="The JITTOK look">
+  return <section ref={section} className="jt jt-board" aria-label="The JITTOK look">
     <div className="jt-board__stand" onFocus={(event) => setHeld(event.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
       <div className="jt-board__frame">
         <div className="jt-board__screen" style={{ "--strips": strips } as CSSProperties}>
@@ -73,7 +73,7 @@ export default function HomeGallery({ items, products, view = "front" }: { items
           </div>
         </div>
       </div>
-      {view === "angle" ? <div className="jt-board__body" aria-hidden="true"><i className="is-side" /><i className="is-under" /><i className="is-walkway" /><i className="is-rail" /></div> : null}
+      <div className="jt-board__body" aria-hidden="true"><i className="is-side" /><i className="is-under" /><i className="is-walkway" /><i className="is-rail" /></div>
       <div className="jt-board__legs" aria-hidden="true"><i /><i /></div>
     </div>
   </section>;

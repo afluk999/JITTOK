@@ -318,12 +318,20 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @keyframes jt-ring { 0%, 45%, 100% { rotate: 0deg; } 5%, 15%, 25%, 35% { rotate: -13deg; } 10%, 20%, 30%, 40% { rotate: 13deg; } }
 
-/* The last section: a street billboard on white */
-.jt-board { padding: clamp(30px, 4vw, 64px) var(--jt-gutter) clamp(36px, 4vw, 60px); overflow: hidden; background: #fff; }
-.jt-board__stand { position: relative; width: min(100%, 1240px); margin-inline: auto; }
-
-.jt-board__frame { position: relative; z-index: 1; padding: clamp(6px, 0.8vw, 12px); border-radius: 3px; background: linear-gradient(#2b2b2b, #111 12%, #161616); box-shadow: 0 2px 0 #3a3a3a inset, 0 34px 60px -26px rgba(0, 0, 0, 0.42), 0 10px 22px -8px rgba(0, 0, 0, 0.3); }
-.jt-board__screen { position: relative; overflow: hidden; aspect-ratio: 2.26; background: #0c0c0c; container-type: inline-size; isolation: isolate; }
+/* The last section: a street billboard on white, seen from below: a deep box on two thick posts, with a walkway */
+.jt-board { --wide: min(76vw, 1000px); --tall: calc(var(--wide) / 2.26); --deep: calc(var(--wide) * 0.13); padding: calc(var(--wide) * 0.225) 0 0; overflow: hidden; background: #fff; }
+.jt-board__stand { position: relative; left: -2%; width: var(--wide); height: calc(var(--tall) * 1.5); margin-inline: auto; perspective: calc(var(--wide) * 2); perspective-origin: 30% 165%; }
+.jt-board__frame, .jt-board__body, .jt-board__legs { position: absolute; top: 0; left: 0; width: 100%; height: var(--tall); transform: rotateY(-33deg); transform-style: preserve-3d; }
+.jt-board__frame { z-index: 1; padding: calc(var(--wide) * 0.011); background: #131313; }
+.jt-board__screen { position: relative; overflow: hidden; width: 100%; height: 100%; background: #0c0c0c; container-type: inline-size; isolation: isolate; }
+.jt-board__body i { position: absolute; display: block; }
+.jt-board__body .is-side { top: 0; left: 100%; width: var(--deep); height: 100%; background: linear-gradient(90deg, #090909 9%, transparent 9% 88%, #090909 88%), repeating-linear-gradient(#090909 0 3%, #303030 3% 5%, #1f1f1f 5% 33.3%); transform-origin: 0 50%; transform: rotateY(90deg); }
+.jt-board__body .is-under { bottom: calc(-1 * var(--deep)); left: 0; width: 100%; height: var(--deep); background: repeating-linear-gradient(90deg, #0a0a0a 0 1.2%, #242424 1.2% 12.35%); transform-origin: 50% 0; transform: rotateX(-90deg); }
+.jt-board__body .is-walkway { top: calc(100% + var(--wide) * 0.022); left: -3%; width: 106%; height: calc(var(--deep) * 1.15); background: repeating-linear-gradient(90deg, #0c0c0c 0 1.6%, transparent 1.6% 12.1%), repeating-linear-gradient(#1a1a1a 0 11%, #6f6f6f 11% 14%, #2b2b2b 14% 24%, transparent 24% 27%); transform-origin: 50% 0; transform: rotateX(90deg); }
+.jt-board__body .is-rail { top: calc(100% + var(--wide) * 0.012); left: -3%; width: 106%; height: calc(var(--wide) * 0.014); background: linear-gradient(#3a3a3a, #101010); transform: translateZ(calc(var(--deep) * 1.15)); }
+.jt-board__legs { z-index: -1; }
+.jt-board__legs i { position: absolute; top: 96%; left: 22%; width: calc(var(--wide) * 0.05); height: calc(var(--tall) * 1.5); background: linear-gradient(90deg, #0d0d0d, #4a4a4a 34%, #1c1c1c 66%, #060606); transform: translateZ(calc(var(--deep) * -0.5)) rotateY(33deg); }
+.jt-board__legs i:last-child { left: 70%; }
 
 /* The turning strips. Each one is a prism with three sides. */
 .jt-board__strips { display: flex; height: 100%; perspective: 1700px; }
@@ -340,39 +348,13 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-board__links span { opacity: 0; transition: opacity 240ms ease; }
   .jt-board__links a:hover span, .jt-board__links a:focus-visible span { opacity: 1; }
 }
-
-.jt-board__legs { display: flex; justify-content: space-between; height: clamp(84px, 9vw, 128px); padding-inline: 24%; }
-.jt-board__legs i { position: relative; width: clamp(13px, 1.6vw, 22px); background: linear-gradient(90deg, #242424, #8f8f8f 38%, #3a3a3a 70%, #1b1b1b); }
-.jt-board__legs i::before { content: ""; position: absolute; right: -90%; bottom: 0; left: -90%; height: 7px; border-radius: 2px 2px 0 0; background: #1b1b1b; }
-.jt-board__legs i::after { content: ""; position: absolute; z-index: -1; right: -340%; bottom: -9px; left: -340%; height: 20px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.32), transparent); }
 @media (max-width: 760px) {
-  .jt-board { padding-inline: 12px; }
-  .jt-board__screen { aspect-ratio: 1.18; }
-  .jt-board__legs { padding-inline: 13%; }
+  .jt-board { --wide: 84vw; --tall: calc(var(--wide) / 1.18); padding-top: 32vw; }
   .jt-board__strips .is-logo { background-size: 84% auto; }
-}
-/* The same billboard from below, at an angle: a deep box on two thick posts, with a walkway */
-.jt-board[data-view="angle"] { --wide: min(76vw, 1000px); --tall: calc(var(--wide) / 2.26); --deep: calc(var(--wide) * 0.13); padding: calc(var(--wide) * 0.225) 0 0; }
-.jt-board[data-view="angle"] .jt-board__stand { left: -2%; width: var(--wide); height: calc(var(--tall) * 1.5); perspective: calc(var(--wide) * 2); perspective-origin: 30% 165%; }
-.jt-board[data-view="angle"] :is(.jt-board__frame, .jt-board__body, .jt-board__legs) { position: absolute; top: 0; left: 0; width: 100%; height: var(--tall); transform: rotateY(-33deg); transform-style: preserve-3d; }
-.jt-board[data-view="angle"] .jt-board__frame { padding: calc(var(--wide) * 0.011); border-radius: 0; background: #131313; box-shadow: none; }
-.jt-board[data-view="angle"] .jt-board__screen { width: 100%; height: 100%; aspect-ratio: auto; }
-.jt-board__body i { position: absolute; display: block; }
-.jt-board__body .is-side { top: 0; left: 100%; width: var(--deep); height: 100%; background: linear-gradient(90deg, #090909 9%, transparent 9% 88%, #090909 88%), repeating-linear-gradient(#090909 0 3%, #303030 3% 5%, #1f1f1f 5% 33.3%); transform-origin: 0 50%; transform: rotateY(90deg); }
-.jt-board__body .is-under { bottom: calc(-1 * var(--deep)); left: 0; width: 100%; height: var(--deep); background: repeating-linear-gradient(90deg, #0a0a0a 0 1.2%, #242424 1.2% 12.35%); transform-origin: 50% 0; transform: rotateX(-90deg); }
-.jt-board__body .is-walkway { top: calc(100% + var(--wide) * 0.022); left: -3%; width: 106%; height: calc(var(--deep) * 1.15); background: repeating-linear-gradient(90deg, #0c0c0c 0 1.6%, transparent 1.6% 12.1%), repeating-linear-gradient(#1a1a1a 0 11%, #6f6f6f 11% 14%, #2b2b2b 14% 24%, transparent 24% 27%); transform-origin: 50% 0; transform: rotateX(90deg); }
-.jt-board__body .is-rail { top: calc(100% + var(--wide) * 0.012); left: -3%; width: 106%; height: calc(var(--wide) * 0.014); background: linear-gradient(#3a3a3a, #101010); transform: translateZ(calc(var(--deep) * 1.15)); }
-.jt-board[data-view="angle"] .jt-board__legs { z-index: -1; display: block; padding: 0; }
-.jt-board[data-view="angle"] .jt-board__legs i { position: absolute; top: 96%; left: 22%; width: calc(var(--wide) * 0.05); height: calc(var(--tall) * 1.5); background: linear-gradient(90deg, #0d0d0d, #4a4a4a 34%, #1c1c1c 66%, #060606); transform: translateZ(calc(var(--deep) * -0.5)) rotateY(33deg); }
-.jt-board[data-view="angle"] .jt-board__legs i:last-child { left: 70%; }
-.jt-board[data-view="angle"] .jt-board__legs i::before, .jt-board[data-view="angle"] .jt-board__legs i::after { content: none; }
-@media (max-width: 760px) {
-  .jt-board[data-view="angle"] { --wide: 84vw; --tall: calc(var(--wide) / 1.18); padding-top: 32vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jt-board__strips > div { transition: none; }
 }
-
 
 /* Product page */
 .jt-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; font-size: 13px; color: var(--jt-mute); }
