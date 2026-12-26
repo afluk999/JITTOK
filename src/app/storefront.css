@@ -662,7 +662,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-page { padding-top: 124px; padding-bottom: 72px; }
   .jt-nav { --logo-shift: 0px; padding: 10px 10px 0; }
   .jt-nav__bar { padding: 0 9px; }
-  .jt-nav__bar::before { background: #fff; }
+  .jt-nav__bar::before { -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); } /* the same glass, with a smaller blur that phones can draw while scrolling */
   .jt-nav__links, .jt-nav__tools .jt-nav__desk { display: none; }
   .jt-nav__menu { --from: 18px; display: inline-grid; }
   .jt-nav__logo { grid-column: 2; grid-row: 1; width: 128px; }
