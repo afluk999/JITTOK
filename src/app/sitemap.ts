@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
   getPublicProducts,
+  productBelongsToCollection,
   type FirebaseProduct,
 } from "@/lib/productService";
 import { getHomeContent } from "@/lib/contentService";
@@ -89,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [products, content] = await Promise.all([getPublicProducts(), getHomeContent()]);
     staticPages[0].images = [content.presentation.heroDesktop, content.presentation.heroMobile]
       .filter(Boolean).map(makeAbsoluteUrl);
-    const collectionPages = content.collectionsList.filter(c => c.status === "live").map(c => ({ url: `${SITE_URL}/collections/${c.slug}` }));
+    const collectionPages = content.collectionsList.filter(c => c.status === "live" && products.some(p => productBelongsToCollection(p, c.slug))).map(c => ({ url: `${SITE_URL}/collections/${c.slug}` }));
 
     const productPages: MetadataRoute.Sitemap = products
       .filter(
@@ -125,9 +126,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticPages,
       ...productPages,
       ...collectionPages,
-      { url: `${SITE_URL}/Store` },
+      ...(products.some((product) => Boolean(product.storeCategory)) ? [{ url: `${SITE_URL}/Store` }] : []),
       { url: `${SITE_URL}/about` },
       { url: `${SITE_URL}/contact` },
+      { url: `${SITE_URL}/shipping` },
+      { url: `${SITE_URL}/size-guide` },
     ];
   } catch (error) {
     console.error("SITEMAP PRODUCT LOAD ERROR:", error);

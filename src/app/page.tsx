@@ -6,6 +6,7 @@ import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
 import type { FirebaseProduct } from "@/lib/productService";
 
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "https://jittok.in" } };
 
 export default async function Home() {
   const [{ content, renderedAt }, products] = await Promise.all([

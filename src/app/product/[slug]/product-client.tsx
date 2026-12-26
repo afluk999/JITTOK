@@ -20,6 +20,7 @@ import { getQuote, type PaymentMethod } from "@/lib/checkout";
 import {
   getProductCollection, getProductDescription, getProductSellingPrice, getProductSizes, isProductSoldOut, type FirebaseProduct,
 } from "@/lib/productService";
+import { getSearchName } from "@/lib/seo";
 import { DELIVERY_TIME } from "@/lib/site";
 import { useHomeContent } from "@/lib/useHomeContent";
 import { productEnquiry, whatsappLink } from "@/lib/whatsapp";
@@ -120,7 +121,7 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
             <div className="jt-shots" onScroll={(event) => setSlide(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
               {images.map((image, index) => (
                 <button key={image + index} type="button" className="jt-shot" aria-label={`Open photo ${index + 1} of ${images.length}`} onClick={() => setZoomed(index)}>
-                  <ProductImage src={image} alt={`${product.name}, photo ${index + 1}`} sizes="(max-width: 980px) 100vw, 34vw"
+                  <ProductImage src={image} alt={`${getSearchName(product)}${product.variant ? ` in ${product.variant}` : ""}, photo ${index + 1}`} sizes="(max-width: 980px) 100vw, 34vw"
                     loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
                 </button>
               ))}

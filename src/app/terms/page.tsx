@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/InfoPage";
 import { SUPPORT_EMAIL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms", description: "The terms for ordering from JITTOK." };
+export const metadata = pageMetadata({ title: "Terms", description: "The terms for ordering from JITTOK.", path: "/terms" });
 
 export default function TermsPage() {
   return <InfoPage title="Terms">

@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import InfoPage from "@/components/InfoPage";
 import { getQuote } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
 import { getServerHome } from "@/lib/serverCatalog";
 import { DELIVERY_TIME, SUPPORT_EMAIL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Shipping and Returns", description: "JITTOK delivery times, shipping charges, cash on delivery and size exchanges." };
+export const metadata = pageMetadata({ title: "Shipping and Returns", description: "JITTOK delivery times, shipping charges, cash on delivery and size exchanges.", path: "/shipping" });
 
 export default async function ShippingPage() {
   const { checkout } = (await getServerHome()).content;

@@ -1,37 +1,53 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getServerProduct, getServerProducts } from "@/lib/serverCatalog";
-import { getProductDescription, getProductSellingPrice, type FirebaseProduct } from "@/lib/productService";
+import { getServerHome, getServerProduct, getServerProducts } from "@/lib/serverCatalog";
+import { getProductCollection, getProductDescription, getProductSellingPrice, type FirebaseProduct } from "@/lib/productService";
 import ProductPage from "./product-client";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { getSuggestions } from "@/lib/shopLines";
+import { getQuote } from "@/lib/checkout";
+import { absoluteUrl, getSearchName, pageMetadata, productUrl } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getServerProduct((await params).slug);
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
-  const title = product.name + (product.variant ? " — " + product.variant : "");
+  const title = getSearchName(product) + (product.variant ? `, ${product.variant}` : "");
   const description = (getProductDescription(product) || `${title} from JITTOK. Free shipping on prepaid orders and cash on delivery across India.`).slice(0, 160);
-  const url = "https://jittok.in/product/" + encodeURIComponent(product.slug);
-  const images = product.images.slice(0, 1);
-  return { title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, images, type: "website" },
-    twitter: { card: "summary_large_image", title, description, images } };
+  return pageMetadata({ title, description, path: "/product/" + encodeURIComponent(product.slug), image: product.images[0] });
 }
 export default async function Page({ params }: Props) {
   const product = await getServerProduct((await params).slug);
   if (!product) notFound();
   const serializable = JSON.parse(JSON.stringify(product)) as FirebaseProduct;
   const suggestions = JSON.parse(JSON.stringify(getSuggestions(product, await getServerProducts()))) as FirebaseProduct[];
-  const structured = {
-    "@context": "https://schema.org", "@type": "Product", name: product.name,
-    description: getProductDescription(product) || product.name, image: product.images.map(image => image.startsWith("/") ? "https://jittok.in" + image : image),
-    sku: product.id, brand: { "@type": "Brand", name: "JITTOK" },
-    offers: { "@type": "Offer", priceCurrency: "INR", price: getProductSellingPrice(product),
-      availability: product.status === "sold-out" || product.stock <= 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      url: "https://jittok.in/product/" + encodeURIComponent(product.slug) },
-  };
+  const { checkout } = (await getServerHome()).content;
+  const price = getProductSellingPrice(product);
+  const collection = getProductCollection(product);
+  const crumbs = [
+    { name: "Collection", item: `${SITE_URL}/collections` },
+    ...(collection ? [{ name: collection[0].toUpperCase() + collection.slice(1), item: `${SITE_URL}/collections/${collection}` }] : []),
+    { name: product.name, item: productUrl(product) },
+  ];
+  const structured = { "@context": "https://schema.org", "@graph": [
+    {
+      "@type": "Product", name: getSearchName(product), url: productUrl(product),
+      description: getProductDescription(product) || getSearchName(product), image: product.images.map(absoluteUrl),
+      sku: product.id, brand: { "@type": "Brand", name: "JITTOK" },
+      ...(product.variant ? { color: product.variant } : {}),
+      offers: { "@type": "Offer", priceCurrency: "INR", price, url: productUrl(product),
+        itemCondition: "https://schema.org/NewCondition",
+        availability: product.status === "sold-out" || product.stock <= 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", merchantReturnLink: `${SITE_URL}/shipping` },
+        ...(checkout.prepaidEnabled ? { shippingDetails: { "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: getQuote(price, "prepaid", checkout).shipping, currency: "INR" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+        } } : {}) },
+    },
+    { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })) },
+  ] };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
     <ProductPage key={product.id || product.slug} initialProduct={serializable} suggestions={suggestions} /></>;
 }

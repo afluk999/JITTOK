@@ -227,3 +227,25 @@ test("the new drop hides old tees and gives way to the admin version", () => {
   assert.equal(slugs.filter((slug) => slug === "camo-raglan-long-sleeve").length, 1);
   assert.equal(merged.find((product) => product.slug === "camo-raglan-long-sleeve").price, 1);
 });
+
+test("the shopping feed lists each size once, with real prices and escaped text", () => {
+  const site = load("src/lib/site.ts");
+  const seo = load("src/lib/seo.ts", { "@/lib/site": site });
+  const checkout = load("src/lib/checkout.ts");
+  const service = {
+    getProductDescription: (product) => product.description, getProductSellingPrice: (product) => product.sellingPrice,
+    getProductOriginalPrice: (product) => product.originalPrice > product.sellingPrice ? product.originalPrice : null,
+    getProductSizes: (product) => product.sizes, isProductSoldOut: (product) => product.stock <= 0,
+  };
+  const { buildProductFeed } = load("src/lib/productFeed.ts", { "@/lib/checkout": checkout, "@/lib/seo": seo, "@/lib/productService": service });
+  const product = { slug: "camo-raglan-long-sleeve", name: "Camo Raglan", variant: "White / Camo", category: "T-Shirts", description: "Soft & <warm>",
+    images: ["/drop/a.webp", "https://res.cloudinary.com/x/b.png"], sizes: ["S", "M"], sizeStock: { S: 0, M: 4 }, stock: 4, sellingPrice: 1199, originalPrice: 1499 };
+  const feed = buildProductFeed([product, { ...product, images: [] }], checkout.defaultCheckoutSettings);
+  assert.equal(feed.match(/<item>/g).length, 2);
+  assert.match(feed, /<g:title>Camo Raglan Long Sleeve T-Shirt, White \/ Camo, S<\/g:title>/);
+  assert.match(feed, /-s<\/g:id>.*?out_of_stock.*?-m<\/g:id>.*?in_stock/);
+  assert.match(feed, /<g:price>1499\.00 INR<\/g:price><g:sale_price>1199\.00 INR/);
+  assert.match(feed, /Soft &amp; &lt;warm&gt;/);
+  assert.match(feed, /<g:image_link>https:\/\/jittok\.in\/drop\/a\.webp/);
+  assert.match(feed, /<g:color>White\/Camo</);
+});

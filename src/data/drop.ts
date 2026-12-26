@@ -39,9 +39,10 @@ export const dropProducts: FirebaseProduct[] = [
 
 /*
  * Tees from before the new drop. They stay untouched in the database and are
- * only left out of this website. Remove a line to show that tee again.
+ * only left out of this website. Remove a line to show that tee again. Until
+ * then next.config.ts sends its old address to the collection.
  */
-const retiredSlugs = new Set([
+export const retiredSlugs = new Set([
   "blue-ringer-sky-blueandwhite",
   "henley-01-black-black",
   "henley-02-white-white",

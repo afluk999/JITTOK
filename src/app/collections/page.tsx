@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ProductBrowser from "@/components/ProductBrowser";
 import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
 import { getProductCollection, type FirebaseProduct } from "@/lib/productService";
 import { getLineProducts } from "@/lib/shopLines";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "All T-Shirts and Streetwear",
-  description: "Shop every JITTOK tee: ringer, waffle, slub and henley. Free shipping on prepaid orders and cash on delivery across India.",
-  alternates: { canonical: "https://jittok.in/collections" },
-};
+export const metadata = pageMetadata({ title: "Oversized T-Shirts and Streetwear", description: "Shop every JITTOK T-shirt, from long sleeve raglans to oversized crewnecks. Free shipping on prepaid orders and cash on delivery across India.", path: "/collections" });
 
 export default async function CollectionsPage({ searchParams }: { searchParams: Promise<{ line?: string | string[] }> }) {
   const [{ line }, { content }, all] = await Promise.all([searchParams, getServerHome(), getServerProducts()]);

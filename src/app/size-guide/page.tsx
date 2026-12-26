@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import InfoPage from "@/components/InfoPage";
 import SizeChart from "@/components/SizeChart";
 import { sizeCharts } from "@/data/sizeCharts";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Size Guide", description: "Chest, length, shoulder and sleeve measurements for JITTOK ringer, waffle, slub and henley tees." };
+export const metadata = pageMetadata({ title: "T-Shirt Size Guide", description: "Chest, length, shoulder and sleeve measurements for JITTOK T-shirts, and how to measure one you already own.", path: "/size-guide" });
 
 export default function SizeGuidePage() {
   return <InfoPage title="Size guide">

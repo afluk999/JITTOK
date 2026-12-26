@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import InfoPage from "@/components/InfoPage";
 import { SUPPORT_EMAIL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy", description: "What information JITTOK collects when you order, and how it is used." };
+export const metadata = pageMetadata({ title: "Privacy", description: "What information JITTOK collects when you order, and how it is used.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return <InfoPage title="Privacy">

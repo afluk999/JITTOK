@@ -1,15 +1,20 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ProductBrowser from "@/components/ProductBrowser";
 import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
 import type { FirebaseProduct } from "@/lib/productService";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Store",
-  description: "Shades, watches, chains, caps, shoes and pants from JITTOK.",
-  alternates: { canonical: "https://jittok.in/Store" },
-};
+export async function generateMetadata() {
+  const products = await getServerProducts();
+  return pageMetadata({
+    title: "Streetwear Accessories",
+    description: "Shades, watches, chains, caps, shoes and pants from JITTOK.",
+    path: "/Store",
+    // An empty page only disappoints people who find it on Google.
+    index: products.some((product) => Boolean(product.storeCategory)),
+  });
+}
 
 export default async function StorePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [query, { content }, all] = await Promise.all([searchParams, getServerHome(), getServerProducts()]);
