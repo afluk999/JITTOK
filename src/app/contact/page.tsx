@@ -5,15 +5,13 @@ import Footer from "@/components/Footer";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
-import { getHomeContent } from "@/lib/contentService";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import type { CSSProperties, ReactNode } from "react";
 
 export default function ContactPage() {
   const [isPhone, setIsPhone] = useState(false);
 
-  const [whatsappNumber, setWhatsappNumber] = useState("919207300901");
-  const [instagramUrl, setInstagramUrl] = useState("https://www.instagram.com/");
-  const [instagramUsername, setInstagramUsername] = useState("@jittok");
+  const { whatsappNumber, instagramUrl, instagramUsername } = useShopInfo();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -30,22 +28,6 @@ export default function ContactPage() {
     window.addEventListener("resize", checkPhone);
 
     return () => window.removeEventListener("resize", checkPhone);
-  }, []);
-
-  useEffect(() => {
-    async function loadContactSettings() {
-      try {
-        const content = await getHomeContent();
-
-        setWhatsappNumber(content.whatsappNumber || "919207300901");
-        setInstagramUrl(content.instagramUrl || "https://www.instagram.com/");
-        setInstagramUsername(content.instagramUsername || "@jittok");
-      } catch (error) {
-        console.error("LOAD CONTACT SETTINGS ERROR:", error);
-      }
-    }
-
-    loadContactSettings();
   }, []);
 
   const cleanWhatsappNumber = whatsappNumber.replace(/^\+/, "");

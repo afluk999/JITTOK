@@ -1,101 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import loaderLogo from "@/assets/jittok-loader-logo.png";
+import { useEffect, useState } from "react";
 
-const MINIMUM_VISIBLE_TIME = 600;
-const MAXIMUM_VISIBLE_TIME = 3000;
-const EXIT_DURATION = 700;
+const SHOWN_FOR_MS = 450; // counted from the start of the visit, not from when the code has loaded
+const GIVE_UP_MS = 1500;
+const EXIT_DURATION = 380;
 
+/*
+ * Covers the page only until its first photo is there. It never waits for the
+ * photos further down.
+ */
 export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
-  const [visible, setVisible] = useState(true);
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => { if (leaving) onLeave(); }, [leaving, onLeave]);
-  const [pageReady, setPageReady] = useState(false);
-  const [minimumTimePassed, setMinimumTimePassed] =
-    useState(false);
-
-  const finished = useRef(false);
-  const minimumTimer = useRef<number | null>(null);
-  const exitTimer = useRef<number | null>(null);
-  const safetyTimer = useRef<number | null>(null);
-  const previousOverflow = useRef("");
+  const [state, setState] = useState<"shown" | "leaving" | "gone">("shown");
 
   useEffect(() => {
-    previousOverflow.current =
-      document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function markPageReady() {
-      setPageReady(true);
-    }
-
-    if (document.readyState === "complete") {
-      markPageReady();
-    } else {
-      window.addEventListener("load", markPageReady, {
-        once: true,
-      });
-    }
-
-    minimumTimer.current = window.setTimeout(() => {
-      setMinimumTimePassed(true);
-    }, MINIMUM_VISIBLE_TIME);
-
-    safetyTimer.current = window.setTimeout(() => {
-      if (finished.current) return;
-
-      finished.current = true;
-      setLeaving(true);
-
-      exitTimer.current = window.setTimeout(() => {
-        document.body.style.overflow =
-          previousOverflow.current;
-        setVisible(false);
-      }, EXIT_DURATION);
-    }, MAXIMUM_VISIBLE_TIME);
-
-    return () => {
-      window.removeEventListener("load", markPageReady);
-
-      if (minimumTimer.current !== null) {
-        window.clearTimeout(minimumTimer.current);
-      }
-
-      if (exitTimer.current !== null) {
-        window.clearTimeout(exitTimer.current);
-      }
-
-      if (safetyTimer.current !== null) {
-        window.clearTimeout(safetyTimer.current);
-      }
-
-      document.body.style.overflow =
-        previousOverflow.current;
+    const photo = document.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+    let timer = 0;
+    const leave = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { setState("leaving"); onLeave(); }, Math.max(0, SHOWN_FOR_MS - performance.now()));
     };
-  }, []);
+    if (!photo || photo.complete) leave();
+    else {
+      timer = window.setTimeout(leave, GIVE_UP_MS);
+      photo.addEventListener("load", leave, { once: true });
+      photo.addEventListener("error", leave, { once: true });
+    }
+    return () => {
+      window.clearTimeout(timer);
+      photo?.removeEventListener("load", leave);
+      photo?.removeEventListener("error", leave);
+    };
+  }, [onLeave]);
 
   useEffect(() => {
-    if (
-      !visible ||
-      finished.current ||
-      !pageReady ||
-      !minimumTimePassed
-    ) {
-      return;
-    }
+    if (state !== "leaving") return;
+    const timer = window.setTimeout(() => setState("gone"), EXIT_DURATION);
+    return () => window.clearTimeout(timer);
+  }, [state]);
 
-    finished.current = true;
-    setLeaving(true);
-
-    exitTimer.current = window.setTimeout(() => {
-      document.body.style.overflow =
-        previousOverflow.current;
-      setVisible(false);
-    }, EXIT_DURATION);
-  }, [minimumTimePassed, pageReady, visible]);
-
-  if (!visible) return null;
+  if (state === "gone") return null;
+  const leaving = state === "leaving";
 
   return (
     <div
@@ -108,7 +53,7 @@ export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
     >
       <div className="logoStage">
         <img
-          src={loaderLogo.src}
+          src="/jittok-logo.webp"
           alt="JITTOK"
           className="loaderLogo"
           draggable={false}
@@ -118,8 +63,8 @@ export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
           className="logoShine"
           aria-hidden="true"
           style={{
-            WebkitMaskImage: `url("${loaderLogo.src}")`,
-            maskImage: `url("${loaderLogo.src}")`,
+            WebkitMaskImage: 'url("/jittok-logo.webp")',
+            maskImage: 'url("/jittok-logo.webp")',
           }}
         />
       </div>

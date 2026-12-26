@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useInView } from "framer-motion";
+import { useInView } from "@/lib/motion";
 import { FaPhone } from "react-icons/fa";
 import ProductImage from "@/components/ProductImage";
 
@@ -32,7 +32,7 @@ export default function IncomingCall({ photo, links }: { photo: string; links: S
   const status = { ringing: "is calling you…", declined: "will call you again", answered: clock(seconds) }[call];
 
   return <section ref={section} className="jt jt-ring" data-call={call} aria-label="Follow JITTOK">
-    <ProductImage src={photo} alt="" width={1402} height={1122} sizes="180vw" className="jt-ring__photo" />
+    <ProductImage src={photo} alt="" width={1402} height={1122} sizes="110vw" className="jt-ring__photo" />
     <p className="jt-ring__who"><strong className="jt-title">JITTOK</strong><span>{status}</span></p>
     <div className="jt-ring__buttons is-ringing" inert={call === "answered"}>
       <button type="button" className="is-decline" onClick={() => setCall("declined")}><i><FaPhone aria-hidden="true" /></i>Decline</button>

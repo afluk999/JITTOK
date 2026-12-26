@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView, useReducedMotion } from "@/lib/motion";
 import type { GalleryItem } from "@/lib/contentService";
 import { photoUrl } from "@/lib/photoUrl";
 import type { FirebaseProduct } from "@/lib/productService";

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./storefront.css";
 import { CartProvider } from "@/context/CartContext";
+import { ShopInfoProvider } from "@/context/ShopInfoContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { RouteScrollManager } from "@/components/RouteScrollManager";
 import { Bebas_Neue, Outfit } from "next/font/google";
@@ -17,8 +18,7 @@ const bebasNeue = Bebas_Neue({
 
 const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-outfit",
+    variable: "--font-outfit",
   display: "swap",
 });
 
@@ -118,26 +118,19 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { announcements, checkout, brandStatement, instagramUrl, instagramUsername, whatsappNumber } = (await getServerHome()).content;
+
   return (
     <html
       lang="en-IN"
       className={`${bebasNeue.variable} ${outfit.variable}`}
     >
       <head>
-        <link
-          rel="preload"
-          href="/jittok-logo.png"
-          as="image"
-          type="image/png"
-        />
-
-
-
         <link
           rel="preconnect"
           href="https://res.cloudinary.com"
@@ -150,17 +143,14 @@ export default function RootLayout({
       </head>
 
       <body>
-        <CartProvider>
-          <WishlistProvider>
-
-            <RouteScrollManager />
-
-
-            <StorefrontShell>{children}</StorefrontShell>
-          </WishlistProvider>
-        </CartProvider>
-
-
+        <ShopInfoProvider info={{ announcements, checkout, brandStatement, instagramUrl, instagramUsername, whatsappNumber }}>
+          <CartProvider>
+            <WishlistProvider>
+              <RouteScrollManager />
+              <StorefrontShell>{children}</StorefrontShell>
+            </WishlistProvider>
+          </CartProvider>
+        </ShopInfoProvider>
       </body>
     </html>
   );

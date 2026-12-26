@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
-import { useHomeContent } from "@/lib/useHomeContent";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export default function Footer() {
-  const { brandStatement, instagramUrl, instagramUsername, whatsappNumber } = useHomeContent();
+  const { brandStatement, instagramUrl, instagramUsername, whatsappNumber } = useShopInfo();
   const phone = whatsappNumber.replace(/\D/g, "");
   const phoneText = phone.length === 12 ? `+${phone.slice(0, 2)} ${phone.slice(2, 7)} ${phone.slice(7)}` : `+${phone}`;
 
@@ -44,7 +44,7 @@ export default function Footer() {
       </div>
       <Link href="/" className="jt-footer__mark" aria-label="JITTOK home">
         {/* eslint-disable-next-line @next/next/no-img-element -- already loaded by the navigation bar */}
-        <img src="/jittok-logo.png" alt="" loading="lazy" />
+        <img src="/jittok-logo.webp" alt="" loading="lazy" />
       </Link>
       <div className="jt-footer__end">
         <p>© {new Date().getFullYear()} JITTOK. All rights reserved.</p>

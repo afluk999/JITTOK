@@ -5,7 +5,7 @@ import { getServerHome } from "@/lib/serverCatalog";
 import { DELIVERY_TIME, SUPPORT_EMAIL } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata = pageMetadata({ title: "Shipping and Returns", description: "JITTOK delivery times, shipping charges, cash on delivery and size exchanges.", path: "/shipping" });
 
 export default async function ShippingPage() {

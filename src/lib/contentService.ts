@@ -1,12 +1,5 @@
-import { requireAdmin } from "@/lib/adminAccess";
 import { defaultHomePresentation, normalizeHomePresentation, validImageSource, type HomePresentation } from "@/lib/homePresentation";
-import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { adminFirestore, firestore, showChangesNow } from "@/lib/firestoreAccess";
 import { defaultCheckoutSettings, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
 import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
 import { signatureProducts } from "@/data/signatureProducts";
@@ -372,7 +365,6 @@ export const defaultHomeContent: HomeContent = {
   sectionVisibility: defaultSectionVisibility,
 };
 
-const homeContentRef = doc(db, "siteContent", "home");
 
 function cleanImageArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
@@ -1070,7 +1062,8 @@ function normaliseHomeContent(
 }
 
 async function fetchHomeContent(): Promise<HomeContent> {
-  const snapshot = await getDoc(homeContentRef);
+  const { doc, getDoc, db } = await firestore();
+  const snapshot = await getDoc(doc(db, "siteContent", "home"));
 
   if (!snapshot.exists()) {
     return normaliseHomeContent({});
@@ -1126,13 +1119,13 @@ export async function getPublicHomeContent(): Promise<HomeContent> {
 export async function updateHomeContent(
   content: Partial<HomeContent>,
 ) {
-  await requireAdmin();
+  const { doc, serverTimestamp, setDoc, db } = await adminFirestore();
   const cleanedContent = removeUndefinedDeep(
     content,
   ) as Partial<HomeContent>;
 
   await setDoc(
-    homeContentRef,
+    doc(db, "siteContent", "home"),
     {
       ...cleanedContent,
       updatedAt: serverTimestamp(),
@@ -1142,4 +1135,5 @@ export async function updateHomeContent(
   contentVersion++;
   contentCache = null;
   contentRequest = null;
+  await showChangesNow();
 }

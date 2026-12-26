@@ -1,31 +1,19 @@
 import Link from "next/link";
-import ProductCard from "@/components/ProductCard";
-import Reveal from "@/components/Reveal";
+import ProductBox from "@/components/ProductBox";
+import type { CheckoutSettings } from "@/lib/checkout";
 import type { FirebaseProduct } from "@/lib/productService";
 
-const POSITIONS = 12;
+const BOXES = 6;
 
 /*
- * Two rows of six. Products ticked as Best Seller in admin come first, in the
- * order set there. While there are fewer than twelve, the open positions show
- * the same shirts in other photos, never the same photo twice.
+ * Six plain boxes: up to five products and one box that opens the whole shop.
+ * Products ticked as Best Seller in admin, in the order set there.
  */
-function fillPositions(best: FirebaseProduct[]) {
-  const positions: Array<{ product: FirebaseProduct; photo?: string }> = best.slice(0, POSITIONS).map((product) => ({ product }));
-  const longest = Math.max(...best.map((product) => product.images.length));
-  // Photos of people first (the third photo onwards), then the backs.
-  for (const index of [...Array.from({ length: Math.max(longest - 2, 0) }, (_, place) => place + 2), 1]) {
-    for (const product of best) {
-      if (positions.length < POSITIONS && product.images[index]) positions.push({ product, photo: product.images[index] });
-    }
-  }
-  return positions;
-}
-
-export default function BestSellers({ products }: { products: FirebaseProduct[] }) {
+export default function BestSellers({ products, checkout }: { products: FirebaseProduct[]; checkout: CheckoutSettings }) {
   const best = products.filter((product) => product.isBestSeller)
     .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
   if (best.length === 0) return null;
+  const offer = checkout.prepaidEnabled && checkout.prepaidShipping === 0 ? "Free shipping when you pay online" : "";
 
   return <section className="jt jt-section" aria-labelledby="best-sellers">
     <div className="jt-wrap">
@@ -33,10 +21,9 @@ export default function BestSellers({ products }: { products: FirebaseProduct[] 
         <h2 id="best-sellers" className="jt-title jt-title--section">Best sellers</h2>
         <Link href="/collections" className="jt-link">View all</Link>
       </div>
-      <div className="jt-best">
-        {fillPositions(best).map(({ product, photo }, index) => (
-          <Reveal key={index} delay={(index % 6) * 0.06}><ProductCard product={product} photo={photo} shop /></Reveal>
-        ))}
+      <div className="jt-boxes">
+        {best.slice(0, BOXES - 1).map((product) => <ProductBox key={product.slug} product={product} offer={offer} />)}
+        <Link href="/collections" className="jt-box jt-box--all"><strong className="jt-title">See all shirts</strong><span>Open the shop</span></Link>
       </div>
     </div>
   </section>;

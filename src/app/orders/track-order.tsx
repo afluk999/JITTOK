@@ -5,7 +5,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import Footer from "@/components/Footer";
 import RecentOrders from "@/components/RecentOrders";
 import { getOrderTracking, normaliseOrderReference, type OrderStatus, type OrderTracking } from "@/lib/orderService";
-import { useHomeContent } from "@/lib/useHomeContent";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { trackingQuestion, whatsappLink } from "@/lib/whatsapp";
 
 const steps: Array<{ label: string; statuses: OrderStatus[] }> = [
@@ -19,7 +19,7 @@ const steps: Array<{ label: string; statuses: OrderStatus[] }> = [
 type Result = { reference: string; tracking: OrderTracking | null };
 
 export default function TrackOrder({ initialReference }: { initialReference: string }) {
-  const { whatsappNumber } = useHomeContent();
+  const { whatsappNumber } = useShopInfo();
   const [reference, setReference] = useState(initialReference);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");

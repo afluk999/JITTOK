@@ -24,8 +24,8 @@ body {
   visibility: visible;
   pointer-events: all;
   transition:
-    opacity 700ms ease,
-    visibility 700ms ease;
+    opacity 380ms ease,
+    visibility 380ms ease;
 }
 
 .jittokLoader.isLeaving {

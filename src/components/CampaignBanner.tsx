@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
-import { useInView } from "framer-motion";
+import { useInView } from "@/lib/motion";
 import { photoUrl } from "@/lib/photoUrl";
 
 // Rough width of a word in Bebas Neue, in ems. Used to make the lines equally wide.
@@ -32,7 +32,7 @@ export default function CampaignBanner({ image, title, href }: { image: string; 
   const visible = useInView(ref);
   const text = title.trim() || "JITTOK CULTURE";
   const lines = twoLines(text);
-  const photo = image && near ? photoUrl(image, 1920) : "";
+  const photo = image && near ? photoUrl(image, window.innerWidth > 760 ? 1920 : 828) : "";
   const style = {
     "--word": Math.max(...text.split(/\s+/).map(width)),
     ...(photo ? { backgroundImage: `url("${photo}")` } : {}),

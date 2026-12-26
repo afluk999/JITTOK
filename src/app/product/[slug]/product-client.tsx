@@ -22,7 +22,7 @@ import {
 } from "@/lib/productService";
 import { getSearchName } from "@/lib/seo";
 import { DELIVERY_TIME } from "@/lib/site";
-import { useHomeContent } from "@/lib/useHomeContent";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { productEnquiry, whatsappLink } from "@/lib/whatsapp";
 
 const DEFAULT_SHIPPING_RETURNS = `Free shipping on prepaid orders. Cash on delivery is available on eligible pincodes. Delivery takes ${DELIVERY_TIME}. Size exchanges are accepted within 7 days of delivery, as long as the item is unworn and unwashed.`;
@@ -39,7 +39,7 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
   const router = useRouter();
   const { addToCart, setCartQuantity, setPaymentMethod, checkout } = useCart();
   const { toggle, isWishlisted } = useWishlist();
-  const { whatsappNumber } = useHomeContent();
+  const { whatsappNumber } = useShopInfo();
 
   const sizes = getProductSizes(product);
   const [size, setSize] = useState(sizes.length === 1 ? sizes[0] : "");
