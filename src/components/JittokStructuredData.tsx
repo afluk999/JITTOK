@@ -1,5 +1,6 @@
 import type { HomeContent } from "@/lib/contentService";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 const SITE_URL = "https://jittok.in";
 
@@ -9,10 +10,10 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": "OnlineStore",
       "@id": `${SITE_URL}/#organization`,
       name: "JITTOK",
-      alternateName: ["JITTOK Store", "Jitto Store"],
+      alternateName: ["JITTOK Store", "JITTOK CULTURE", "Jitto Store"],
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -25,7 +26,9 @@ const structuredData = {
         "JITTOK is an Indian fashion and streetwear store offering oversized T-shirts, box-fit tees, graphic apparel and limited fashion drops.",
       sameAs: [
         content.instagramUrl,
-      ],
+        content.facebookUrl,
+      ].filter(Boolean),
+      email: SUPPORT_EMAIL,
       contactPoint: {
         "@type": "ContactPoint",
         telephone: "+" + content.whatsappNumber.replace(/\D/g, ""),
@@ -39,7 +42,7 @@ const structuredData = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: "JITTOK",
-      alternateName: ["JITTOK Store", "Jitto Store"],
+      alternateName: ["JITTOK Store", "JITTOK CULTURE", "Jitto Store"],
       description:
         "Official JITTOK online store for oversized T-shirts, box-fit tees, streetwear and limited fashion drops in India.",
       publisher: {

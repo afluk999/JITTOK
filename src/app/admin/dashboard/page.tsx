@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { SALE_STATUSES } from "@/lib/profit";
 import { getOrders, type Order, type OrderStatus } from "@/lib/orderService";
 import {
   LogOut,
@@ -37,15 +38,6 @@ const statusColors: Record<OrderStatus, CSSProperties> = {
   returned: { background: "#f0d9d3", color: "#7b3520" },
 };
 
-// Orders in these statuses count toward revenue.
-// Cancelled/returned orders are excluded.
-const REVENUE_STATUSES: OrderStatus[] = [
-  "new",
-  "confirmed",
-  "processing",
-  "shipped",
-  "delivered",
-];
 
 function formatPrice(value: number) {
   return `₹${Number(value || 0).toLocaleString("en-IN")}`;
@@ -116,7 +108,7 @@ export default function AdminDashboardPage() {
 
   const stats = useMemo(() => {
     const revenueOrders = orders.filter((order) =>
-      REVENUE_STATUSES.includes(order.status),
+      SALE_STATUSES.includes(order.status),
     );
 
     const totalRevenue = revenueOrders.reduce(
@@ -158,7 +150,7 @@ export default function AdminDashboardPage() {
       { name: string; quantity: number; revenue: number }
     >();
 
-    orders.forEach((order) => {
+    revenueOrders.forEach((order) => {
       order.items.forEach((item) => {
         const existing = productTotals.get(item.slug) || {
           name: item.productName,

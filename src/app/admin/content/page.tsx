@@ -12,6 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import AdminHomePresentation from "@/components/AdminHomePresentation";
+import AdminShopSettings from "@/components/AdminShopSettings";
 import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import {
@@ -57,16 +58,12 @@ const SECTION_LABELS: Array<{
   label: string;
 }> = [
   { key: "hero", label: "Hero banner" },
-  { key: "jittokLineup", label: "Collection story circles" },
-  { key: "editorial", label: "Promo banner" },
-  { key: "reels", label: "Instagram Reels" },
-  { key: "customerLove", label: "Customer Love" },
-  { key: "brandStatement", label: "Brand Statement" },
-  { key: "trustStrip", label: "Trust Strip" },
+  { key: "shopLines", label: "Streetwear, Essentials, Utility" },
+  { key: "showcase", label: "Moving product row" },
+  { key: "campaign", label: "Campaign banner" },
+  { key: "social", label: "Instagram, Facebook, WhatsApp cards" },
+  { key: "gallery", label: "Six photos" },
   { key: "newArrivals", label: "Best sellers" },
-  { key: "accessories", label: "Accessories" },
-  { key: "storeBestSellers", label: "Store best sellers" },
-  { key: "posterStrip", label: "JITTOK on FITTOK strip" },
 ];
 
 function createSocialId() {
@@ -922,6 +919,7 @@ export default function AdminContentPage() {
         </header>
 
         <AdminHomePresentation />
+        <AdminShopSettings />
         <Spacer />
         <SettingsBlock
           brandStatement={brandStatement}

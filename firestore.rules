@@ -22,6 +22,7 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly([
           'orderReference', 'items', 'subtotal', 'shipping', 'total',
           'customerName', 'customerPhone', 'deliveryAddress', 'pincode',
+          'paymentMethod', 'discount', 'customerEmail',
           'status', 'source', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasAll([
@@ -39,9 +40,25 @@ service cloud.firestore {
         && request.resource.data.subtotal >= 0
         && request.resource.data.shipping is number
         && request.resource.data.shipping >= 0
-        && request.resource.data.total == request.resource.data.subtotal + request.resource.data.shipping
+        && request.resource.data.get('discount', 0) is number
+        && request.resource.data.get('discount', 0) >= 0
+        && request.resource.data.get('discount', 0) <= request.resource.data.subtotal
+        && request.resource.data.get('paymentMethod', 'prepaid') in ['prepaid', 'cod']
+        && request.resource.data.get('customerEmail', '') is string
+        && request.resource.data.get('customerEmail', '').size() <= 200
+        && request.resource.data.total == request.resource.data.subtotal
+          - request.resource.data.get('discount', 0) + request.resource.data.shipping
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
+    }
+    // Status and tracking ID only, opened with an exact order ID. Never listed.
+    match /orderTracking/{orderReference} {
+      allow get: if true;
+      allow list, write: if admin();
+    }
+    // Product costs and payment details.
+    match /adminSettings/{settingId} {
+      allow read, write: if admin();
     }
     match /{document=**} {
       allow read, write: if false;

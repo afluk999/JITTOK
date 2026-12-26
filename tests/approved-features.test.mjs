@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
-import { randomUUID } from "node:crypto";
+import { randomUUID, webcrypto } from "node:crypto";
 import ts from "typescript";
 
 // Run services against explicit fakes. These tests never contact the live store.
@@ -13,7 +13,7 @@ function load(file, mocks = {}) {
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
   } }).outputText;
   const exports = {};
-  runInNewContext(js, { exports, URL, crypto: { randomUUID }, require(name) {
+  runInNewContext(js, { exports, URL, crypto: { randomUUID, getRandomValues: (array) => webcrypto.getRandomValues(array) }, Uint8Array, console, require(name) {
     if (Object.hasOwn(mocks, name)) return mocks[name];
     throw new Error(`Unexpected dependency: ${name}`);
   } }, { filename: file });
@@ -65,6 +65,8 @@ function catalog(allowed = true, queryError = null) {
     writeBatch: () => ({ update: (...args) => calls.push(["batch", ...args]), commit: async () => calls.push(["commit"]) }),
   };
   const service = load("src/lib/productService.ts", {
+    "@/data/drop": { mergeCatalogue: (saved) => saved },
+    "@/lib/contentService": { resolveCollectionSlug: (slug) => (slug ?? "").trim().toLowerCase() },
     "firebase/firestore": fs, "@/lib/firebase": { db: {} },
     "@/lib/adminAccess": { requireAdmin: async () => { if (!allowed) throw new Error("Admin required"); } },
   });
@@ -117,12 +119,12 @@ test("launch changes at the exact India-time boundary and requires a valid image
   const home = load("src/lib/homePresentation.ts");
   const time = Date.parse("2026-10-04T18:00:00+05:30");
   const value = home.normalizeHomePresentation({ launchEnabled: true, launchAt: "2026-10-04T18:00:00+05:30", launchDesktop: "/launch.png", launchHref: "/collections/new" });
-  assert.equal(home.resolveHero(value, time - 1).desktop, "/hero-slide-1.png");
+  assert.equal(home.resolveHero(value, time - 1).desktop, "/drop/hero-phone-call.jpg");
   assert.equal(home.resolveHero(value, time).desktop, "/launch.png");
   assert.equal(home.resolveHero(value, time).mobile, "/launch.png");
-  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/hero-slide-1.png");
-  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/hero-slide-1.png");
-  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/hero-slide-1.png");
+  assert.equal(home.resolveHero({ ...value, launchAt: "invalid" }, time).desktop, "/drop/hero-phone-call.jpg");
+  assert.equal(home.resolveHero({ ...value, launchEnabled: false }, time).desktop, "/drop/hero-phone-call.jpg");
+  assert.equal(home.normalizeHomePresentation(null).heroDesktop, "/drop/hero-phone-call.jpg");
   assert.equal(home.normalizeHomePresentation({ heroHref: "//outside.example", heroDesktop: "javascript:alert(1)" }).heroHref, "/collections");
 });
 
@@ -140,4 +142,110 @@ test("CSV exports quote multiline text and neutralize spreadsheet formulas", () 
   for (const input of ["=1+1", " +123", "@SUM(A1)", "-1+2", "\t=1"]) {
     assert.ok(csvCell(input).startsWith('"\''));
   }
+});
+
+const checkout = load("src/lib/checkout.ts");
+const format = load("src/lib/format.ts");
+const site = load("src/lib/site.ts");
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test("cash on delivery adds shipping and prepaid ships free by default", () => {
+  const settings = checkout.normaliseCheckoutSettings(undefined);
+  assert.deepEqual(plain(checkout.getQuote(1199, "prepaid", settings)), { subtotal: 1199, discount: 0, shipping: 0, total: 1199 });
+  assert.deepEqual(plain(checkout.getQuote(1199, "cod", settings)), { subtotal: 1199, discount: 0, shipping: 100, total: 1299 });
+});
+
+test("a discount only applies to prepaid, and one payment method always stays on", () => {
+  const settings = checkout.normaliseCheckoutSettings({ prepaidDiscountPercent: 15, codShipping: 80, freeShippingOver: 2000 });
+  assert.equal(checkout.getQuote(1000, "prepaid", settings).total, 850);
+  assert.equal(checkout.getQuote(1000, "cod", settings).total, 1080);
+  assert.equal(checkout.getQuote(2000, "cod", settings).total, 2000);
+  const off = checkout.normaliseCheckoutSettings({ prepaidEnabled: false, codEnabled: false });
+  assert.equal(checkout.resolvePaymentMethod("cod", off), "prepaid");
+});
+
+test("customer details accept Indian numbers and reject incomplete addresses", () => {
+  const good = { name: "Shini", phone: "+91 98765 43210", altPhone: "", email: "", address: "12 Test House, Kochi", city: "Kochi", pincode: "682001", state: "Kerala" };
+  assert.deepEqual(plain(checkout.validateCustomer(good)), {});
+  assert.deepEqual(Object.keys(checkout.validateCustomer({ ...good, phone: "12345", pincode: "0123", city: "", state: "" })).sort(), ["city", "phone", "pincode", "state"]);
+  assert.deepEqual(Object.keys(checkout.validateCustomer({ ...good, altPhone: "9876543210" })), ["altPhone"]);
+});
+
+const sampleOrder = { orderReference: "JT-TEST2345", customerName: "Shini K", customerPhone: "9876543210", status: "new", source: "cart", paymentMethod: "prepaid",
+  items: [{ productId: "p1", productName: "BLACK WAFFLE", variant: "Black", slug: "black", size: "M", quantity: 2, unitPrice: 999, lineTotal: 1998 }], subtotal: 1998, shipping: 0, total: 1998 };
+
+test("WhatsApp links and messages carry the right number, amount and tracking", () => {
+  const whatsapp = load("src/lib/whatsapp.ts", { "@/lib/checkout": checkout, "@/lib/format": format, "@/lib/site": site });
+  assert.match(whatsapp.whatsappLink("98765 43210", "a & b"), /^https:\/\/wa\.me\/919876543210\?text=a%20%26%20b$/);
+  assert.match(whatsapp.orderMessage("received", sampleOrder), /Hi Shini,[^]*JT-TEST2345[^]*₹1,998/);
+  assert.match(whatsapp.orderMessage("payment", sampleOrder, "shop@upi"), /shop@upi/);
+  assert.match(whatsapp.orderMessage("payment", { ...sampleOrder, paymentMethod: "cod" }, "shop@upi"), /^(?![^]*shop@upi)[^]*cash on delivery/);
+  assert.match(whatsapp.orderMessage("dispatched", { ...sampleOrder, courier: "DTDC", trackingNumber: "D123" }), /DTDC[^]*D123/);
+});
+
+test("profit counts confirmed orders only and flags unknown product costs", () => {
+  const profit = load("src/lib/profit.ts");
+  const costs = profit.normaliseCostSettings({ unitCosts: { p1: 400 }, shippingCost: 70, codCharge: 40, prepaidPercent: 2 });
+  const confirmed = { ...sampleOrder, status: "confirmed" };
+  const summary = profit.summariseProfit([sampleOrder, confirmed, { ...confirmed, status: "cancelled" }], costs);
+  assert.equal(summary.orders, 1);
+  assert.equal(summary.profit, 1998 - 800 - 70 - 40);
+  assert.equal(summary.missingCosts, 0);
+  assert.equal(profit.isMissingProductCost(confirmed, profit.defaultCostSettings), true);
+});
+
+function orders(reject) {
+  const saved = [];
+  const service = load("src/lib/orderService.ts", {
+    "firebase/firestore": { collection: (_db, name) => name, serverTimestamp: () => "NOW",
+      addDoc: async (_ref, data) => { if (reject && "paymentMethod" in data) throw Object.assign(new Error("denied"), { code: "permission-denied" }); saved.push(data); return { id: "o1" }; } },
+    "@/lib/adminAccess": { requireAdmin: async () => {} }, "@/lib/firebase": { db: {} },
+  });
+  return { service, saved };
+}
+
+test("orders are still saved when the published rules are the older ones", async () => {
+  const input = { ...sampleOrder, status: undefined, discount: 100, total: 1898, customerEmail: "a@b.in", deliveryAddress: "12 Test House" };
+  const current = orders(false);
+  await current.service.createOrder(input);
+  assert.equal(current.saved[0].paymentMethod, "prepaid");
+  const older = orders(true);
+  await older.service.createOrder(input);
+  const data = older.saved[0];
+  assert.equal("paymentMethod" in data || "discount" in data || "customerEmail" in data, false);
+  assert.equal(data.total, data.subtotal + data.shipping);
+  assert.match(data.deliveryAddress, /Prepaid[^]*a@b\.in/);
+  assert.match(older.service.generateOrderReference(), /^JT-[2-9A-HJ-NP-Z]{8}$/);
+});
+
+test("the new drop hides old tees and gives way to the admin version", () => {
+  const drop = load("src/data/drop.ts");
+  const merged = drop.mergeCatalogue([{ slug: "henley-01-black-black" }, { slug: "brand-new-tee" }, { slug: "camo-raglan-long-sleeve", price: 1 }]);
+  const slugs = merged.map((product) => product.slug);
+  assert.equal(slugs.includes("henley-01-black-black"), false);
+  assert.equal(slugs.includes("brand-new-tee"), true);
+  assert.equal(slugs.filter((slug) => slug === "camo-raglan-long-sleeve").length, 1);
+  assert.equal(merged.find((product) => product.slug === "camo-raglan-long-sleeve").price, 1);
+});
+
+test("the shopping feed lists each size once, with real prices and escaped text", () => {
+  const site = load("src/lib/site.ts");
+  const seo = load("src/lib/seo.ts", { "@/lib/site": site });
+  const checkout = load("src/lib/checkout.ts");
+  const service = {
+    getProductDescription: (product) => product.description, getProductSellingPrice: (product) => product.sellingPrice,
+    getProductOriginalPrice: (product) => product.originalPrice > product.sellingPrice ? product.originalPrice : null,
+    getProductSizes: (product) => product.sizes, isProductSoldOut: (product) => product.stock <= 0,
+  };
+  const { buildProductFeed } = load("src/lib/productFeed.ts", { "@/lib/checkout": checkout, "@/lib/seo": seo, "@/lib/productService": service });
+  const product = { slug: "camo-raglan-long-sleeve", name: "Camo Raglan", variant: "White / Camo", category: "T-Shirts", description: "Soft & <warm>",
+    images: ["/drop/a.webp", "https://res.cloudinary.com/x/b.png"], sizes: ["S", "M"], sizeStock: { S: 0, M: 4 }, stock: 4, sellingPrice: 1199, originalPrice: 1499 };
+  const feed = buildProductFeed([product, { ...product, images: [] }], checkout.defaultCheckoutSettings);
+  assert.equal(feed.match(/<item>/g).length, 2);
+  assert.match(feed, /<g:title>Camo Raglan Long Sleeve T-Shirt, White \/ Camo, S<\/g:title>/);
+  assert.match(feed, /-s<\/g:id>.*?out_of_stock.*?-m<\/g:id>.*?in_stock/);
+  assert.match(feed, /<g:price>1499\.00 INR<\/g:price><g:sale_price>1199\.00 INR/);
+  assert.match(feed, /Soft &amp; &lt;warm&gt;/);
+  assert.match(feed, /<g:image_link>https:\/\/jittok\.in\/drop\/a\.webp/);
+  assert.match(feed, /<g:color>White\/Camo</);
 });

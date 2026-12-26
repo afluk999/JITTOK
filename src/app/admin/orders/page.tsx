@@ -9,8 +9,13 @@ import { csvCell } from "@/lib/csv";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import AdminOrderMessages from "@/components/AdminOrderMessages";
+import { getAdminSettings, type AdminSettings } from "@/lib/adminSettings";
+import { paymentLabels, type PaymentMethod } from "@/lib/checkout";
+import { defaultCostSettings, getOrderCosts, getOrderProfit, type OrderCosts } from "@/lib/profit";
 import {
   getOrders,
+  publishOrderTracking,
   updateOrder,
   type Order,
   type OrderStatus,
@@ -23,6 +28,13 @@ import {
   Save,
   Search,
 } from "lucide-react";
+
+const costFields: Array<{ key: keyof OrderCosts; label: string }> = [
+  { key: "product", label: "Real price of the products (₹)" },
+  { key: "shipping", label: "Shipping you pay (₹)" },
+  { key: "payment", label: "COD or payment charge (₹)" },
+  { key: "other", label: "Other cost (₹)" },
+];
 
 type StatusFilter = "all" | OrderStatus;
 
@@ -78,7 +90,7 @@ function escapeCsvValue(value: string) { return csvCell(value); }
 function exportOrdersCsv(ordersToExport: Order[]) {
   const headers = [
     "Order Reference", "Status", "Created At", "Customer Name", "Customer Phone",
-    "Delivery Address", "Pincode", "Source", "Items", "Subtotal", "Shipping", "Total",
+    "Delivery Address", "Pincode", "Source", "Items", "Subtotal", "Discount", "Shipping", "Total", "Payment", "Email", "Made By",
     "Courier", "Tracking Number", "Tracking URL", "Internal Notes", "Exchange / Refund", "Exchange / Refund Notes",
   ];
 
@@ -91,7 +103,8 @@ function exportOrdersCsv(ordersToExport: Order[]) {
       order.orderReference, order.status, formatDate(order.createdAt),
       order.customerName || "", order.customerPhone || "", order.deliveryAddress || "",
       order.pincode || "", order.source, itemsSummary,
-      String(order.subtotal), String(order.shipping), String(order.total),
+      String(order.subtotal), String(order.discount ?? 0), String(order.shipping), String(order.total),
+      order.paymentMethod ? paymentLabels[order.paymentMethod] : "", order.customerEmail || "", order.fulfilment || "",
       order.courier || "", order.trackingNumber || "", order.trackingUrl || "",
       order.internalNotes || "", order.aftercare || "none", order.aftercareNotes || "",
     ].map((value) => escapeCsvValue(String(value))).join(",");
@@ -114,9 +127,11 @@ function exportOrdersCsv(ordersToExport: Order[]) {
 
 function OrderRow({
   order,
+  settings,
   onSaved,
 }: {
   order: Order;
+  settings: AdminSettings;
   onSaved: (updated: Order) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -130,6 +145,12 @@ function OrderRow({
   );
   const [pincode, setPincode] = useState(order.pincode || "");
   const [saving, setSaving] = useState(false);
+  const [customerEmail, setCustomerEmail] = useState(order.customerEmail || "");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "">(order.paymentMethod || "");
+  const [fulfilment, setFulfilment] = useState(order.fulfilment || "");
+  // null = still using the shop-wide costs from the Profit page.
+  const [costs, setCosts] = useState<OrderCosts | null>(order.costs ?? null);
+  const shownCosts = costs ?? getOrderCosts(order, settings.costs);
   const [courier, setCourier] = useState(order.courier || "");
   const [trackingNumber, setTrackingNumber] = useState(order.trackingNumber || "");
   const [trackingUrl, setTrackingUrl] = useState(order.trackingUrl || "");
@@ -143,26 +164,30 @@ function OrderRow({
     try {
       setSaving(true);
 
-      await updateOrder(order.id, {
+      const patch = {
         status,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
+        customerEmail: customerEmail.trim(),
         deliveryAddress: deliveryAddress.trim(),
         pincode: pincode.trim(),
+        fulfilment: fulfilment.trim(),
+        ...(paymentMethod ? { paymentMethod } : {}),
+        ...(costs ? { costs } : {}),
         courier: courier.trim(), trackingNumber: trackingNumber.trim(), trackingUrl: trackingUrl.trim(),
         internalNotes: internalNotes.trim(), aftercare, aftercareNotes: aftercareNotes.trim(),
-      });
+      };
+      await updateOrder(order.id, patch);
+      const updated = { ...order, ...patch };
+      onSaved(updated);
 
-      onSaved({
-        ...order,
-        status,
-        customerName: customerName.trim(),
-        customerPhone: customerPhone.trim(),
-        deliveryAddress: deliveryAddress.trim(),
-        pincode: pincode.trim(),
-        courier: courier.trim(), trackingNumber: trackingNumber.trim(), trackingUrl: trackingUrl.trim(),
-        internalNotes: internalNotes.trim(), aftercare, aftercareNotes: aftercareNotes.trim(),
-      });
+      try {
+        await publishOrderTracking(updated);
+      } catch (trackingError) {
+        console.error("PUBLISH TRACKING ERROR:", trackingError);
+        alert("Order saved. The customer's tracking page was not updated: publish the new Firestore rules, then save again.");
+        return;
+      }
 
       alert("Order updated successfully.");
     } catch (error) {
@@ -331,7 +356,17 @@ function OrderRow({
           </div>
           <label className="admin-field">Internal notes<textarea value={internalNotes} onChange={e => setInternalNotes(e.target.value)} /></label>
           <label className="admin-field">Exchange / refund notes<textarea value={aftercareNotes} onChange={e => setAftercareNotes(e.target.value)} /></label>
-          <p style={{fontSize:12}}>These are internal records. Payments, refunds and customer communication remain in WhatsApp.</p>
+          <div className="admin-field-grid">
+            <label className="admin-field">Payment<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value as PaymentMethod | "")}>
+              <option value="">Not set</option><option value="prepaid">Prepaid</option><option value="cod">Cash on delivery</option>
+            </select></label>
+            <label className="admin-field">Customer email<input type="email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} /></label>
+            <label className="admin-field">Made or sent by<input list="fulfilment-options" value={fulfilment} onChange={e => setFulfilment(e.target.value)} /></label>
+            {costFields.map(({ key, label }) => <label key={key} className="admin-field">{label}
+              <input type="number" min={0} value={shownCosts[key]} onChange={e => setCosts({ ...shownCosts, [key]: Number(e.target.value) })} /></label>)}
+          </div>
+          <p style={{fontSize:13}}>Profit on this order: <strong>{formatPrice(getOrderProfit({ ...order, costs: shownCosts }, settings.costs))}</strong></p>
+          <p style={{fontSize:12}}>Address, notes and costs stay private. The customer&apos;s tracking page shows only the status, courier and tracking ID.</p>
           <button
             type="button"
             onClick={handleSave}
@@ -341,6 +376,7 @@ function OrderRow({
             <Save size={15} />
             {saving ? "Saving..." : "Save Order"}
           </button>
+          <AdminOrderMessages key={order.status} order={order} paymentDetails={settings.paymentDetails} />
         </div>
       ) : null}
     </article>
@@ -361,6 +397,7 @@ function AdminOrdersPageContent() {
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<AdminSettings>({ costs: defaultCostSettings, paymentDetails: "" });
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(() => {
@@ -391,6 +428,8 @@ function AdminOrdersPageContent() {
 
       const data = await getOrders();
       setOrders(data);
+      // Costs and payment details are extras: orders still open without them.
+      void getAdminSettings().then(setSettings).catch(() => {});
     } catch (loadError) {
       console.error("LOAD ORDERS ERROR:", loadError);
       setError("Orders could not be loaded. Please try again.");
@@ -547,10 +586,12 @@ function AdminOrdersPageContent() {
           </section>
         ) : (
           <div style={{ display: "grid", gap: "12px" }}>
+            <datalist id="fulfilment-options">{["Own stock", "Unitee", "Qikink", "Printrove", "Other print on demand"].map((name) => <option key={name} value={name} />)}</datalist>
             {filteredOrders.map((order) => (
               <OrderRow
                 key={order.id}
                 order={order}
+                settings={settings}
                 onSaved={handleOrderSaved}
               />
             ))}

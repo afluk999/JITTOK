@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./storefront.css";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { RouteScrollManager } from "@/components/RouteScrollManager";
@@ -113,7 +114,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#ffff",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 

@@ -1,59 +1,31 @@
-import Footer from "@/components/Footer";
+import InfoPage from "@/components/InfoPage";
+import { getQuote } from "@/lib/checkout";
+import { formatPrice } from "@/lib/format";
+import { getServerHome } from "@/lib/serverCatalog";
+import { DELIVERY_TIME, SUPPORT_EMAIL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export default function ShippingPage() {
-  return (
-    <>
+export const dynamic = "force-dynamic";
+export const metadata = pageMetadata({ title: "Shipping and Returns", description: "JITTOK delivery times, shipping charges, cash on delivery and size exchanges.", path: "/shipping" });
 
-      <main
-        style={{
-          minHeight: "100vh",
-          background: "#f6f2eb",
-          padding: "150px 54px 90px",
-          fontFamily: '"Outfit", sans-serif',
-          color: "#111",
-        }}
-      >
-        <div style={{ maxWidth: "860px", margin: "0 auto" }}>
-          <p
-            style={{
-              margin: "0 0 14px",
-              color: "#77736c",
-              fontSize: "12px",
-              fontWeight: 800,
-              letterSpacing: "1.3px",
-              textTransform: "uppercase",
-            }}
-          >
-            JITTOK
-          </p>
-
-          <h1
-            style={{
-              margin: "0 0 32px",
-              fontFamily: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
-              fontSize: "clamp(56px, 7vw, 96px)",
-              lineHeight: 0.9,
-              fontWeight: 400,
-              textTransform: "uppercase",
-            }}
-          >
-            Shipping
-          </h1>
-
-          <p style={{ margin: "0 0 20px", color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            This is a placeholder Shipping page for JITTOK. Replace this text
-            with your real delivery timelines, shipping charges, and which
-            areas across India you currently deliver to.
-          </p>
-
-          <p style={{ margin: 0, color: "#4d4943", fontSize: "15px", lineHeight: 1.75 }}>
-            Questions about your order's delivery? Message us on WhatsApp or
-            email jittokoofficial@gmail.com.
-          </p>
-        </div>
-      </main>
-
-      <Footer />
-    </>
-  );
+export default async function ShippingPage() {
+  const { checkout } = (await getServerHome()).content;
+  const charge = (method: "prepaid" | "cod") => {
+    const shipping = getQuote(1, method, checkout).shipping;
+    return shipping === 0 ? "free shipping" : `${formatPrice(shipping)} shipping`;
+  };
+  return <InfoPage title="Shipping and returns">
+    <h2>Delivery time</h2>
+    <p>We deliver across India. Your order arrives in {DELIVERY_TIME}. We send the tracking ID on WhatsApp once it is dispatched.</p>
+    <h2>Shipping charges</h2>
+    <ul>
+      {checkout.prepaidEnabled ? <li>Prepaid: {charge("prepaid")}</li> : null}
+      {checkout.codEnabled ? <li>Cash on delivery: {charge("cod")}, on eligible pincodes</li> : null}
+      {checkout.freeShippingOver > 0 ? <li>Free shipping on every order from {formatPrice(checkout.freeShippingOver)}</li> : null}
+    </ul>
+    <h2>Size exchange</h2>
+    <p>If the size is not right, message us within 7 days of delivery. The item needs to be unworn and unwashed, with its tags and packaging.</p>
+    <h2>Need help?</h2>
+    <p>Message us on WhatsApp with your order ID, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+  </InfoPage>;
 }
