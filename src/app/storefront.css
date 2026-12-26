@@ -318,15 +318,9 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @keyframes jt-ring { 0%, 45%, 100% { rotate: 0deg; } 5%, 15%, 25%, 35% { rotate: -13deg; } 10%, 20%, 30%, 40% { rotate: 13deg; } }
 
-/* The last section: a lit street billboard on white */
-.jt-board { --lamp-light: 255, 232, 186; padding: clamp(30px, 4vw, 64px) var(--jt-gutter) clamp(36px, 4vw, 60px); overflow: hidden; background: #fff; }
+/* The last section: a street billboard on white */
+.jt-board { padding: clamp(30px, 4vw, 64px) var(--jt-gutter) clamp(36px, 4vw, 60px); overflow: hidden; background: #fff; }
 .jt-board__stand { position: relative; width: min(100%, 1240px); margin-inline: auto; }
-
-/* Lamps: a thin arm up from the frame, bent forward, with a shade */
-.jt-board__lamps { position: relative; z-index: 2; display: flex; justify-content: space-around; height: clamp(54px, 6vw, 84px); }
-.jt-board__lamps i { position: relative; flex: 1; }
-.jt-board__lamps i::before { content: ""; position: absolute; bottom: 0; left: calc(50% - 2px); width: 4px; height: 82%; background: linear-gradient(90deg, #1a1a1a, #6d6d6d 45%, #111); }
-.jt-board__lamps i::after { content: ""; position: absolute; top: 0; left: 50%; width: clamp(62px, 8vw, 112px); height: clamp(20px, 2.3vw, 32px); border-radius: 46% 46% 8px 8px / 90% 90% 8px 8px; background: linear-gradient(#4a4a4a, #161616 70%); box-shadow: inset 0 -3px #101010, 0 5px 0 -1px #6b675e; translate: -50% 0; }
 
 .jt-board__frame { position: relative; z-index: 1; padding: clamp(6px, 0.8vw, 12px); border-radius: 3px; background: linear-gradient(#2b2b2b, #111 12%, #161616); box-shadow: 0 2px 0 #3a3a3a inset, 0 34px 60px -26px rgba(0, 0, 0, 0.42), 0 10px 22px -8px rgba(0, 0, 0, 0.3); }
 .jt-board__screen { position: relative; overflow: hidden; aspect-ratio: 2.26; background: #0c0c0c; container-type: inline-size; isolation: isolate; }
@@ -336,23 +330,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-board__strips > div { --depth: calc(100cqw / var(--strips) * 0.2887); position: relative; flex: 1; transform-style: preserve-3d; transform: translateZ(calc(-1 * var(--depth))) rotateY(calc(var(--turn) * -120deg)); transition: transform 1050ms calc(var(--strip) * 34ms) cubic-bezier(0.6, 0, 0.25, 1); }
 .jt-board__strips span { position: absolute; inset: 0 -0.3px; overflow: hidden; background: #1b1b1b; backface-visibility: hidden; transform: rotateY(calc(var(--face) * 120deg)) translateZ(var(--depth)); }
 .jt-board__strips b { position: absolute; top: 0; bottom: 0; background: center / cover no-repeat; }
-.jt-board__strips .is-logo { background: #111 url("/drop/jittokculture-white.webp") center / 62% auto no-repeat; }
-
-/* What the lamps do to the photos: dark until they switch on, brightest at the top */
-.jt-board__light { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
-.jt-board__light::before, .jt-board__light::after { content: ""; position: absolute; inset: 0; transition: opacity 900ms ease; }
-.jt-board__light::before { background: rgba(8, 7, 6, 0.66); }
-.jt-board__light::after { background: linear-gradient(transparent 52%, rgba(8, 7, 6, 0.5)); opacity: 0; }
-.jt-board__light i { position: absolute; top: 0; height: 100%; background: radial-gradient(50% 24% at 50% 0, rgba(255, 246, 224, 0.6), transparent), radial-gradient(50% 92% at 50% 0, rgba(var(--lamp-light), 0.26), rgba(var(--lamp-light), 0.08) 55%, transparent); mix-blend-mode: screen; opacity: 0; translate: -50% 0; }
-/* The light itself, between the lamp and the frame */
-.jt-board__stand::before { content: ""; pointer-events: none; position: absolute; top: clamp(18px, 2vw, 30px); right: 2%; left: 2%; height: 34%; background: radial-gradient(50% 50% at 50% 40%, rgba(var(--lamp-light), 0.55), transparent); opacity: 0; transition: opacity 1200ms 500ms ease; }
-.jt-board[data-lit="true"] .jt-board__stand::before { opacity: 1; }
-.jt-board[data-lit="true"] .jt-board__light::before { opacity: 0; transition-delay: 500ms; }
-.jt-board[data-lit="true"] .jt-board__light::after { opacity: 1; }
-.jt-board[data-lit="true"] .jt-board__light i { opacity: 1; animation: jt-lamp-on 700ms calc(250ms + var(--lamp) * 320ms) both; }
-.jt-board[data-lit="true"] .jt-board__lamps i::after { animation: jt-lamp-glow 700ms calc(250ms + var(--lamp) * 320ms) both; }
-@keyframes jt-lamp-on { 0% { opacity: 0; } 12% { opacity: 0.8; } 24% { opacity: 0.1; } 42% { opacity: 0.9; } 54% { opacity: 0.35; } 100% { opacity: 1; } }
-@keyframes jt-lamp-glow { to { box-shadow: inset 0 -3px #101010, 0 5px 0 -1px #fff3cf, 0 12px 22px 2px rgba(255, 214, 130, 0.95); } }
+.jt-board__strips .is-logo { background: #7d0717 url("/drop/jittokculture-white.webp") center / 62% auto no-repeat; }
 
 .jt-board__links { position: absolute; z-index: 2; inset: 0; display: flex; }
 .jt-board__links a { position: relative; flex: 1; }
@@ -367,16 +345,32 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-board__legs i { position: relative; width: clamp(13px, 1.6vw, 22px); background: linear-gradient(90deg, #242424, #8f8f8f 38%, #3a3a3a 70%, #1b1b1b); }
 .jt-board__legs i::before { content: ""; position: absolute; right: -90%; bottom: 0; left: -90%; height: 7px; border-radius: 2px 2px 0 0; background: #1b1b1b; }
 .jt-board__legs i::after { content: ""; position: absolute; z-index: -1; right: -340%; bottom: -9px; left: -340%; height: 20px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.32), transparent); }
-.jt-board .jt-board__turn { position: absolute; bottom: clamp(18px, 2.2vw, 36px); left: 50%; translate: -50% 0; }
 @media (max-width: 760px) {
   .jt-board { padding-inline: 12px; }
   .jt-board__screen { aspect-ratio: 1.18; }
   .jt-board__legs { padding-inline: 13%; }
   .jt-board__strips .is-logo { background-size: 84% auto; }
 }
+/* The same billboard from below, at an angle: a deep box on two thick posts, with a walkway */
+.jt-board[data-view="angle"] { --wide: min(76vw, 1000px); --tall: calc(var(--wide) / 2.26); --deep: calc(var(--wide) * 0.13); padding: calc(var(--wide) * 0.225) 0 0; }
+.jt-board[data-view="angle"] .jt-board__stand { left: -2%; width: var(--wide); height: calc(var(--tall) * 1.5); perspective: calc(var(--wide) * 2); perspective-origin: 30% 165%; }
+.jt-board[data-view="angle"] :is(.jt-board__frame, .jt-board__body, .jt-board__legs) { position: absolute; top: 0; left: 0; width: 100%; height: var(--tall); transform: rotateY(-33deg); transform-style: preserve-3d; }
+.jt-board[data-view="angle"] .jt-board__frame { padding: calc(var(--wide) * 0.011); border-radius: 0; background: #131313; box-shadow: none; }
+.jt-board[data-view="angle"] .jt-board__screen { width: 100%; height: 100%; aspect-ratio: auto; }
+.jt-board__body i { position: absolute; display: block; }
+.jt-board__body .is-side { top: 0; left: 100%; width: var(--deep); height: 100%; background: linear-gradient(90deg, #090909 9%, transparent 9% 88%, #090909 88%), repeating-linear-gradient(#090909 0 3%, #303030 3% 5%, #1f1f1f 5% 33.3%); transform-origin: 0 50%; transform: rotateY(90deg); }
+.jt-board__body .is-under { bottom: calc(-1 * var(--deep)); left: 0; width: 100%; height: var(--deep); background: repeating-linear-gradient(90deg, #0a0a0a 0 1.2%, #242424 1.2% 12.35%); transform-origin: 50% 0; transform: rotateX(-90deg); }
+.jt-board__body .is-walkway { top: calc(100% + var(--wide) * 0.022); left: -3%; width: 106%; height: calc(var(--deep) * 1.15); background: repeating-linear-gradient(90deg, #0c0c0c 0 1.6%, transparent 1.6% 12.1%), repeating-linear-gradient(#1a1a1a 0 11%, #6f6f6f 11% 14%, #2b2b2b 14% 24%, transparent 24% 27%); transform-origin: 50% 0; transform: rotateX(90deg); }
+.jt-board__body .is-rail { top: calc(100% + var(--wide) * 0.012); left: -3%; width: 106%; height: calc(var(--wide) * 0.014); background: linear-gradient(#3a3a3a, #101010); transform: translateZ(calc(var(--deep) * 1.15)); }
+.jt-board[data-view="angle"] .jt-board__legs { z-index: -1; display: block; padding: 0; }
+.jt-board[data-view="angle"] .jt-board__legs i { position: absolute; top: 96%; left: 22%; width: calc(var(--wide) * 0.05); height: calc(var(--tall) * 1.5); background: linear-gradient(90deg, #0d0d0d, #4a4a4a 34%, #1c1c1c 66%, #060606); transform: translateZ(calc(var(--deep) * -0.5)) rotateY(33deg); }
+.jt-board[data-view="angle"] .jt-board__legs i:last-child { left: 70%; }
+.jt-board[data-view="angle"] .jt-board__legs i::before, .jt-board[data-view="angle"] .jt-board__legs i::after { content: none; }
+@media (max-width: 760px) {
+  .jt-board[data-view="angle"] { --wide: 84vw; --tall: calc(var(--wide) / 1.18); padding-top: 32vw; }
+}
 @media (prefers-reduced-motion: reduce) {
   .jt-board__strips > div { transition: none; }
-  .jt-board[data-lit="true"] .jt-board__light i { animation: none; }
 }
 
 

@@ -15,14 +15,14 @@ const watchPhone = (changed: () => void) => {
 };
 
 /*
- * A street billboard on white, lit by lamps. It is made of upright strips with
- * three sides, like the real ones, so one turn shows the next photos.
+ * A street billboard on white, seen from the front or from below at an angle.
+ * It is made of upright strips with three sides, like the real ones, and turns
+ * by itself to the next photos.
  * Wide screens: three photos, three more, then the logo. Phones: two at a time.
  */
-export default function HomeGallery({ items, products }: { items: GalleryItem[]; products: FirebaseProduct[] }) {
+export default function HomeGallery({ items, products, view = "front" }: { items: GalleryItem[]; products: FirebaseProduct[]; view?: "front" | "angle" }) {
   const section = useRef<HTMLElement>(null);
   const near = useInView(section, { once: true, margin: "600px" });
-  const lit = useInView(section, { once: true, amount: 0.45 });
   const visible = useInView(section, { amount: 0.3 });
   const still = useReducedMotion();
   const small = useSyncExternalStore(watchPhone, () => window.matchMedia(phone).matches, () => false);
@@ -36,7 +36,7 @@ export default function HomeGallery({ items, products }: { items: GalleryItem[];
 
   useEffect(() => {
     if (!visible || held || still) return;
-    const timer = setTimeout(() => setTurn((value) => value + 1), side === 2 && !small ? 3200 : 5000);
+    const timer = setTimeout(() => setTurn((value) => value + 1), side === 2 && !small ? 3000 : 4200);
     return () => clearTimeout(timer);
   }, [visible, held, still, turn, side, small]);
 
@@ -51,11 +51,8 @@ export default function HomeGallery({ items, products }: { items: GalleryItem[];
   });
   const shown = photos.slice(side * across, (side + 1) * across);
 
-  return <section ref={section} className="jt jt-board" data-lit={lit} aria-label="The JITTOK look">
-    <div className="jt-board__stand" onPointerEnter={(event) => { if (event.pointerType === "mouse") setHeld(true); }} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-      <div className="jt-board__lamps" aria-hidden="true">
-        {Array.from({ length: across }, (_, index) => <i key={index} style={{ "--lamp": index } as CSSProperties} />)}
-      </div>
+  return <section ref={section} className="jt jt-board" data-view={view} aria-label="The JITTOK look">
+    <div className="jt-board__stand" onFocus={(event) => setHeld(event.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
       <div className="jt-board__frame">
         <div className="jt-board__screen" style={{ "--strips": strips } as CSSProperties}>
           <div className="jt-board__strips" aria-hidden="true">
@@ -69,9 +66,6 @@ export default function HomeGallery({ items, products }: { items: GalleryItem[];
               })}
             </div>)}
           </div>
-          <div className="jt-board__light" aria-hidden="true">
-            {Array.from({ length: across }, (_, index) => <i key={index} style={{ "--lamp": index, left: `${((index + 0.5) / across) * 100}%`, width: `${150 / across}%` } as CSSProperties} />)}
-          </div>
           <div className="jt-board__links">
             {shown.length
               ? shown.map(({ link, name }, index) => <Link key={index} href={link} aria-label={name ?? "Shop the collection"}>{name ? <span>{name}</span> : null}</Link>)
@@ -79,8 +73,8 @@ export default function HomeGallery({ items, products }: { items: GalleryItem[];
           </div>
         </div>
       </div>
+      {view === "angle" ? <div className="jt-board__body" aria-hidden="true"><i className="is-side" /><i className="is-under" /><i className="is-walkway" /><i className="is-rail" /></div> : null}
       <div className="jt-board__legs" aria-hidden="true"><i /><i /></div>
-      <button type="button" className="jt-btn jt-board__turn" onClick={() => setTurn((value) => value + 1)}>Next photos</button>
     </div>
   </section>;
 }

@@ -17,6 +17,8 @@ export default function HomeSections({ content, products, now }: { content: Home
     {v.newArrivals && <BestSellers products={products} />}
     {v.campaign !== false && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
     {v.social !== false && <SocialCall content={content} />}
+    {/* Both billboards, until one is chosen. */}
     {v.gallery !== false && <HomeGallery items={content.galleryItems} products={products} />}
+    {v.gallery !== false && <HomeGallery items={content.galleryItems} products={products} view="angle" />}
   </>;
 }
