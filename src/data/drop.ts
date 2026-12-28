@@ -41,6 +41,15 @@ export const dropProducts: FirebaseProduct[] = [
   piece("white-textured-henley", "Textured Henley", "White", "henley",
     "White long-sleeve Henley with a textured surface and three-button neckline.",
     ["white-henley-front.webp", "white-henley-back.webp"], 7),
+  piece("grey-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Grey", "raglan",
+    "Long-sleeve waffle-knit raglan with a cream body, grey sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
+    ["grey-waffle-raglan-front.webp", "grey-waffle-raglan-back.webp"], 8),
+  piece("brown-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Brown", "raglan",
+    "Long-sleeve waffle-knit raglan with a cream body, brown sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
+    ["brown-waffle-raglan-front.webp", "brown-waffle-raglan-back.webp"], 9),
+  piece("black-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Black", "raglan",
+    "Long-sleeve waffle-knit raglan with a cream body, black sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
+    ["black-waffle-raglan-front.webp", "black-waffle-raglan-back.webp"], 10),
 ];
 
 /*
