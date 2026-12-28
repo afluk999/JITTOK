@@ -191,26 +191,20 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-rail__step { top: 330px; }
 }
 
-/* Three category cards that come forward to fill the screen while scrolling */
-.jt-jump { background: #fff; }
-.jt-jump__stage { display: grid; gap: 8px; padding: 8px; }
-.jt-jump__place { aspect-ratio: 4 / 5; perspective: 1000px; }
-.jt-jump__card { position: relative; display: block; height: 100%; overflow: hidden; background: var(--jt-photo); will-change: transform; }
-.jt-jump__card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.jt-jump__card:focus-visible { outline-offset: -6px; }
-@media (min-width: 761px) {
-  .jt-jump { height: 210vh; }
-  /* The photos are 4 by 5, as wide as the screen allows but never taller than the space under the menu. */
-  .jt-jump__stage { --wide: min(calc((100vw - 48px) / 3), calc((100vh - 120px) * 0.8)); position: sticky; top: 0; grid-auto-columns: var(--wide); grid-auto-flow: column; place-content: center; height: 100vh; padding-top: 112px; overflow: hidden; perspective: 1000px; }
-  .jt-jump__place { perspective: none; transform-style: preserve-3d; }
+/* The hero and the three categories: full screens that slide over each other */
+.jt-stack > .home-hero, .jt-stack__card { position: sticky; top: 0; }
+.jt-stack__card { display: block; height: 100vh; overflow: hidden; background: var(--jt-photo); box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28); }
+.jt-stack__card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jt-stack__photo { object-position: 50% var(--look, 22%); }
+.jt-stack__card[data-line="essentials"] { --look: 13%; }
+.jt-stack__card[data-line="utility"] { --look: 6%; }
+.jt-stack__soft { display: none !important; }
+@media (max-width: 760px) and (max-aspect-ratio: 2 / 3) {
+  /* The wall in the photo carries on upwards, behind the menu. */
+  .jt-stack__soft { display: block !important; height: 60% !important; object-position: 50% 0; transform: scale(12, 14); transform-origin: 6% 0; }
+  .jt-stack__card .jt-stack__photo { position: absolute; bottom: 0; left: -6.5vw; width: 112vw; max-width: none; height: auto; aspect-ratio: 4 / 5; -webkit-mask: linear-gradient(transparent, #000 20%); mask: linear-gradient(transparent, #000 20%); }
 }
-@media (max-width: 760px) {
-  .jt-jump { overflow: hidden; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jt-jump { height: auto; }
-  .jt-jump__stage { position: static; }
-}
+.jt-stack__card:focus-visible { outline-offset: -6px; }
 
 /* Best sellers: six plain boxes */
 .jt-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
