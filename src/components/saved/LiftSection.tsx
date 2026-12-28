@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
+import "./lift.css";
 import LineSheet from "@/components/LineSheet";
 import ProductImage from "@/components/ProductImage";
 import Reveal from "@/components/Reveal";
@@ -14,11 +15,16 @@ const DOORS_MS = 950; // keep in step with the .jt-lift__door transition
 const FLOOR_MS = 460;
 
 /*
+ * SAVED, not on the site now. To bring it back, in HomeSections.tsx change
+ *   import CategoryCards from "@/components/CategoryCards";
+ * to
+ *   import CategoryCards from "@/components/saved/LiftSection";
+ *
  * Streetwear, Essentials, Utility as the floors of a lift. Press a floor: the
  * doors close, the lift travels, and they open on that photo. The photo then
  * opens the category. Phones show the three photos as simple cards instead.
  */
-export default function ShopLines({ lines, products }: { lines: ShopLine[]; products: FirebaseProduct[] }) {
+export default function LiftSection({ lines, products }: { lines: ShopLine[]; products: FirebaseProduct[] }) {
   const [openId, setOpenId] = useState("");
   const [phase, setPhase] = useState<"waiting" | "open" | "closing" | "moving">("waiting");
   const [floor, setFloor] = useState(0);
