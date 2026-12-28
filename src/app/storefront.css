@@ -199,10 +199,15 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-stack__card[data-line="essentials"] { --look: 13%; }
 .jt-stack__card[data-line="utility"] { --look: 6%; }
 .jt-stack__soft { display: none !important; }
-@media (max-width: 760px) and (max-aspect-ratio: 2 / 3) {
+@media (min-width: 900px), (max-width: 760px) and (max-aspect-ratio: 2 / 3) {
   /* The wall in the photo carries on upwards, behind the menu. */
   .jt-stack__soft { display: block !important; height: 60% !important; object-position: 50% 0; transform: scale(12, 14); transform-origin: 6% 0; }
-  .jt-stack__card .jt-stack__photo { position: absolute; bottom: 0; left: -6.5vw; width: 112vw; max-width: none; height: auto; aspect-ratio: 4 / 5; -webkit-mask: linear-gradient(transparent, #000 20%); mask: linear-gradient(transparent, #000 20%); }
+  .jt-stack__card .jt-stack__photo { position: absolute; bottom: 0; left: -6.5%; width: 112%; max-width: none; height: auto; aspect-ratio: 4 / 5; -webkit-mask: linear-gradient(transparent, #000 20%); mask: linear-gradient(transparent, #000 20%); }
+}
+.jt-stack__row { display: contents; }
+@media (min-width: 900px) {
+  .jt-stack__row { position: sticky; top: 0; display: flex; height: 100vh; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28); }
+  .jt-stack__card { position: relative; flex: 1; min-width: 0; box-shadow: none; }
 }
 .jt-stack__card:focus-visible { outline-offset: -6px; }
 
