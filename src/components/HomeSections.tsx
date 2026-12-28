@@ -1,7 +1,7 @@
 import type { HomeContent } from "@/lib/contentService";
 import type { FirebaseProduct } from "@/lib/productService";
 import HeroWall from "@/components/HeroWall";
-import ShopLines from "@/components/ShopLines";
+import CategoryCards from "@/components/CategoryCards";
 import BestSellers from "@/components/Bestsellers";
 import CampaignBanner from "@/components/CampaignBanner";
 import SocialCall from "@/components/SocialCall";
@@ -11,7 +11,7 @@ export default function HomeSections({ content, products, now }: { content: Home
   const v = content.sectionVisibility;
   return <>
     {v.hero && <HeroWall presentation={content.presentation} initialTime={now} />}
-    {v.shopLines !== false && <ShopLines lines={content.shopLines} products={products} />}
+    {v.shopLines !== false && <CategoryCards lines={content.shopLines} products={products} />}
     {v.newArrivals && <BestSellers products={products} />}
     {v.campaign !== false && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
     {v.social !== false && <SocialCall content={content} />}
