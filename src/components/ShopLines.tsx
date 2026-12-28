@@ -71,7 +71,7 @@ export default function ShopLines({ lines, products }: { lines: ShopLine[]; prod
 
   return <section className="jt jt-lift" data-phase={phase} aria-label="Shop by category">
     <div className="jt-lift__cards">
-      {lines.map((line, index) => {
+      {lines.filter(line => line.id !== "utility").map((line, index) => {
         const image = imageOf(line);
         return <Reveal key={line.id} delay={index * 0.08}>
           <Link href={`/collections?line=${line.id}`} aria-haspopup="dialog" onClick={(event) => openLine(event, line.id)}>

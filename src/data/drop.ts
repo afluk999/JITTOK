@@ -35,6 +35,12 @@ export const dropProducts: FirebaseProduct[] = [
   piece("ivory-crewneck-long-sleeve", "Ivory Crewneck", "Ivory", "crewneck",
     "Ivory long-sleeve crewneck in an oversized cut, with the JITTOK tag in black on the chest.",
     ["ivory-crewneck-front.webp", "ivory-crewneck-back.webp", "model-ivory-close.jpg", "model-ivory.jpg"], 5),
+  piece("black-textured-henley", "Textured Henley", "Black", "henley",
+    "Black long-sleeve Henley with a textured surface and three-button neckline.",
+    ["black-henley-front.webp", "black-henley-back.webp"], 6),
+  piece("white-textured-henley", "Textured Henley", "White", "henley",
+    "White long-sleeve Henley with a textured surface and three-button neckline.",
+    ["white-henley-front.webp", "white-henley-back.webp"], 7),
 ];
 
 /*
