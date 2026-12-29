@@ -20,8 +20,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
 
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <div className="jt-head"><h1 className="jt-title">Collection</h1></div>
-      <ProductBrowser key={initial} products={JSON.parse(JSON.stringify(products)) as FirebaseProduct[]} filters={filters} initialFilter={initial}
+      <ProductBrowser title="All styles" key={initial} products={JSON.parse(JSON.stringify(products)) as FirebaseProduct[]} filters={filters} initialFilter={initial}
         empty={{ title: "The next drop is on its way", text: "There is nothing to show right now. Message us on WhatsApp to hear about it first." }} />
     </div></main>
     <Footer />

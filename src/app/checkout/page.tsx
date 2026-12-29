@@ -95,7 +95,7 @@ export default function CheckoutPage() {
 
   if (cartItems.length === 0 && !sending) return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <h1 className="jt-title">Checkout</h1>
+      <h1 className="jt-heading">Checkout</h1>
       <div className="jt-empty" style={{ marginTop: 34 }}>
         <h2>Nothing to check out yet</h2><p>Pick a shirt and a size first.</p>
         <Link href="/collections" className="jt-btn">Shop the collection</Link>
@@ -108,7 +108,7 @@ export default function CheckoutPage() {
 
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <h1 className="jt-title">Checkout</h1>
+      <h1 className="jt-heading">Checkout</h1>
       <form className="jt-cart" onSubmit={(event) => void placeOrder(event)} noValidate>
         <section aria-labelledby="details-title">
           <h2 id="details-title">Your details</h2>

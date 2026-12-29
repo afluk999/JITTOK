@@ -13,8 +13,8 @@ function createdTime(product: FirebaseProduct) {
 }
 
 // The product list used by Collection, each collection page and Store.
-export default function ProductBrowser({ products, filters = [], initialFilter = "", allLabel = "All", empty }: {
-  products: FirebaseProduct[]; filters?: BrowserFilter[]; initialFilter?: string; allLabel?: string; empty: { title: string; text: string };
+export default function ProductBrowser({ title, products, filters = [], initialFilter = "", allLabel = "All", empty }: {
+  title: string; products: FirebaseProduct[]; filters?: BrowserFilter[]; initialFilter?: string; allLabel?: string; empty: { title: string; text: string };
 }) {
   const [filter, setFilter] = useState(filters.some((item) => item.id === initialFilter) ? initialFilter : "");
   const [size, setSize] = useState("");
@@ -40,27 +40,33 @@ export default function ProductBrowser({ products, filters = [], initialFilter =
     window.history.replaceState(null, "", url);
   }
 
-  if (products.length === 0) return <div className="jt-empty">
-    <h2>{empty.title}</h2><p>{empty.text}</p><Link href="/collections" className="jt-btn">See what is in stock</Link>
-  </div>;
+  if (products.length === 0) return <>
+    <div className="jt-shop"><h1 className="jt-heading">{title}</h1></div>
+    <div className="jt-empty">
+      <h2>{empty.title}</h2><p>{empty.text}</p><Link href="/collections" className="jt-btn">Shop all styles</Link>
+    </div>
+  </>;
 
   return <>
+    <div className="jt-shop">
+      <h1 className="jt-heading">{filters.find((item) => item.id === filter)?.name ?? title}</h1>
+      <p role="status">{shown.length} {shown.length === 1 ? "style" : "styles"}</p>
+    </div>
+    <div className="jt-shopbar">
     {filters.length > 0 ? <div className="jt-chips" role="group" aria-label="Category">
       {[{ id: "", name: allLabel }, ...filters].map((item) => (
         <button key={item.id} type="button" className="jt-chip" aria-pressed={filter === item.id} onClick={() => choose(item.id)}>{item.name}</button>
       ))}
     </div> : null}
-    <div className="jt-toolbar">
-      <p role="status">{shown.length} {shown.length === 1 ? "product" : "products"}</p>
-      <div>
-        <label><span className="jt-sr">Size</span>
-          <select className="jt-select" value={size} onChange={(event) => setSize(event.target.value)}>
-            <option value="">All sizes</option>
+      <div className="jt-shopbar__tools">
+        <label><span>Size</span>
+          <select  value={size} onChange={(event) => setSize(event.target.value)}>
+            <option value="">All</option>
             {sizes.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
-        <label><span className="jt-sr">Sort by</span>
-          <select className="jt-select" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+        <label><span>Sort</span>
+          <select  value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
             <option value="featured">Featured</option>
             <option value="new">Newest</option>
             <option value="low">Price: low to high</option>
@@ -71,7 +77,7 @@ export default function ProductBrowser({ products, filters = [], initialFilter =
     </div>
     {shown.length > 0
       ? <div className="jt-boxes">{shown.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
-      : <div className="jt-empty"><h2>Nothing matches yet</h2><p>Try another size or category.</p>
+      : <div className="jt-empty"><h2>No styles in this size</h2><p>Try another size or category.</p>
         <button type="button" className="jt-btn" onClick={() => { choose(""); setSize(""); }}>Clear filters</button></div>}
   </>;
 }

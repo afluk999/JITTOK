@@ -31,6 +31,7 @@ export default function Navbar({ ready }: { ready: boolean }) {
   const { wishlistCount } = useWishlist();
   const [open, setOpen] = useState(true);
   const [unfolded, setUnfolded] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => { drawer.current?.close(); }, [pathname]);
@@ -41,11 +42,20 @@ export default function Navbar({ ready }: { ready: boolean }) {
     return () => window.clearTimeout(timer);
   }, [ready]);
 
+  // On the first screen of the home page the bar is see-through. It turns into the white box as soon as the next part reaches it.
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > (document.querySelector<HTMLElement>(".home-hero")?.offsetHeight ?? 0) - 106);
+    const frame = requestAnimationFrame(check);
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
+  }, [pathname]);
+
   const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const cartLabel = cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart";
 
   return <>
-    <div className="jt-nav" data-open={open} data-expanded={open && unfolded}>
+    <div className="jt-nav" data-open={open} data-expanded={open && unfolded} data-clear={pathname === "/" && !scrolled}>
       <header className="jt-nav__bar">
         <button type="button" className="jt-nav__menu" aria-label="Open menu" onClick={() => drawer.current?.showModal()}><Menu size={22} strokeWidth={1.8} /></button>
         <Link href="/" className="jt-nav__logo jt-nav__logo--bar" aria-label="JITTOK home">
