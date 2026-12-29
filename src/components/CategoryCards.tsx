@@ -5,10 +5,9 @@ import { getProductImage, type FirebaseProduct } from "@/lib/productService";
 import { getLineProducts } from "@/lib/shopLines";
 
 /*
- * Streetwear, Essentials and Utility, sliding over the hero while scrolling.
- * Phones: full screens, each one covering the one before. PC: one row of three
- * that rises together. The browser does this by itself (position: sticky), see
- * .jt-stack. A photo is a link to its category.
+ * Streetwear, Essentials and Utility. Phones: a row to swipe to the left.
+ * PC: one row of three that rises over the hero while scrolling. The browser
+ * does both by itself (scroll snap, position: sticky), see .jt-stack. A photo is a link to its category.
  */
 export default function CategoryCards({ lines, products }: { lines: ShopLine[]; products: FirebaseProduct[] }) {
   return <div className="jt-stack__row">
@@ -19,7 +18,7 @@ export default function CategoryCards({ lines, products }: { lines: ShopLine[]; 
         {image ? <>
           {/* The card is often taller than the photo, so a soft copy of it fills the rest and nobody is cut off. */}
           <ProductImage src={image} alt="" width={1122} height={1402} sizes="64px" className="jt-stack__soft" />
-          <ProductImage src={image} alt="" width={1122} height={1402} sizes="(max-width: 760px) 145vw, (max-width: 899px) 100vw, 42vw" className="jt-stack__photo" />
+          <ProductImage src={image} alt="" width={1122} height={1402} sizes="(max-width: 520px) 110vw, (max-width: 899px) 575px, 42vw" className="jt-stack__photo" />
           <span className="jt-stack__name">{line.name}</span>
         </> : <span className="jt-placeholder">{line.name}</span>}
       </Link>;

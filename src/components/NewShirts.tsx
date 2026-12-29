@@ -1,15 +1,14 @@
 import ProductBox from "@/components/ProductBox";
-import { newShirtSlugs } from "@/data/drop";
 import type { FirebaseProduct } from "@/lib/productService";
 
-// The newest shirts, right after the best sellers and in the same look.
-export default function NewShirts({ products }: { products: FirebaseProduct[] }) {
-  const shirts = newShirtSlugs.flatMap((slug) => products.find((product) => product.slug === slug) ?? []);
+// A row of chosen shirts, in the same look as the best sellers.
+export default function NewShirts({ products, slugs, label }: { products: FirebaseProduct[]; slugs: string[]; label: string }) {
+  const shirts = slugs.flatMap((slug) => products.find((product) => product.slug === slug) ?? []);
   if (shirts.length === 0) return null;
 
-  return <section className="jt jt-section jt-bestsellers" aria-label="New shirts">
+  return <section className="jt jt-section jt-bestsellers" aria-label={label}>
     <div className="jt-wrap">
-      <div className="jt-boxes">{shirts.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
+      <div className={shirts.length === 2 ? "jt-boxes jt-boxes--two" : "jt-boxes"}>{shirts.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
     </div>
   </section>;
 }

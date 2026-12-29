@@ -206,33 +206,36 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
   .jt-rail__step { top: 330px; }
 }
 
-/* The hero and the three categories: full screens that slide over each other */
-.jt-stack > .home-hero, .jt-stack__card { position: sticky; top: 0; }
-.jt-stack__card { display: block; height: 100vh; overflow: hidden; background: var(--jt-photo); box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28); }
+/* The three categories. PC: one row that rises over the hero. Phones: a row to swipe to the left. */
+.jt-stack__card { position: relative; display: block; height: 100vh; overflow: hidden; background: var(--jt-photo); }
 .jt-stack__card img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.jt-stack__photo { object-position: 50% var(--look, 22%); }
-.jt-stack__soft { display: none !important; }
-@media (min-width: 900px), (max-width: 760px) and (max-aspect-ratio: 2 / 3) {
-  /* The top of the photo carries on upwards, behind the menu. The numbers keep every face in view. */
-  .jt-stack__soft { display: block !important; height: 60% !important; object-position: 50% 0; transform: scale(12, 14); transform-origin: 6% 0; }
-  .jt-stack__card .jt-stack__photo { position: absolute; bottom: 0; left: var(--left, 0); width: 125%; max-width: none; height: auto; aspect-ratio: 4 / 5; -webkit-mask: linear-gradient(transparent, #000 20%); mask: linear-gradient(transparent, #000 20%); }
-  .jt-stack__card[data-line="streetwear"] { --left: -6%; }
-  /* This photo is tall enough to fill the card by itself. */
-  .jt-stack__card[data-line="utility"] .jt-stack__soft { display: none !important; }
-  .jt-stack__card[data-line="utility"] .jt-stack__photo { left: 0; width: 100%; height: 100%; aspect-ratio: auto; object-position: 40% 50%; -webkit-mask: none; mask: none; }
-}
+/* The top of the photo carries on upwards, behind the menu. The numbers keep every face in view. */
+.jt-stack__card .jt-stack__soft { height: 60%; object-position: 50% 0; transform: scale(12, 14); transform-origin: 6% 0; }
+.jt-stack__card .jt-stack__photo { position: absolute; bottom: 0; left: var(--left, 0); width: 125%; max-width: none; height: auto; aspect-ratio: 4 / 5; -webkit-mask: linear-gradient(transparent, #000 20%); mask: linear-gradient(transparent, #000 20%); }
+.jt-stack__card[data-line="streetwear"] { --left: -6%; }
+/* This photo is tall enough to fill the card by itself. */
+.jt-stack__card[data-line="utility"] .jt-stack__soft { display: none; }
+.jt-stack__card[data-line="utility"] .jt-stack__photo { left: 0; width: 100%; height: 100%; aspect-ratio: auto; object-position: 40% 50%; -webkit-mask: none; mask: none; }
 .jt-stack__card::after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); pointer-events: none; }
-/* 100vh - 100svh is the phone's own address bar, so the name stays above it. */
-.jt-stack__name { position: absolute; z-index: 1; bottom: calc(100vh - 100svh + clamp(38px, 6vh, 64px)); left: 50%; min-width: 216px; padding: 17px 26px 17px calc(26px + 0.26em); border: 1px solid #fff; color: #fff; font: 500 14px/1 var(--jt-text); letter-spacing: 0.26em; text-align: center; text-transform: uppercase; white-space: nowrap; transform: translateX(-50%); transition: background-color 240ms ease, color 240ms ease; }
+.jt-stack__name { position: absolute; z-index: 1; bottom: clamp(38px, 6vh, 64px); left: 50%; min-width: 216px; padding: 17px 26px 17px calc(26px + 0.26em); border: 1px solid #fff; color: #fff; font: 500 14px/1 var(--jt-text); letter-spacing: 0.26em; text-align: center; text-transform: uppercase; white-space: nowrap; transform: translateX(-50%); transition: background-color 240ms ease, color 240ms ease; }
 @media (hover: hover) { .jt-stack__card:hover .jt-stack__name { background: #fff; color: var(--jt-ink); } }
-.jt-stack__row { display: contents; }
+.jt-stack__row { display: flex; }
+@media (max-width: 899px) {
+  .jt-stack__row { gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; background: #fff; }
+  .jt-stack__row::-webkit-scrollbar { display: none; }
+  /* A bit of the next photo stays in view, so people see that they can swipe. */
+  .jt-stack__card { flex: none; width: min(88%, 460px); height: clamp(520px, 78svh, 150vw); scroll-snap-align: start; }
+  .jt-stack__name { bottom: 34px; }
+}
 @media (min-width: 900px) {
-  .jt-stack__row { position: sticky; top: 0; display: flex; height: 100vh; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28); }
-  .jt-stack__card { position: relative; flex: 1; min-width: 0; box-shadow: none; }
+  .jt-stack > .home-hero { position: sticky; top: 0; }
+  .jt-stack__row { position: sticky; top: 0; height: 100vh; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28); }
+  .jt-stack__card { flex: 1; min-width: 0; }
 }
 .jt-stack__card:focus-visible { outline-offset: -6px; }
 
 /* Home and collection pages: the shirt on white, a short line, small name and price */
+.jt-boxes--two { width: 100%; margin-inline: auto; }
 .jt-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
 .jt-box { min-width: 0; }
 .jt-box__link { display: block; color: var(--jt-ink); text-decoration: none; }
@@ -244,6 +247,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-box--out .jt-box__photo { opacity: 0.5; }
 .jt-box__price s { color: var(--jt-mute); }
 @media (min-width: 900px) {
+  .jt-boxes.jt-boxes--two { width: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jt-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 20px; }
   .jt-box__photo::after { width: 60px; }
   .jt-box__name, .jt-box__price { font-size: 14px; }
@@ -538,7 +542,7 @@ body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__logo img { filter: brig
 @keyframes jt-slide { from { transform: translateX(-100%); } }
 .jt-drawer__top { display: flex; align-items: center; justify-content: space-between; }
 .jt-drawer__main { display: grid; margin-top: 18px; }
-.jt-drawer__main a { padding: 13px 0; color: inherit; font-family: var(--jt-display); font-size: 42px; line-height: 0.95; text-decoration: none; text-transform: uppercase; }
+.jt-drawer__main a { padding: 13px 0; color: inherit; font-size: 25px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-decoration: none; }
 .jt-drawer__more { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 20px 0 28px; padding-top: 18px; border-top: 1px solid var(--jt-line); }
 .jt-drawer__more a { padding: 10px 0; color: var(--jt-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
 
