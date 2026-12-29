@@ -64,6 +64,9 @@ export const dropProducts: FirebaseProduct[] = [
     ["blue-gods-hands-tee-front.webp"], 14),
 ];
 
+// The second row of shirts on the home page, in this order.
+export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee"];
+
 /*
  * Tees from before the new drop. They stay untouched in the database and are
  * only left out of this website. Remove a line to show that tee again. Until
