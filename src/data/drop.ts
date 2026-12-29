@@ -62,6 +62,12 @@ export const dropProducts: FirebaseProduct[] = [
   piece("blue-gods-hands-tee", "God's Hands Tee", "Light Blue / Red", "crewneck",
     "Light blue oversized short-sleeve tee with All in God's Hands in big red letters across the front.",
     ["blue-gods-hands-tee-front.webp"], 14),
+  piece("navy-gradient-long-sleeve", "Gradient Crewneck", "Navy", "crewneck",
+    "Navy long-sleeve crewneck that fades to a lighter blue, with a small Jittok Culture logo on the chest. The back says: Choose the people who choose you.",
+    ["navy-gradient-crewneck-front.webp", "navy-gradient-crewneck-back.webp"], 15),
+  piece("pink-gradient-long-sleeve", "Gradient Crewneck", "Pink", "crewneck",
+    "Pink long-sleeve crewneck that fades to a deeper pink, with a raised heart design on the chest and a raised pattern down both sleeves.",
+    ["pink-gradient-crewneck-front.webp", "pink-gradient-crewneck-back.webp"], 16),
 ];
 
 // The second row of shirts on the home page, in this order.

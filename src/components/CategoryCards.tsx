@@ -17,9 +17,9 @@ export default function CategoryCards({ lines, products }: { lines: ShopLine[]; 
       const image = line.image || (first && getProductImage(first, "front")?.url);
       return <Link key={line.id} href={`/collections?line=${line.id}`} className="jt-stack__card" data-line={line.id} aria-label={`Shop ${line.name}`}>
         {image ? <>
-          {/* The card is often taller than the photo, so a soft copy of it fills the rest and the word stays whole. */}
+          {/* The card is often taller than the photo, so a soft copy of it fills the rest and nobody is cut off. */}
           <ProductImage src={image} alt="" width={1122} height={1402} sizes="64px" className="jt-stack__soft" />
-          <ProductImage src={image} alt="" width={1122} height={1402} sizes="(max-width: 760px) 112vw, (max-width: 899px) 100vw, 38vw" className="jt-stack__photo" />
+          <ProductImage src={image} alt="" width={1122} height={1402} sizes="(max-width: 760px) 145vw, (max-width: 899px) 100vw, 42vw" className="jt-stack__photo" />
         </> : <span className="jt-placeholder">{line.name}</span>}
       </Link>;
     })}
