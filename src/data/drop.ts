@@ -50,6 +50,18 @@ export const dropProducts: FirebaseProduct[] = [
   piece("black-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Black", "raglan",
     "Long-sleeve waffle-knit raglan with a cream body, black sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
     ["black-waffle-raglan-front.webp", "black-waffle-raglan-back.webp"], 10),
+  piece("black-arabic-raglan-long-sleeve", "Arabic Raglan", "Black / Red", "raglan",
+    "Black long-sleeve raglan with Jittok Culture in red Arabic lettering on the chest. The back says: Life is for those who dare.",
+    ["black-arabic-raglan-front.webp", "black-arabic-raglan-back.webp"], 11),
+  piece("white-arabic-raglan-long-sleeve", "Arabic Raglan", "White / Red", "raglan",
+    "White long-sleeve raglan with Jittok Culture in red Arabic lettering on the chest. The back says: Life is for those who dare.",
+    ["white-arabic-raglan-front.webp", "white-arabic-raglan-back.webp"], 12),
+  piece("black-gods-hands-tee", "God's Hands Tee", "Black / Red", "crewneck",
+    "Black oversized short-sleeve tee with All in God's Hands in big red letters across the front.",
+    ["black-gods-hands-tee-front.webp"], 13),
+  piece("blue-gods-hands-tee", "God's Hands Tee", "Light Blue / Red", "crewneck",
+    "Light blue oversized short-sleeve tee with All in God's Hands in big red letters across the front.",
+    ["blue-gods-hands-tee-front.webp"], 14),
 ];
 
 /*

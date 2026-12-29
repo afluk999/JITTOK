@@ -6,12 +6,14 @@ export type HomePresentation = {
 };
 export const defaultHomePresentation: HomePresentation = {
   heroDesktop: "/drop/hero-phone-call.jpg", heroMobile: "", heroTitle: "",
-  heroButton: "Shop the collection", heroHref: "/collections",
+  heroButton: "", heroHref: "/collections",
   bannerMobile: "", bannerHref: "/Store", launchEnabled: false,
   launchAt: "", launchTitle: "", launchDesktop: "", launchMobile: "", launchHref: "/collections",
 };
 // The hero photos of the old website, still saved in the shared database.
 const retiredHeroPhotos = ["1000275844_ruxumc", "1000275845_pcam16"];
+// The founder took this button off the first screen. The database still has it.
+const retiredHeroButton = "Shop the collection";
 export function safeInternalHref(value: string, fallback = "/collections") {
   return /^\/(?!\/)/.test(value) && !/[\\\s\u0000-\u001f]/.test(value) ? value : fallback;
 }
@@ -33,6 +35,7 @@ export function normalizeHomePresentation(value: Partial<HomePresentation> | nul
   for (const key of ["heroDesktop", "heroMobile"] as const) {
     if (retiredHeroPhotos.some((name) => result[key].includes(name))) result[key] = defaultHomePresentation[key];
   }
+  if (result.heroButton === retiredHeroButton) result.heroButton = "";
   if (result.launchAt && !Number.isFinite(Date.parse(result.launchAt))) result.launchAt = "";
   result.heroDesktop ||= defaultHomePresentation.heroDesktop;
   result.heroHref = safeInternalHref(result.heroHref);
