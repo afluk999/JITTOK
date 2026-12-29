@@ -20,6 +20,7 @@ export default function CategoryCards({ lines, products }: { lines: ShopLine[]; 
           {/* The card is often taller than the photo, so a soft copy of it fills the rest and nobody is cut off. */}
           <ProductImage src={image} alt="" width={1122} height={1402} sizes="64px" className="jt-stack__soft" />
           <ProductImage src={image} alt="" width={1122} height={1402} sizes="(max-width: 760px) 145vw, (max-width: 899px) 100vw, 42vw" className="jt-stack__photo" />
+          <span className="jt-stack__name">{line.name}</span>
         </> : <span className="jt-placeholder">{line.name}</span>}
       </Link>;
     })}

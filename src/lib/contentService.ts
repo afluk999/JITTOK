@@ -309,7 +309,7 @@ export const defaultStoreCategoriesList: StoreCategoryDefinition[] = [
 
 export const defaultShopLines: ShopLine[] = [
   { id: "streetwear", name: "Streetwear", tagline: "Contrast trims and statement cuts", image: "/drop/card-streetwear.jpg", collections: ["ringer", "raglan"] },
-  { id: "essentials", name: "Essentials", tagline: "Texture you can wear every day", image: "/drop/card-essentials.jpg", collections: ["crewneck", "waffle", "slub", "henley", "polo"] },
+  { id: "essentials", name: "Essentials", tagline: "Texture you can wear every day", image: "/drop/card-essentials-2.jpg", collections: ["crewneck", "waffle", "slub", "henley", "polo"] },
   { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/drop/card-utility.jpg", collections: ["store"], products: ["camo-raglan-long-sleeve"] },
 ];
 

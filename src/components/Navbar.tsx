@@ -42,9 +42,9 @@ export default function Navbar({ ready }: { ready: boolean }) {
     return () => window.clearTimeout(timer);
   }, [ready]);
 
-  // On the first screen of the home page the bar is see-through. It turns into the white box as soon as the next part reaches it.
+  // On the first screen of the home page the bar is see-through. It turns into the white bar as soon as the next part reaches it.
   useEffect(() => {
-    const check = () => setScrolled(window.scrollY > (document.querySelector<HTMLElement>(".home-hero")?.offsetHeight ?? 0) - 106);
+    const check = () => setScrolled(window.scrollY > (document.querySelector<HTMLElement>(".home-hero")?.offsetHeight ?? 0) - 98);
     const frame = requestAnimationFrame(check);
     window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
