@@ -27,8 +27,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
 
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <div className="jt-head"><h1 className="jt-title">Store</h1></div>
-      <ProductBrowser key={initial} products={JSON.parse(JSON.stringify(products)) as FirebaseProduct[]} filters={filters} initialFilter={initial}
+      <ProductBrowser title="Store" key={initial} products={JSON.parse(JSON.stringify(products)) as FirebaseProduct[]} filters={filters} initialFilter={initial}
         empty={{ title: "Accessories are coming soon", text: "Shades, caps, chains and more are on the way. The tees are ready now." }} />
     </div></main>
     <Footer />

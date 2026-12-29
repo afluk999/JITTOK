@@ -57,10 +57,25 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-size[aria-pressed="true"] { background: var(--jt-ink); border-color: var(--jt-ink); color: #fff; }
 .jt-size:disabled { color: #a5a19a; border-color: var(--jt-line); text-decoration: line-through; cursor: not-allowed; }
 @media (hover: hover) { .jt-size:not(:disabled):hover { border-color: var(--jt-ink); } }
-.jt-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--jt-gutter) * -1); padding-inline: var(--jt-gutter); }
+.jt-heading { font-family: var(--jt-text); font-size: clamp(26px, 2.3vw, 36px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.jt-shop { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 18px; }
+.jt-shop p { flex: none; font-size: 14px; color: var(--jt-soft); font-variant-numeric: tabular-nums; }
+.jt-shop + .jt-empty { margin-top: 10px; }
+.jt-shopbar { display: flex; align-items: center; justify-content: space-between; gap: 0 32px; margin-bottom: clamp(24px, 2.6vw, 38px); border-block: 1px solid var(--jt-line); }
+.jt-shopbar__tools { display: flex; flex: none; gap: 26px; margin-left: auto; }
+.jt-shopbar__tools label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--jt-mute); }
+.jt-shopbar__tools select { appearance: none; field-sizing: content; height: 54px; padding: 0 18px 0 0; border: 0; border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23111' stroke-width='1.5'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") 100% 50% no-repeat; color: var(--jt-ink); font: 600 14px var(--jt-text); cursor: pointer; }
+.jt-chips { display: flex; gap: 26px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .jt-chips::-webkit-scrollbar { display: none; }
-.jt-chip { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid #cbc7c0; border-radius: 2px; background: #fff; color: var(--jt-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
-.jt-chip[aria-pressed="true"] { background: var(--jt-ink); border-color: var(--jt-ink); color: #fff; }
+.jt-chip { flex: none; height: 54px; padding: 0; border: 0; background: linear-gradient(var(--jt-ink), var(--jt-ink)) 0 100% / 0 2px no-repeat; color: var(--jt-mute); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-size 280ms var(--jt-ease), color 160ms ease; }
+.jt-chip:focus-visible { outline-offset: -3px; }
+.jt-chip[aria-pressed="true"] { background-size: 100% 2px; color: var(--jt-ink); }
+@media (hover: hover) { .jt-chip:hover { color: var(--jt-ink); } }
+@media (max-width: 899px) {
+  .jt-shopbar { display: block; border-top: 0; }
+  .jt-shopbar .jt-chips { margin-inline: calc(var(--jt-gutter) * -1); padding-inline: var(--jt-gutter); border-block: 1px solid var(--jt-line); }
+  .jt-shopbar__tools { justify-content: space-between; }
+}
 .jt-qty { display: inline-grid; grid-template-columns: 44px 34px 44px; align-items: center; height: 46px; border: 1px solid #cbc7c0; border-radius: 2px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .jt-qty button { height: 100%; border: 0; background: transparent; color: var(--jt-ink); display: grid; place-items: center; cursor: pointer; }
 .jt-qty button:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -415,6 +430,17 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 /* Cart and checkout */
 .jt-cart { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); gap: clamp(28px, 5vw, 84px); align-items: start; margin-top: clamp(28px, 4vw, 52px); }
 .jt-cart h2 { font-size: 20px; font-weight: 800; margin-bottom: 18px; }
+.jt-cart--clean { margin-top: 0; padding-top: clamp(20px, 2vw, 30px); border-top: 1px solid var(--jt-line); }
+.jt-cart--clean .jt-item { grid-template-columns: clamp(104px, 11vw, 150px) 1fr auto; gap: 6px clamp(16px, 2vw, 28px); padding-block: 24px; }
+.jt-cart--clean .jt-item__photo { aspect-ratio: 1; background: none; }
+.jt-cart--clean .jt-item__name { margin-bottom: 6px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.jt-cart--clean .jt-item p:not(.jt-error) { margin-top: 2px; }
+.jt-cart--clean .jt-item__total { font-size: 15px; font-weight: 600; }
+.jt-cart--clean .jt-qty { height: 44px; }
+.jt-cart--clean .jt-summary { border: 1px solid var(--jt-ink); background: #fff; }
+.jt-cart--clean .jt-pay label:has(input:checked) { box-shadow: none; background: var(--jt-stone); }
+.jt-item__remove { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--jt-soft); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (hover: hover) { .jt-item__remove:hover { color: var(--jt-ink); } }
 .jt-cart__block + .jt-cart__block { margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--jt-line); }
 .jt-item { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px 20px; padding-block: 18px; border-top: 1px solid var(--jt-line); }
 .jt-item__photo { position: relative; aspect-ratio: 3 / 4; background: var(--jt-photo); overflow: hidden; }
@@ -472,11 +498,14 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-prose ul { padding-left: 20px; }
 
 /* Navigation */
-.jt-nav { --logo-shift: calc(min(100cqw, 1240px) / 2 - 90px); container-type: inline-size; position: fixed; z-index: 1000; top: 34px; right: 0; left: 0; padding: 12px 20px 0; pointer-events: none; font-family: var(--jt-text); transition: transform 320ms ease, opacity 280ms ease; }
+.jt-nav { --logo-shift: calc(50cqw - 90px); container-type: inline-size; position: fixed; z-index: 1000; top: 34px; right: 0; left: 0; padding: 12px 20px 0; pointer-events: none; font-family: var(--jt-text); transition: transform 320ms ease, opacity 280ms ease; }
 .jt-nav[data-open="false"] { transform: translateY(-140%); opacity: 0; visibility: hidden; }
-.jt-nav__bar { --open: 1100ms cubic-bezier(0.65, 0, 0.2, 1); position: relative; isolation: isolate; pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; max-width: 1240px; height: 64px; margin: 0 auto; padding: 0 16px 0 29px; }
+.jt-nav__bar { --open: 1100ms cubic-bezier(0.65, 0, 0.2, 1); position: relative; isolation: isolate; pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; margin: 0 auto; padding: 0 16px 0 29px; }
 /* The white box is its own layer: small round the logo at first, then it opens to both sides. */
-.jt-nav__bar::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 1px solid #dcdad6; background: #fff; box-shadow: 0 10px 28px rgba(17, 17, 17, 0.07); transition: left var(--open), right var(--open); }
+.jt-nav__bar::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 1px solid var(--jt-ink); background: #fff; transition: left var(--open), right var(--open), opacity 260ms ease; }
+/* First screen of the home page: no box, white links on the photo. */
+body:has(.home-hero) .jt-nav[data-clear="true"] { --nav-ink: #fff; }
+body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__bar::before { opacity: 0; }
 .jt-nav__logo--bar { transition: transform var(--open); }
 .jt-nav__links a, .jt-nav__tools > *, .jt-nav__menu { transition: opacity 420ms ease, transform 620ms var(--jt-ease), background-size 280ms var(--jt-ease), visibility 0s; transition-delay: calc(560ms + var(--i, 0) * 55ms), calc(560ms + var(--i, 0) * 55ms), 0s, 0s; }
 :is(.jt-nav__links, .jt-nav__tools) > :nth-child(2) { --i: 1; }
@@ -489,15 +518,15 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-nav__logo { display: block; width: 122px; height: 40px; overflow: hidden; }
 .jt-nav__logo img { width: 100%; height: 100%; object-fit: contain; transform: scale(2.25); display: block; }
 .jt-nav__links { display: flex; gap: 30px; }
-.jt-nav__links a { padding: 8px 0; color: var(--jt-ink); font-size: 13px; font-weight: 700; text-decoration: none; background: linear-gradient(var(--jt-ink), var(--jt-ink)) 0 100% / 0 1.5px no-repeat; }
+.jt-nav__links a { padding: 8px 0; color: var(--nav-ink, var(--jt-ink)); font-size: 13px; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; }
 .jt-nav__links a[aria-current="page"] { background-size: 100% 1.5px; }
 @media (hover: hover) { .jt-nav__links a:hover { background-size: 100% 1.5px; } }
 .jt-nav__tools { display: flex; align-items: center; justify-content: flex-end; }
-.jt-nav__tools a, .jt-nav__menu { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; border: 0; background: transparent; color: var(--jt-ink); cursor: pointer; }
+.jt-nav__tools a, .jt-nav__menu { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; border: 0; background: transparent; color: var(--nav-ink, var(--jt-ink)); cursor: pointer; }
 .jt-nav__menu { display: none; }
 .jt-nav__count { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; background: var(--jt-red); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; }
-.jt-nav__hide { display: grid; place-items: center; width: 32px; height: 42px; border: 0; background: transparent; color: var(--jt-mute); cursor: pointer; }
-.jt-nav__show { position: fixed; z-index: 1000; top: 44px; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; border: 1px solid #dcdad6; background: #fff; color: var(--jt-ink); cursor: pointer; }
+.jt-nav__hide { display: grid; place-items: center; width: 32px; height: 42px; border: 0; background: transparent; color: var(--nav-ink, var(--jt-mute)); cursor: pointer; }
+.jt-nav__show { position: fixed; z-index: 1000; top: 44px; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; border: 1px solid var(--jt-ink); background: #fff; color: var(--jt-ink); cursor: pointer; }
 .jt-drawer { position: fixed; inset: 0 auto 0 0; width: min(88vw, 380px); height: 100dvh; max-height: none; max-width: none; border: 0; padding: 18px 22px 28px; background: #fff; color: var(--jt-ink); font-family: var(--jt-text); overflow-y: auto; }
 .jt-drawer[open] { display: flex; flex-direction: column; animation: jt-slide 300ms var(--jt-ease); }
 .jt-drawer::backdrop { background: rgba(17, 17, 17, 0.5); }

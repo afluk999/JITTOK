@@ -19,7 +19,7 @@ export default function PaymentChoice({ subtotal, settings, value, onChange, nam
   }
 
   return <fieldset className="jt-pay">
-    <legend>How would you like to pay?</legend>
+    <legend>Payment</legend>
     {options.filter((option) => option.enabled).map(({ method, title }) => (
       <label key={method}>
         <input type="radio" name={name} checked={value === method} onChange={() => onChange(method)} />

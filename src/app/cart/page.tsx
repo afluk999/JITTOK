@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import Footer from "@/components/Footer";
 import OrderTotals from "@/components/OrderTotals";
 import PaymentChoice from "@/components/PaymentChoice";
@@ -13,16 +13,16 @@ import { getProductSellingPrice } from "@/lib/productService";
 import { DELIVERY_TIME } from "@/lib/site";
 
 export default function CartPage() {
-  const { cartItems, subtotal, quote, checkout, paymentMethod, setPaymentMethod, increaseQuantity, decreaseQuantity, removeFromCart, refreshCart } = useCart();
+  const { cartItems, cartCount, subtotal, quote, checkout, paymentMethod, setPaymentMethod, increaseQuantity, decreaseQuantity, removeFromCart, refreshCart } = useCart();
 
   useEffect(() => { void refreshCart().catch(() => {}); }, [refreshCart]);
 
   if (cartItems.length === 0) return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <h1 className="jt-title">Your cart</h1>
-      <div className="jt-empty" style={{ marginTop: 34 }}>
-        <h2>Nothing here yet</h2><p>Pick a tee and it will wait for you here.</p>
-        <Link href="/collections" className="jt-btn">Shop the collection</Link>
+      <div className="jt-shop"><h1 className="jt-heading">Your cart</h1></div>
+      <div className="jt-empty">
+        <h2>Your cart is empty</h2><p>Add a style you like and it stays here until you are ready.</p>
+        <Link href="/collections" className="jt-btn">Shop all styles</Link>
       </div>
     </div></main>
     <Footer />
@@ -32,8 +32,8 @@ export default function CartPage() {
 
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
-      <h1 className="jt-title">Your cart</h1>
-      <div className="jt-cart">
+      <div className="jt-shop"><h1 className="jt-heading">Your cart</h1><p>{cartCount} {cartCount === 1 ? "item" : "items"}</p></div>
+      <div className="jt-cart jt-cart--clean">
         <div>
           <section className="jt-cart__block" aria-label="Items">
             {cartItems.map((item) => {
@@ -43,14 +43,15 @@ export default function CartPage() {
                 <Link href={`/product/${item.product.slug}`} className="jt-item__photo" tabIndex={-1} aria-hidden="true"><ProductImage src={item.product.images?.[0]} alt="" sizes="112px" /></Link>
                 <div>
                   <h2 className="jt-item__name"><Link href={`/product/${item.product.slug}`}>{item.product.name}</Link></h2>
-                  <p>{item.product.variant ? `${item.product.variant}, ` : ""}size {item.size}</p>
+                  {item.product.variant ? <p>{item.product.variant}</p> : null}
+                  <p>Size {item.size}</p>
                   <div className="jt-item__tools">
                     <div className="jt-qty" role="group" aria-label={`Quantity of ${item.product.name}`}>
                       <button type="button" aria-label="One less" disabled={item.quantity <= 1} onClick={() => decreaseQuantity(id, item.size)}><Minus size={15} /></button>
                       <span aria-live="polite">{item.quantity}</span>
                       <button type="button" aria-label="One more" disabled={item.quantity >= getItemLimit(item.product, item.size)} onClick={() => increaseQuantity(id, item.size)}><Plus size={15} /></button>
                     </div>
-                    <button type="button" className="jt-icon-btn" aria-label={`Remove ${item.product.name}, size ${item.size}`} onClick={() => removeFromCart(id, item.size)}><Trash2 size={18} strokeWidth={1.7} /></button>
+                    <button type="button" className="jt-item__remove" aria-label={`Remove ${item.product.name}, size ${item.size}`} onClick={() => removeFromCart(id, item.size)}>Remove</button>
                   </div>
                   {itemProblem ? <p className="jt-error" role="alert">{itemProblem}</p> : null}
                 </div>
@@ -61,10 +62,11 @@ export default function CartPage() {
         </div>
 
         <aside className="jt-summary" aria-label="Order summary">
+          <h2>Order summary</h2>
           <PaymentChoice subtotal={subtotal} settings={checkout} value={paymentMethod} onChange={setPaymentMethod} name="cart-payment" />
           <OrderTotals quote={quote} />
-          {blocked ? <button type="button" className="jt-btn jt-btn--wide" disabled>Checkout</button> : <Link href="/checkout" className="jt-btn jt-btn--wide">Checkout</Link>}
-          <p className="jt-note">Delivery takes {DELIVERY_TIME}.</p>
+          {blocked ? <button type="button" className="jt-btn jt-btn--wide" disabled>Continue to checkout</button> : <Link href="/checkout" className="jt-btn jt-btn--wide">Continue to checkout</Link>}
+          <p className="jt-note">Delivery in {DELIVERY_TIME}.</p>
         </aside>
       </div>
     </div></main>
