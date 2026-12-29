@@ -8,12 +8,14 @@ import type { FirebaseProduct } from "@/lib/productService";
  * the one below, with its own price, sizes and stock.
  */
 const PRICE = 1199;
+// Shown crossed out beside the price.
+const OLD_PRICE = 2199;
 
 function piece(slug: string, name: string, variant: string, collection: string, description: string, photos: string[], order: number): FirebaseProduct {
   const images = photos.map((photo) => `/drop/${photo}`);
   return {
     id: slug, slug, name, variant, category: "T-Shirts", collection, description,
-    price: PRICE, sellingPrice: PRICE, originalPrice: PRICE, displayPrice: `₹${PRICE}`,
+    price: PRICE, sellingPrice: PRICE, originalPrice: OLD_PRICE, displayPrice: `₹${PRICE}`,
     images, sizes: ["S", "M", "L", "XL"], stock: 20, status: "published", badge: "new",
     isBestSeller: true, bestSellerOrder: order, homepageOrder: order, collectionOrder: order,
   };
