@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import ProductCard from "@/components/ProductCard";
+import ProductBox from "@/components/ProductBox";
 import { getProductSellingPrice, getProductSizes, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
 export type BrowserFilter = { id: string; name: string; slugs: string[] };
@@ -70,7 +70,7 @@ export default function ProductBrowser({ products, filters = [], initialFilter =
       </div>
     </div>
     {shown.length > 0
-      ? <div className="jt-grid">{shown.map((product) => <ProductCard key={product.slug} product={product} />)}</div>
+      ? <div className="jt-boxes">{shown.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
       : <div className="jt-empty"><h2>Nothing matches yet</h2><p>Try another size or category.</p>
         <button type="button" className="jt-btn" onClick={() => { choose(""); setSize(""); }}>Clear filters</button></div>}
   </>;

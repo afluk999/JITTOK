@@ -211,7 +211,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 .jt-stack__card:focus-visible { outline-offset: -6px; }
 
-/* Best sellers: the shirt on white, a short line, small name and price */
+/* Home and collection pages: the shirt on white, a short line, small name and price */
 .jt-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
 .jt-box { min-width: 0; }
 .jt-box__link { display: block; color: var(--jt-ink); text-decoration: none; }
@@ -220,9 +220,10 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-box__photo::after { content: ""; position: absolute; bottom: 0; left: 0; width: 34px; height: 1.5px; background: var(--jt-ink); }
 .jt-box__name { margin-top: 14px; font: 500 13px/1.4 Arial, sans-serif; }
 .jt-box__price { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; font: 400 13px/1.4 Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.jt-box--out .jt-box__photo { opacity: 0.5; }
 .jt-box__price s { color: var(--jt-mute); }
 @media (min-width: 900px) {
-  .jt-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .jt-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 20px; }
   .jt-box__photo::after { width: 60px; }
   .jt-box__name, .jt-box__price { font-size: 14px; }
 }
