@@ -5,7 +5,8 @@ import CategoryCards from "@/components/CategoryCards";
 import RowGlide from "@/components/RowGlide";
 import BestSellers from "@/components/Bestsellers";
 import CampaignBanner from "@/components/CampaignBanner";
-import SocialCall from "@/components/SocialCall";
+import NewShirts from "@/components/NewShirts";
+import BrandPhoto from "@/components/BrandPhoto";
 
 export default function HomeSections({ content, products, now }: { content: HomeContent; products: FirebaseProduct[]; now: number }) {
   const v = content.sectionVisibility;
@@ -16,7 +17,8 @@ export default function HomeSections({ content, products, now }: { content: Home
       {v.hero && v.shopLines !== false && <RowGlide />}
     </div>
     {v.newArrivals && <BestSellers products={products} />}
+    <NewShirts products={products} />
+    {v.social !== false && <BrandPhoto image={content.socialImages.whatsapp} />}
     {v.campaign !== false && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
-    {v.social !== false && <SocialCall content={content} />}
   </>;
 }

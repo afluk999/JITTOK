@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { defaultCheckoutSettings, getQuote, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
 import { defaultShopLines, defaultSocialImages, getHomeContent, updateHomeContent, type CollectionDefinition, type ShopLine, type SocialImages } from "@/lib/contentService";
 import { formatPrice } from "@/lib/format";
-import { safeInternalHref, validImageSource } from "@/lib/homePresentation";
+import { validImageSource } from "@/lib/homePresentation";
 import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
 
 const moneyFields: Array<{ key: "codShipping" | "prepaidShipping" | "prepaidDiscountPercent" | "freeShippingOver" | "shippingValue"; label: string }> = [
@@ -98,12 +98,12 @@ export default function AdminShopSettings() {
       <label className="admin-field">Wide photo<input value={campaignImage} onChange={(event) => setCampaignImage(event.target.value)} />
         <input type="file" accept="image/*" aria-label="Upload campaign photo" onChange={(event) => void upload(event.target.files?.[0], setCampaignImage)} /></label>
 
-      <h2 style={{ marginTop: 28 }}>Chat section</h2>
+      <h2 style={{ marginTop: 28 }}>Wide photo and Facebook</h2>
       <p>The Instagram link and WhatsApp number are under Site settings below.</p>
       <label className="admin-field">Facebook page link<input placeholder="https://www.facebook.com/..." value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} /></label>
-      <label className="admin-field">Photo behind the chat messages
+      <label className="admin-field">Wide photo with the logo
         <input value={socialImages.whatsapp} onChange={(event) => setSocialImages({ ...socialImages, whatsapp: event.target.value })} />
-        <input type="file" accept="image/*" aria-label="Upload photo behind the chat messages" onChange={(event) => void upload(event.target.files?.[0], (url) => setSocialImages((current) => ({ ...current, whatsapp: url })))} /></label>
+        <input type="file" accept="image/*" aria-label="Upload wide photo with the logo" onChange={(event) => void upload(event.target.files?.[0], (url) => setSocialImages((current) => ({ ...current, whatsapp: url })))} /></label>
       <div className="admin-toolbar"><button type="button" onClick={() => void save()}>{busy ? "Saving…" : "Save"}</button></div>
     </fieldset>
     <p role="status">{message}</p>
