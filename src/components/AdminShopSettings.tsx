@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { defaultCheckoutSettings, getQuote, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
-import { defaultGallery, defaultShopLines, defaultSocialImages, getHomeContent, updateHomeContent, type CollectionDefinition, type GalleryItem, type ShopLine, type SocialImages } from "@/lib/contentService";
+import { defaultShopLines, defaultSocialImages, getHomeContent, updateHomeContent, type CollectionDefinition, type ShopLine, type SocialImages } from "@/lib/contentService";
 import { formatPrice } from "@/lib/format";
 import { safeInternalHref, validImageSource } from "@/lib/homePresentation";
 import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
@@ -15,11 +15,10 @@ const moneyFields: Array<{ key: "codShipping" | "prepaidShipping" | "prepaidDisc
   { key: "freeShippingOver", label: "Free shipping for everyone from (₹, 0 = off)" },
 ];
 
-// Payment choices, the red bar, the three categories and the six homepage photos.
+// Payment choices, the red bar and the three categories.
 export default function AdminShopSettings() {
   const [checkout, setCheckout] = useState<CheckoutSettings>(defaultCheckoutSettings);
   const [lines, setLines] = useState<ShopLine[]>(defaultShopLines);
-  const [gallery, setGallery] = useState<GalleryItem[]>(defaultGallery);
   const [announcements, setAnnouncements] = useState(DEFAULT_ANNOUNCEMENTS.join("\n"));
   const [campaignImage, setCampaignImage] = useState("");
   const [campaignTitle, setCampaignTitle] = useState("");
@@ -35,7 +34,6 @@ export default function AdminShopSettings() {
     void getHomeContent().then((content) => {
       if (!active) return;
       setCheckout(content.checkout); setLines(content.shopLines); setAnnouncements(content.announcements.join("\n"));
-      setGallery(Array.from({ length: 6 }, (_, index) => content.galleryItems[index] ?? { image: "", link: "" }));
       setCollections(content.collectionsList); setCampaignImage(content.campaignImage); setCampaignTitle(content.campaignTitle);
       setFacebookUrl(content.facebookUrl); setSocialImages(content.socialImages); setLoaded(true);
     }).catch(() => { if (active) setMessage("These settings could not be loaded. Reload to try again."); });
@@ -43,7 +41,6 @@ export default function AdminShopSettings() {
   }, []);
 
   const patchLine = (id: string, patch: Partial<ShopLine>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line));
-  const patchPhoto = (index: number, patch: Partial<GalleryItem>) => setGallery((current) => current.map((item, place) => place === index ? { ...item, ...patch } : item));
 
   async function upload(file: File | undefined, apply: (url: string) => void) {
     if (!file) return;
@@ -62,13 +59,12 @@ export default function AdminShopSettings() {
   async function save() {
     setMessage("");
     if (!checkout.codEnabled && !checkout.prepaidEnabled) { setMessage("Keep at least one way to pay switched on."); return; }
-    if ([{ image: campaignImage }, ...Object.values(socialImages).map((image) => ({ image })), ...lines, ...gallery].some((item) => item.image && !validImageSource(item.image))) { setMessage("Use an uploaded photo or a path that starts with /."); return; }
-    if (gallery.some((item) => item.link && safeInternalHref(item.link, "") !== item.link)) { setMessage("Photo links must start with /, for example /collections/ringer."); return; }
+    if ([{ image: campaignImage }, ...Object.values(socialImages).map((image) => ({ image })), ...lines].some((item) => item.image && !validImageSource(item.image))) { setMessage("Use an uploaded photo or a path that starts with /."); return; }
     if (facebookUrl.trim() && !facebookUrl.trim().startsWith("https://")) { setMessage("The Facebook link must start with https://."); return; }
     setBusy(true);
     try {
       await updateHomeContent({
-        checkout: normaliseCheckoutSettings(checkout), shopLines: lines, galleryItems: gallery, campaignImage, campaignTitle: campaignTitle.trim(), facebookUrl: facebookUrl.trim(), socialImages,
+        checkout: normaliseCheckoutSettings(checkout), shopLines: lines, campaignImage, campaignTitle: campaignTitle.trim(), facebookUrl: facebookUrl.trim(), socialImages,
         announcements: announcements.split("\n").map((line) => line.trim()).filter(Boolean),
       });
       setMessage("Saved. Open the website to see it.");
@@ -102,22 +98,12 @@ export default function AdminShopSettings() {
       <label className="admin-field">Wide photo<input value={campaignImage} onChange={(event) => setCampaignImage(event.target.value)} />
         <input type="file" accept="image/*" aria-label="Upload campaign photo" onChange={(event) => void upload(event.target.files?.[0], setCampaignImage)} /></label>
 
-      <h2 style={{ marginTop: 28 }}>Phone call section</h2>
+      <h2 style={{ marginTop: 28 }}>Chat section</h2>
       <p>The Instagram link and WhatsApp number are under Site settings below.</p>
       <label className="admin-field">Facebook page link<input placeholder="https://www.facebook.com/..." value={facebookUrl} onChange={(event) => setFacebookUrl(event.target.value)} /></label>
       <label className="admin-field">Photo behind the chat messages
         <input value={socialImages.whatsapp} onChange={(event) => setSocialImages({ ...socialImages, whatsapp: event.target.value })} />
         <input type="file" accept="image/*" aria-label="Upload photo behind the chat messages" onChange={(event) => void upload(event.target.files?.[0], (url) => setSocialImages((current) => ({ ...current, whatsapp: url })))} /></label>
-
-      <h2 style={{ marginTop: 28 }}>Six homepage photos</h2>
-      <p>Tall photos work best. Link each one to its product, for example /product/camo-raglan-long-sleeve.</p>
-      <div className="admin-field-grid">{gallery.map((item, index) => <div key={index} className="admin-field">
-        {/* eslint-disable-next-line @next/next/no-img-element -- small admin preview of any address */}
-        {item.image && validImageSource(item.image) ? <img src={item.image} alt={`Homepage photo ${index + 1}`} style={{ width: 90, height: 150, objectFit: "cover" }} /> : null}
-        <label className="admin-field">Photo {index + 1}<input value={item.image} onChange={(event) => patchPhoto(index, { image: event.target.value })} />
-          <input type="file" accept="image/*" aria-label={`Upload photo ${index + 1}`} onChange={(event) => void upload(event.target.files?.[0], (url) => patchPhoto(index, { image: url }))} /></label>
-        <label className="admin-field">Opens<input placeholder="/collections" value={item.link} onChange={(event) => patchPhoto(index, { link: event.target.value })} /></label>
-      </div>)}</div>
       <div className="admin-toolbar"><button type="button" onClick={() => void save()}>{busy ? "Saving…" : "Save"}</button></div>
     </fieldset>
     <p role="status">{message}</p>

@@ -61,8 +61,7 @@ const SECTION_LABELS: Array<{
   { key: "shopLines", label: "Streetwear, Essentials, Utility" },
   { key: "showcase", label: "Moving product row" },
   { key: "campaign", label: "Campaign banner" },
-  { key: "social", label: "Instagram, Facebook, WhatsApp cards" },
-  { key: "gallery", label: "Six photos" },
+  { key: "social", label: "Chat with Instagram, Facebook, WhatsApp" },
   { key: "newArrivals", label: "Best sellers" },
 ];
 

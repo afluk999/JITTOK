@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 // Whether an element is on screen. With `once` it stays true after the first time.
 export function useInView(ref: RefObject<Element | null>, { once = false, margin = "0px", amount = 0 } = {}) {
@@ -16,11 +16,3 @@ export function useInView(ref: RefObject<Element | null>, { once = false, margin
   }, [ref, once, margin, amount]);
   return inView;
 }
-
-const reduce = "(prefers-reduced-motion: reduce)";
-const watch = (changed: () => void) => {
-  const query = window.matchMedia(reduce);
-  query.addEventListener("change", changed);
-  return () => query.removeEventListener("change", changed);
-};
-export const useReducedMotion = () => useSyncExternalStore(watch, () => window.matchMedia(reduce).matches, () => false);
