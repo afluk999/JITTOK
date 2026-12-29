@@ -9,7 +9,7 @@ import BuyNowOptions from "@/components/BuyNowOptions";
 import Footer from "@/components/Footer";
 import Modal from "@/components/Modal";
 import Price from "@/components/Price";
-import ProductCard from "@/components/ProductCard";
+import ProductBox from "@/components/ProductBox";
 import ProductImage from "@/components/ProductImage";
 import SizeChart from "@/components/SizeChart";
 import SizePicker from "@/components/SizePicker";
@@ -121,7 +121,7 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
             <div className="jt-shots" onScroll={(event) => setSlide(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
               {images.map((image, index) => (
                 <button key={image + index} type="button" className="jt-shot" aria-label={`Open photo ${index + 1} of ${images.length}`} onClick={() => setZoomed(index)}>
-                  <ProductImage src={image} alt={`${getSearchName(product)}${product.variant ? ` in ${product.variant}` : ""}, photo ${index + 1}`} sizes="(max-width: 980px) 100vw, 34vw"
+                  <ProductImage src={image} alt={`${getSearchName(product)}${product.variant ? ` in ${product.variant}` : ""}, photo ${index + 1}`} sizes="(max-width: 980px) 100vw, 38vw"
                     loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
                 </button>
               ))}
@@ -182,8 +182,8 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
         </div>
 
         {suggestions.length > 0 ? <section className="jt-more" aria-labelledby="more">
-          <div className="jt-head"><h2 id="more" className="jt-title jt-title--section">You might also like</h2></div>
-          <div className="jt-grid jt-grid--six jt-grid--rail">{suggestions.map((item) => <ProductCard key={item.slug} product={item} />)}</div>
+          <div className="jt-shop"><h2 id="more" className="jt-heading">You might also like</h2><Link href="/collections" className="jt-link">View all</Link></div>
+          <div className="jt-boxes">{suggestions.slice(0, 4).map((item) => <ProductBox key={item.slug} product={item} />)}</div>
         </section> : null}
       </div>
     </main>
