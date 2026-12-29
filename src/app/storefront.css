@@ -650,5 +650,5 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-summary h2 { margin-bottom: 18px; }
 .jt-summary .jt-pay { margin-top: 22px; }
 
-.jt-bestsellers .jt-title--section { font-size: clamp(28px, 3.2vw, 48px); }
+.jt-bestsellers .jt-head { justify-content: flex-end; margin-bottom: 8px; } /* its title is only there for screen readers */
 @media (min-width: 900px) { .jt-bestsellers .jt-wrap { max-width: 1840px; } }

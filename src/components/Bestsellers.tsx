@@ -12,7 +12,7 @@ export default function BestSellers({ products }: { products: FirebaseProduct[] 
   return <section className="jt jt-section jt-bestsellers" aria-labelledby="best-sellers">
     <div className="jt-wrap">
       <div className="jt-head">
-        <h2 id="best-sellers" className="jt-title jt-title--section">Best sellers</h2>
+        <h2 id="best-sellers" className="jt-sr">Best sellers</h2>
         <Link href="/collections" className="jt-link">View all</Link>
       </div>
       <div className="jt-boxes">
