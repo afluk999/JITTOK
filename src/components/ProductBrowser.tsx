@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import ProductBoxes from "@/components/ProductBoxes";
-import { groupColours } from "@/lib/colours";
 import { getProductSellingPrice, getProductSizes, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
 export type BrowserFilter = { id: string; name: string; slugs: string[] };
@@ -33,7 +32,7 @@ export default function ProductBrowser({ title, products, filters = [], initialF
     return matching;
   }, [products, filters, filter, size, sort]);
 
-  const styles = groupColours(shown).length;
+  const styles = shown.length;
 
   function choose(id: string) {
     setFilter(id);
@@ -79,7 +78,7 @@ export default function ProductBrowser({ title, products, filters = [], initialF
       </div>
     </div>
     {shown.length > 0
-      ? <ProductBoxes products={shown} />
+      ? <ProductBoxes products={shown} separate />
       : <div className="jt-empty"><h2>No styles in this size</h2><p>Try another size or category.</p>
         <button type="button" className="jt-btn" onClick={() => { choose(""); setSize(""); }}>Clear filters</button></div>}
   </>;

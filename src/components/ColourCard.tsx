@@ -5,8 +5,8 @@ import { useState, type ReactNode } from "react";
 export type CardColour = { slug: string; name: string; card: ReactNode };
 
 // One card for a shirt that comes in more than one colour. The cards lie on top of each other, so the photos are ready when a colour is chosen.
-export default function ColourCard({ name, colours }: { name: string; colours: CardColour[] }) {
-  const [chosen, setChosen] = useState(colours[0].slug);
+export default function ColourCard({ name, colours, start = colours[0].slug }: { name: string; colours: CardColour[]; start?: string }) {
+  const [chosen, setChosen] = useState(start);
   const current = colours.some(({ slug }) => slug === chosen) ? chosen : colours[0].slug;
 
   return <div className="jt-colourcard">
