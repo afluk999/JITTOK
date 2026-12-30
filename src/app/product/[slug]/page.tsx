@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getShippingText } from "@/lib/contentService";
 import { getServerHome, getServerProduct, getServerProducts } from "@/lib/serverCatalog";
 import { getProductCollection, getProductDescription, getProductSellingPrice, type FirebaseProduct } from "@/lib/productService";
 import ProductPage from "./product-client";
@@ -33,7 +34,8 @@ export default async function Page({ params }: Props) {
   const others = groupColours(products.filter((item) => !colours.some(({ slug }) => slug === item.slug)));
   const picked = getSuggestions(product, others.map(([first]) => first), 4);
   const suggestions = JSON.parse(JSON.stringify(picked.flatMap((first) => getColours(first, products)))) as FirebaseProduct[];
-  const { checkout } = (await getServerHome()).content;
+  const { content } = await getServerHome();
+  const { checkout } = content;
   const price = getProductSellingPrice(product);
   const collection = getProductCollection(product);
   const crumbs = [
@@ -60,5 +62,6 @@ export default async function Page({ params }: Props) {
   ] };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
     <ProductPage key={product.id || product.slug} initialProduct={serializable} suggestions={suggestions}
-      colours={colours.map((item) => ({ slug: item.slug, name: getColourName(item) }))} /></>;
+      colours={colours.map((item) => ({ slug: item.slug, name: getColourName(item) }))}
+      texts={{ size: content.sizeText, shipping: getShippingText(content), care: content.careText }} /></>;
 }

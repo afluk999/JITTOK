@@ -1,12 +1,11 @@
 import Link from "next/link";
 import ProductBoxes from "@/components/ProductBoxes";
-import type { FirebaseProduct } from "@/lib/productService";
+import { getBestSellers, type FirebaseProduct } from "@/lib/productService";
 
 const MAX_FEATURED = 4;
 
-export default function BestSellers({ products }: { products: FirebaseProduct[] }) {
-  const best = products.filter((product) => product.isBestSeller)
-    .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
+export default function BestSellers({ products, slugs }: { products: FirebaseProduct[]; slugs: string[] }) {
+  const best = getBestSellers(products, slugs);
   if (best.length === 0) return null;
 
   return <section className="jt jt-section jt-bestsellers" aria-labelledby="best-sellers">

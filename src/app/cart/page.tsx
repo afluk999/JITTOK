@@ -10,9 +10,10 @@ import ProductImage from "@/components/ProductImage";
 import { getItemLimit, getItemProblem, getProductId, useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
 import { getProductSellingPrice } from "@/lib/productService";
-import { DELIVERY_TIME } from "@/lib/site";
+import { useShopInfo } from "@/context/ShopInfoContext";
 
 export default function CartPage() {
+  const { deliveryTime } = useShopInfo();
   const { cartItems, cartCount, subtotal, quote, checkout, paymentMethod, setPaymentMethod, increaseQuantity, decreaseQuantity, removeFromCart, refreshCart } = useCart();
 
   useEffect(() => { void refreshCart().catch(() => {}); }, [refreshCart]);
@@ -66,7 +67,7 @@ export default function CartPage() {
           <PaymentChoice subtotal={subtotal} settings={checkout} value={paymentMethod} onChange={setPaymentMethod} name="cart-payment" />
           <OrderTotals quote={quote} />
           {blocked ? <button type="button" className="jt-btn jt-btn--wide" disabled>Continue to checkout</button> : <Link href="/checkout" className="jt-btn jt-btn--wide">Continue to checkout</Link>}
-          <p className="jt-note">Delivery in {DELIVERY_TIME}.</p>
+          <p className="jt-note">Delivery in {deliveryTime}.</p>
         </aside>
       </div>
     </div></main>

@@ -14,13 +14,14 @@ import { formatPrice } from "@/lib/format";
 import { createOrder, generateOrderReference } from "@/lib/orderService";
 import { getProductSellingPrice, getProductSizes } from "@/lib/productService";
 import { rememberOrder } from "@/lib/recentOrders";
-import { DELIVERY_TIME } from "@/lib/site";
+import { useShopInfo } from "@/context/ShopInfoContext";
 import { orderRequest } from "@/lib/whatsapp";
 
 const SAVE_TIMEOUT = 8000;
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { deliveryTime } = useShopInfo();
   const { cartItems, subtotal, quote, checkout, paymentMethod, setPaymentMethod, increaseQuantity, decreaseQuantity, changeSize, removeFromCart, clearCart, refreshCart } = useCart();
   const [customer, setCustomer] = useState<CustomerDetails>(emptyCustomer);
   const [errors, setErrors] = useState<ReturnType<typeof validateCustomer>>({});
@@ -153,7 +154,7 @@ export default function CheckoutPage() {
           <OrderTotals quote={quote} />
           {problem ? <p className="jt-error" role="alert" style={{ marginBottom: 14 }}>{problem}</p> : null}
           <button type="submit" className="jt-btn jt-btn--wide jt-btn--big" disabled={sending || blocked}>{sending ? "Placing your order…" : "Order now"}</button>
-          <p className="jt-note">You do not pay on this page. We check your size, then confirm the order with you on WhatsApp. Delivery takes {DELIVERY_TIME}.</p>
+          <p className="jt-note">You do not pay on this page. We check your size, then confirm the order with you on WhatsApp. Delivery takes {deliveryTime}.</p>
         </aside>
       </form>
     </div></main>

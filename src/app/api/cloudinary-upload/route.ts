@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { refuseUnlessAdmin } from "@/lib/adminRequest";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const refusal = await refuseUnlessAdmin(request);
+  if (refusal) return refusal;
+
   try {
     const incomingFormData = await request.formData();
     const file = incomingFormData.get("file");

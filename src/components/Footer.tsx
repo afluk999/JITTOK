@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
-import { FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { useShopInfo } from "@/context/ShopInfoContext";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { formatPhone } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export default function Footer() {
-  const { brandStatement, instagramUrl, instagramUsername, whatsappNumber } = useShopInfo();
-  const phone = whatsappNumber.replace(/\D/g, "");
-  const phoneText = phone.length === 12 ? `+${phone.slice(0, 2)} ${phone.slice(2, 7)} ${phone.slice(7)}` : `+${phone}`;
+  const { brandStatement, facebookUrl, instagramUrl, instagramUsername, phoneNumber, supportEmail, whatsappNumber } = useShopInfo();
+  const phone = phoneNumber || whatsappNumber;
 
   return <footer className="jt jt-footer">
     <div className="jt-wrap">
@@ -37,8 +36,9 @@ export default function Footer() {
         <div className="jt-footer__links">
           <h2>Stay close</h2>
           <a href={instagramUrl} target="_blank" rel="noopener noreferrer"><FaInstagram size={16} aria-hidden="true" />{instagramUsername}</a>
-          <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={16} aria-hidden="true" />{SUPPORT_EMAIL}</a>
-          <a href={`tel:+${phone}`}><Phone size={16} aria-hidden="true" />{phoneText}</a>
+          {facebookUrl ? <a href={facebookUrl} target="_blank" rel="noopener noreferrer"><FaFacebook size={16} aria-hidden="true" />Facebook</a> : null}
+          <a href={`mailto:${supportEmail}`}><Mail size={16} aria-hidden="true" />{supportEmail}</a>
+          <a href={`tel:+${phone}`}><Phone size={16} aria-hidden="true" />{formatPhone(phone)}</a>
           <a className="jt-btn" style={{ color: "#fff" }} href={whatsappLink(whatsappNumber, "Hi JITTOK, please tell me about new drops and offers.")} target="_blank" rel="noopener noreferrer"><FaWhatsapp size={18} aria-hidden="true" />Get drops on WhatsApp</a>
         </div>
       </div>

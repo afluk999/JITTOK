@@ -1,307 +1,62 @@
 "use client";
 
-import { onAdminStateChanged, requireAdmin, ADMIN_EMAIL } from "@/lib/adminAccess";
-
-
-import type {
-  CSSProperties,
-  FormEvent,
-} from "react";
-import {
-  useEffect,
-  useState,
-} from "react";
-import {
-  signInWithEmailAndPassword,
-  signOut,
-  sendEmailVerification,
-} from "firebase/auth";
-import { LockKeyhole } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { Note, type Notice } from "@/components/admin/ui";
+import { ADMIN_EMAIL, onAdminStateChanged, requireAdmin } from "@/lib/adminAccess";
 import { auth } from "@/lib/firebase";
 
 export default function AdminLoginPage() {
-  const [verificationAvailable, setVerificationAvailable] = useState(false);
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [password, setPassword] =
-    useState("");
-  const [loading, setLoading] =
-    useState(false);
-  const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [unverified, setUnverified] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
 
-  useEffect(() => {
-    const unsubscribe = onAdminStateChanged(
-      auth,
-      (user) => {
-        if (user) {
-          window.location.replace(
-            "/admin/products",
-          );
-        }
-      },
-      (authError) => {
-        console.error(
-          "ADMIN AUTH CHECK ERROR:",
-          authError,
-        );
+  useEffect(() => onAdminStateChanged(auth, (user) => { if (user) router.replace("/admin/dashboard"); },
+    () => setNotice({ text: "Sign-in could not start. Check your internet and reload.", tone: "red" })), [router]);
 
-        setError(
-          "Firebase authentication could not be loaded. Check the live environment variables.",
-        );
-      },
-    );
-
-    return () => unsubscribe();
-  }, []);
-
-  async function handleLogin(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function signIn(event: FormEvent) {
     event.preventDefault();
-
-    const cleanEmail = email.trim();
-
-    if (!cleanEmail || !password) {
-      setError(
-        "Enter your email and password.",
-      );
-      return;
-    }
-
+    setBusy(true); setNotice(null);
     try {
-      setLoading(true);
-      setError("");
-
-      await signInWithEmailAndPassword(
-        auth,
-        cleanEmail,
-        password,
-      );
-
-      if (auth.currentUser?.email === ADMIN_EMAIL && !auth.currentUser.emailVerified) {
-        setVerificationAvailable(true);
-        setError("Please verify the approved admin email before signing in.");
-        return;
-      }
+      const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+      if (user.email === ADMIN_EMAIL && !user.emailVerified) { setUnverified(true); setNotice({ text: "Confirm your email address first.", tone: "amber" }); return; }
       await requireAdmin();
-      window.location.replace(
-        "/admin/products",
-      );
-    } catch (loginError: unknown) {
+      router.replace("/admin/dashboard");
+    } catch (error) {
       await signOut(auth).catch(() => {});
-      console.error(
-        "ADMIN LOGIN ERROR:",
-        loginError,
-      );
-
-      setError(
-        "Sign-in failed or this account has not been granted admin access.",
-      );
-    } finally {
-      setLoading(false);
-    }
+      setNotice({ text: (error as { code?: string }).code === "auth/network-request-failed" ? "No internet connection. Try again." : "That email or password is not right, or the account is not the shop owner's.", tone: "red" });
+    } finally { setBusy(false); }
   }
 
-  return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#111111",
-        color: "#f6f2eb",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-        fontFamily:
-          '"Outfit", sans-serif',
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "440px",
-        }}
-      >
-        <div
-          style={{
-            marginBottom: "36px",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              width: "54px",
-              height: "54px",
-              margin: "0 auto 22px",
-              border:
-                "1px solid rgba(246,242,235,0.2)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <LockKeyhole
-              size={22}
-              strokeWidth={1.6}
-            />
-          </div>
+  async function verify() {
+    try {
+      if (auth.currentUser) await sendEmailVerification(auth.currentUser);
+      await signOut(auth);
+      setUnverified(false); setNotice({ text: "Email sent. Open the link in it, then sign in here again.", tone: "green" });
+    } catch { setNotice({ text: "The email could not be sent. Try again in a few minutes.", tone: "red" }); }
+  }
 
-          <h1
-            style={{
-              margin: 0,
-              fontFamily:
-                '"Bebas Neue", Impact, sans-serif',
-              fontSize: "72px",
-              lineHeight: 0.85,
-              fontWeight: 400,
-              letterSpacing: "3px",
-              textTransform: "uppercase",
-            }}
-          >
-            JITTOK
-          </h1>
+  async function reset() {
+    if (!email.trim()) { setNotice({ text: "Type your email first, then press this again.", tone: "amber" }); return; }
+    // The same answer either way, so nobody can test which emails have an account.
+    await sendPasswordResetEmail(auth, email.trim()).catch(() => {});
+    setNotice({ text: "If this email has an account, a link to set a new password is on its way.", tone: "green" });
+  }
 
-          <p
-            style={{
-              margin: "14px 0 0",
-              color:
-                "rgba(246,242,235,0.55)",
-              fontSize: "11px",
-              fontWeight: 800,
-              letterSpacing: "2px",
-              textTransform: "uppercase",
-            }}
-          >
-            Admin Access
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleLogin}
-          style={{
-            display: "grid",
-            gap: "18px",
-          }}
-        >
-          {verificationAvailable && <button type="button" onClick={async () => {
-            try {
-              if (!auth.currentUser) return;
-              await sendEmailVerification(auth.currentUser);
-              setError("Verification email sent. Open its link, then sign in again.");
-              setVerificationAvailable(false);
-              await signOut(auth);
-            } catch { setError("Could not send the verification email. Please try again later."); }
-          }} style={{ padding: 12, marginBottom: 16, width: "100%" }}>Send verification email</button>}
-          <div>
-            <label style={labelStyle}>
-              Email
-            </label>
-
-            <input
-              type="email"
-              value={email}
-              onChange={(event) =>
-                setEmail(
-                  event.target.value,
-                )
-              }
-              placeholder="admin@jittok.in"
-              autoComplete="email"
-              required
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label style={labelStyle}>
-              Password
-            </label>
-
-            <input
-              type="password"
-              value={password}
-              onChange={(event) =>
-                setPassword(
-                  event.target.value,
-                )
-              }
-              placeholder="Enter password"
-              autoComplete="current-password"
-              required
-              style={inputStyle}
-            />
-          </div>
-
-          {error ? (
-            <p
-              style={{
-                margin: 0,
-                padding: "12px 14px",
-                border:
-                  "1px solid rgba(255,138,138,0.28)",
-                background:
-                  "rgba(255,138,138,0.06)",
-                color: "#ff9b9b",
-                fontSize: "13px",
-                lineHeight: 1.5,
-              }}
-            >
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              height: "56px",
-              marginTop: "4px",
-              border: "none",
-              background: "#f6f2eb",
-              color: "#111111",
-              cursor: loading
-                ? "not-allowed"
-                : "pointer",
-              fontSize: "12px",
-              fontWeight: 900,
-              letterSpacing: "1.4px",
-              textTransform: "uppercase",
-              opacity: loading
-                ? 0.65
-                : 1,
-            }}
-          >
-            {loading
-              ? "Signing In..."
-              : "Enter Admin"}
-          </button>
-        </form>
-      </div>
-    </main>
-  );
+  return <form onSubmit={signIn}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- small, and already loaded by the shop */}
+    <img src="/jittok-logo.webp" alt="" />
+    <h1>JITTOK admin</h1>
+    <Note notice={notice} />
+    {unverified ? <button type="button" className="ad-btn" onClick={() => void verify()}>Send me the confirmation email</button> : <>
+      <label className="ad-field">Email<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+      <label className="ad-field">Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+      <button type="submit" className="ad-btn" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
+      <button type="button" className="ad-textlink" onClick={() => void reset()}>Forgot password</button>
+    </>}
+  </form>;
 }
-
-const labelStyle: CSSProperties = {
-  display: "block",
-  marginBottom: "9px",
-  color: "rgba(246,242,235,0.62)",
-  fontSize: "11px",
-  fontWeight: 800,
-  letterSpacing: "1.2px",
-  textTransform: "uppercase",
-};
-
-const inputStyle: CSSProperties = {
-  width: "100%",
-  height: "56px",
-  border:
-    "1px solid rgba(246,242,235,0.18)",
-  outline: "none",
-  background:
-    "rgba(246,242,235,0.04)",
-  color: "#f6f2eb",
-  padding: "0 16px",
-  fontSize: "14px",
-  fontFamily:
-    '"Outfit", sans-serif',
-  boxSizing: "border-box",
-};

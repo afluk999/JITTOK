@@ -52,7 +52,7 @@ export default async function CollectionPage({ params }: Props) {
     <main className="jt jt-page"><div className="jt-wrap">
       <nav className="jt-crumbs" aria-label="Breadcrumb"><Link href="/collections">Collection</Link><span aria-hidden="true">/</span><span>{collection.name}</span></nav>
       <ProductBrowser title={collection.name} products={JSON.parse(JSON.stringify(products)) as FirebaseProduct[]}
-        empty={{ title: `${collection.name} is coming soon`, text: "We are still working on this one. Follow @jittok.in on Instagram to see it first." }} />
+        empty={{ title: `${collection.name} is coming soon`, text: `We are still working on this one. Follow ${(await getServerHome()).content.instagramUsername} on Instagram to see it first.` }} />
     </div></main>
     <Footer />
   </>;

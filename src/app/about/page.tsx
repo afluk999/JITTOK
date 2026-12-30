@@ -4,9 +4,8 @@ import Footer from "@/components/Footer";
 import ProductBoxes from "@/components/ProductBoxes";
 import { getQuote } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
-import { getProductImage, type FirebaseProduct } from "@/lib/productService";
+import { getBestSellers, getProductImage, type FirebaseProduct } from "@/lib/productService";
 import { getServerHome, getServerProducts } from "@/lib/serverCatalog";
-import { DELIVERY_TIME, FALLBACK_WHATSAPP } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const revalidate = 60;
@@ -17,31 +16,24 @@ const looks = [
   { src: "/drop/model-black-3.jpg", name: "Black Crewneck", slug: "black-crewneck-long-sleeve" },
 ];
 
-const details = [
-  { title: "Our name, kept small", text: "The JITTOK tag sits on the chest, about where a pocket would be. The people who know it will spot it." },
-  { title: "Sleeves that stand out", text: "A raglan sleeve runs from the cuff right up to the collar, with no seam across the shoulder. That gives a pattern like camo room to show." },
-  { title: "Or our name, worn loud", text: "On the Burgundy and Blue Raglan, Jittok Culture runs across the chest in script, inside a ring of stars." },
-];
-
 export default async function AboutPage() {
   const [{ content }, products] = await Promise.all([
     getServerHome(),
     getServerProducts().catch(() => [] as FirebaseProduct[]),
   ]);
-  const { checkout } = content;
+  const { aboutPoints, aboutText, aboutTitle, checkout } = content;
   const shipping = (method: "prepaid" | "cod") => {
     const charge = getQuote(1, method, checkout).shipping;
     return charge === 0 ? "Free shipping" : `${formatPrice(charge)} shipping`;
   };
-  const shirts = products.filter((product) => product.isBestSeller && getProductImage(product, "front"))
-    .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
+  const shirts = getBestSellers(products, content.bestSellers).filter((product) => getProductImage(product, "front"));
 
   return <>
     <main className="jt jt-page jt-about">
       <div className="jt-wrap">
         <header className="jt-about__intro">
-          <h1>JITTOK is a streetwear label from India.</h1>
-          <p>We make the shirt. You decide the rest: what goes over it, what goes under it, and where you wear it.</p>
+          <h1>{aboutTitle}</h1>
+          {aboutText ? <p>{aboutText}</p> : null}
         </header>
 
         <ul className="jt-about__looks">
@@ -57,7 +49,7 @@ export default async function AboutPage() {
           <Image src="/drop/model-camo-close.jpg" width={1086} height={1448} alt="The JITTOK tag on the chest of the Camo Raglan" sizes="(max-width: 899px) 100vw, 46vw" />
           <div>
             <h2 id="about-details" className="jt-heading">How we design a shirt</h2>
-            <dl>{details.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+            <dl>{aboutPoints.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
           </div>
         </section>
 
@@ -69,14 +61,14 @@ export default async function AboutPage() {
         <section className="jt-about__part" aria-labelledby="about-orders">
           <div className="jt-shop"><h2 id="about-orders" className="jt-heading">Ordering from us</h2></div>
           <dl className="jt-about__facts">
-            <div><dt>Delivery</dt><dd>All over India, in {DELIVERY_TIME}.</dd></div>
+            <div><dt>Delivery</dt><dd>All over India, in {content.deliveryTime}.</dd></div>
             <div><dt>Payment</dt><dd>
               {checkout.prepaidEnabled ? <>Prepaid: {shipping("prepaid").toLowerCase()}.<br /></> : null}
               {checkout.codEnabled ? <>Cash on delivery: {shipping("cod").toLowerCase()}, on eligible pincodes.</> : null}
             </dd></div>
-            <div><dt>Wrong size</dt><dd>Tell us within 7 days of delivery and we will exchange it. Keep it unworn, with the tags on.</dd></div>
+            <div><dt>Wrong size</dt><dd>{content.exchangeText}</dd></div>
             <div><dt>Questions</dt><dd>
-              <a href={whatsappLink(content.whatsappNumber || FALLBACK_WHATSAPP, "Hi JITTOK, I have a question.")} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>
+              <a href={whatsappLink(content.whatsappNumber, "Hi JITTOK, I have a question.")} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>
               {content.instagramUrl ? <><br /><a href={content.instagramUrl} target="_blank" rel="noopener noreferrer">Follow us on Instagram</a></> : null}
             </dd></div>
           </dl>

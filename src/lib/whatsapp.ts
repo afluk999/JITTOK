@@ -95,7 +95,7 @@ export const orderMessages: Array<{ key: OrderMessageKey; label: string; subject
   { key: "review", label: "6. Ask for a review", subject: "How is the fit?" },
 ];
 
-export function orderMessage(key: OrderMessageKey, order: Order, paymentDetails = ""): string {
+export function orderMessage(key: OrderMessageKey, order: Order, paymentDetails = "", deliveryTime = DELIVERY_TIME): string {
   const name = order.customerName?.trim().split(/\s+/)[0];
   const hello = `Hi${name ? ` ${name}` : ""},`;
   const reference = order.orderReference;
@@ -111,7 +111,7 @@ export function orderMessage(key: OrderMessageKey, order: Order, paymentDetails 
     case "confirmed":
       return lines(hello, "", `Good news, your size is available and your order *${reference}* is confirmed.`, "", itemList(order.items), "", `*Total: ${total}*`,
         order.paymentMethod && `Payment: ${paymentLabels[order.paymentMethod]}`,
-        "", `Delivery takes ${DELIVERY_TIME}. We will send your tracking ID as soon as it is dispatched.`);
+        "", `Delivery takes ${deliveryTime}. We will send your tracking ID as soon as it is dispatched.`);
     case "payment":
       return cod
         ? lines(hello, "", `Your order *${reference}* is cash on delivery.`, "", `Please keep *${total}* ready when it arrives.`)

@@ -1,5 +1,5 @@
 import { resolveCollectionSlug } from "@/lib/contentService";
-import { mergeCatalogue } from "@/data/drop";
+import { dropProducts, isDropSlug, mergeCatalogue, retiredSlugs } from "@/data/drop";
 import { adminFirestore, firestore, showChangesNow } from "@/lib/firestoreAccess";
 
 export type ProductStatus =
@@ -117,11 +117,19 @@ export type FirebaseProduct = {
   homepageOrder?: number;
   bestSellerOrder?: number;
 
+  // Another colour of the product with this slug. "" = always on its own.
+  colourOf?: string;
+
+  /*
+   * Only for shirts that also have a starting version in drop.ts. Shoppers can
+   * read this document, so the website knows to leave the shirt out.
+   */
+  hidden?: boolean;
+
   createdAt?: unknown;
   updatedAt?: unknown;
   archivedAt?: unknown;
 };
-
 
 /*
  * Firestore does not accept undefined values.
@@ -166,9 +174,7 @@ function normaliseProduct(product: FirebaseProduct): FirebaseProduct {
     sellingPrice,
     originalPrice,
     status,
-    badge:
-      product.badge ??
-      (status === "sold-out" ? "sold-out" : "none"),
+    badge: product.badge ?? "none",
     imageSettings,
   };
 }
@@ -177,7 +183,6 @@ function normaliseProduct(product: FirebaseProduct): FirebaseProduct {
  * Draft and archived products are hidden from the public website.
  * Sold-out products remain visible.
  */
-
 
 /*
  * Returns the actual selling price.
@@ -203,24 +208,27 @@ export function getProductOriginalPrice(
 }
 
 /*
- * Gets every product for the admin panel.
- * Draft and archived products are included.
+ * Every product for the admin panel: hidden ones, shirts that only have their
+ * starting version in drop.ts (inCode), and old tees left off the site (retired).
  */
-export async function getProducts() {
-  const { collection, getDocs, orderBy, query, db } = await adminFirestore();
-  const productsQuery = query(
-    collection(db, "products"),
-    orderBy("createdAt", "desc"),
-  );
+export type AdminProduct = FirebaseProduct & { id: string; status: ProductStatus; inCode: boolean; retired: boolean };
 
-  const snapshot = await getDocs(productsQuery);
+function toAdminProduct(product: FirebaseProduct, inCode: boolean): AdminProduct {
+  const normal = normaliseProduct(product);
+  return { ...normal, id: product.id ?? product.slug, status: normal.hidden ? "draft" : normal.status ?? "published", inCode, retired: retiredSlugs.has(product.slug) };
+}
 
-  return snapshot.docs.map((item) =>
-    normaliseProduct({
-      id: item.id,
-      ...item.data(),
-    } as FirebaseProduct),
-  );
+export async function getProducts(): Promise<AdminProduct[]> {
+  const { collection, getDocs, db } = await adminFirestore();
+  const snapshot = await getDocs(collection(db, "products"));
+  const saved = snapshot.docs.map((item) => toAdminProduct({ ...item.data(), id: item.id } as FirebaseProduct, false))
+    .sort((a, b) => createdSeconds(b) - createdSeconds(a));
+  const taken = new Set(saved.map((product) => product.slug));
+  return [...saved, ...dropProducts.filter((product) => !taken.has(product.slug)).map((product) => toAdminProduct(product, true))];
+}
+
+function createdSeconds(product: FirebaseProduct) {
+  return (product.createdAt as { seconds?: number } | undefined)?.seconds ?? 0;
 }
 
 // Public queries must constrain status: Firestore rules are not result filters.
@@ -303,231 +311,84 @@ export async function getProductsByCategory(category: string) {
 export async function getAllStoreProducts() {
   return (await getPublicProducts()).filter(p => Boolean(p.storeCategory));
 }
-export async function getStoreBestSellerProducts() {
-  return (await getPublicProducts()).filter(p => p.isStoreBestSeller)
-    .sort((a,b) => (a.storeBestSellerOrder ?? 999) - (b.storeBestSellerOrder ?? 999));
+// The shirts chosen in Admin > Home page, or the order set on the products when none are chosen.
+export function getBestSellers(products: FirebaseProduct[], slugs: string[]) {
+  const chosen = slugs.flatMap((slug) => products.find((product) => product.slug === slug) ?? []);
+  if (chosen.length > 0) return chosen;
+  return products.filter((product) => product.isBestSeller).sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
 }
-export async function getBestSellerProducts() {
-  return (await getPublicProducts()).filter(p => p.isBestSeller)
-    .sort((a,b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
-}
+
 export async function getProductBySlugFromFirebase(slug: string) {
   return (await getPublicProducts()).find(p => p.slug === slug) ?? null;
 }
 
-/*
- * Gets any product by ID.
- * This is used by the admin edit page.
- */
-export async function getProductById(productId: string) {
-  const { doc, getDoc, db } = await adminFirestore();
-  const productReference = doc(db, "products", productId);
-  const snapshot = await getDoc(productReference);
+// The next free web address for a new product. Never one that an old or hidden product has.
+export function freeSlug(wanted: string, products: Pick<FirebaseProduct, "slug">[]) {
+  const base = wanted.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "product";
+  const taken = (slug: string) => isDropSlug(slug) || retiredSlugs.has(slug) || products.some((product) => product.slug === slug);
+  let slug = base;
+  for (let number = 2; taken(slug); number += 1) slug = `${base}-${number}`;
+  return slug;
+}
 
-  if (!snapshot.exists()) {
-    return null;
+// Hiding works through the status, except for shirts with a starting version in the code. See `hidden`.
+function storedStatus(slug: string, status: ProductStatus | undefined): Partial<FirebaseProduct> {
+  if (!status) return {};
+  if (!isDropSlug(slug)) return { status };
+  return status === "draft" || status === "archived" ? { status: "published", hidden: true } : { status, hidden: false };
+}
+
+export type ProductPatch = Partial<Omit<FirebaseProduct, "id" | "slug" | "hidden" | "createdAt" | "updatedAt" | "archivedAt">>;
+
+// Saves the same or different changes to several products in one go. Fields set to undefined are cleared.
+export async function saveProducts(changes: Array<{ product: AdminProduct; patch: ProductPatch }>) {
+  if (changes.length === 0) return;
+  if (changes.length > 200) throw new Error("Choose 200 products or fewer.");
+  const { deleteField, doc, serverTimestamp, writeBatch, db } = await adminFirestore();
+  const batch = writeBatch(db);
+  for (const { product, patch } of changes) {
+    const { status, ...rest } = patch;
+    const price = patch.sellingPrice ?? patch.price;
+    const data = {
+      ...rest, ...storedStatus(product.slug, status),
+      ...(price === undefined ? {} : { price, sellingPrice: price, displayPrice: `₹${price}` }),
+      updatedAt: serverTimestamp(),
+    };
+    if (product.inCode) {
+      const start = dropProducts.find((item) => item.slug === product.slug);
+      if (!start) throw new Error("This product could not be found. Reload the page.");
+      const { id, ...fields } = start;
+      batch.set(doc(db, "products", id ?? product.slug), removeUndefinedFields({ ...fields, ...data, createdAt: serverTimestamp() }));
+    } else {
+      batch.update(doc(db, "products", product.id), Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value === undefined ? deleteField() : value])));
+    }
   }
-
-  return normaliseProduct({
-    id: snapshot.id,
-    ...snapshot.data(),
-  } as FirebaseProduct);
+  await batch.commit();
+  await showChangesNow();
 }
 
-/*
- * Checks whether another product already uses this slug.
- * Pass the current product's id (when editing) so it doesn't
- * flag the product's own slug as taken.
- */
-export async function isSlugTaken(
-  slug: string,
-  excludeProductId?: string,
-): Promise<boolean> {
-  const { collection, getDocs, query, where, db } = await adminFirestore();
-  const productQuery = query(collection(db, "products"), where("slug", "==", slug));
-  const snapshot = await getDocs(productQuery);
-  return snapshot.docs.some((item) => item.id !== excludeProductId);
-}
-
-/*
- * Creates a new product.
- */
-export async function createProduct(
-  product: Omit<FirebaseProduct, "id">,
-) {
+export async function createProduct(product: Omit<FirebaseProduct, "id">) {
   const { addDoc, collection, serverTimestamp, db } = await adminFirestore();
-  const sellingPrice =
-    product.sellingPrice ?? product.price;
-
-  const originalPrice =
-    product.originalPrice ?? product.price;
-
-  const status =
-    product.status ?? "published";
-
-  /*
-   * Removes bestSellerOrder, collectionOrder and other optional
-   * values when they are undefined.
-   */
-  const cleanProduct = removeUndefinedFields(
-    product as unknown as Record<string, unknown>,
-  );
-
-  const result = await addDoc(collection(db, "products"), {
-    ...cleanProduct,
-
-    /*
-     * Keep the old price field synchronized with sellingPrice
-     * until all older components are updated.
-     */
-    price: sellingPrice,
-    sellingPrice,
-    originalPrice,
-
-    status,
-
-    badge:
-      product.badge ??
-      (status === "sold-out" ? "sold-out" : "none"),
-
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
+  const price = getProductSellingPrice(product);
+  const result = await addDoc(collection(db, "products"), removeUndefinedFields({
+    ...product, price, sellingPrice: price, displayPrice: `₹${price}`, originalPrice: product.originalPrice ?? price,
+    status: product.status ?? "draft", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }));
   await showChangesNow();
   return result.id;
 }
 
-/*
- * Updates an existing product.
- */
-export async function updateProduct(
-  productId: string,
-  product: Partial<FirebaseProduct>,
-) {
-  const { deleteField, doc, serverTimestamp, updateDoc, db } = await adminFirestore();
-  const productReference = doc(
-    db,
-    "products",
-    productId,
-  );
-
-  /*
-   * Remove undefined optional fields before sending
-   * the update to Firestore.
-   */
-  const cleanProduct = removeUndefinedFields(
-    product as unknown as Record<string, unknown>,
-  );
-
-  const updateData: Record<string, unknown> = {
-    ...cleanProduct,
-    ...Object.fromEntries(Object.entries(product).filter(([, value]) => value === undefined).map(([key]) => [key, deleteField()])),
-    updatedAt: serverTimestamp(),
-  };
-
-  /*
-   * Keep the existing price field synchronized.
-   */
-  if (
-    typeof product.sellingPrice === "number" &&
-    typeof product.price !== "number"
-  ) {
-    updateData.price = product.sellingPrice;
-  }
-
-  /*
-   * Automatically display the sold-out badge.
-   */
-  if (product.status === "sold-out") {
-    updateData.badge = "sold-out";
-  }
-
-  await updateDoc(productReference, updateData);
-  await showChangesNow();
+// A hidden copy to start a similar product from, for example another colour.
+export async function duplicateProduct(product: AdminProduct, products: AdminProduct[]) {
+  const { id, inCode, retired, hidden, createdAt, updatedAt, archivedAt, ...copy } = product;
+  void id; void inCode; void retired; void hidden; void createdAt; void updatedAt; void archivedAt;
+  return createProduct({ ...copy, name: `${copy.name} (copy)`, slug: freeSlug(`${copy.slug}-copy`, products), status: "draft", isBestSeller: false, badge: "none" });
 }
 
-/*
- * Archives a product without permanently deleting it.
- */
-export async function archiveProduct(productId: string) {
-  const { doc, serverTimestamp, updateDoc, db } = await adminFirestore();
-  const productReference = doc(
-    db,
-    "products",
-    productId,
-  );
-
-  await updateDoc(productReference, {
-    status: "archived",
-    archivedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  await showChangesNow();
-}
-
-/*
- * Restores an archived product.
- */
-export async function restoreProduct(productId: string) {
-  const { doc, serverTimestamp, updateDoc, db } = await adminFirestore();
-  const productReference = doc(
-    db,
-    "products",
-    productId,
-  );
-
-  await updateDoc(productReference, {
-    status: "published",
-    archivedAt: null,
-    updatedAt: serverTimestamp(),
-  });
-  await showChangesNow();
-}
-
-/*
- * Permanently deletes a product.
- * Use this only from the admin Danger Zone.
- */
-export async function deleteProduct(productId: string) {
+// Cannot be undone. Shirts with a starting version in the code can only be hidden.
+export async function deleteProduct(product: AdminProduct) {
+  if (isDropSlug(product.slug)) throw new Error("This shirt can only be hidden.");
   const { deleteDoc, doc, db } = await adminFirestore();
-  const productReference = doc(
-    db,
-    "products",
-    productId,
-  );
-
-  await deleteDoc(productReference);
-  await showChangesNow();
-}
-export async function bulkSetProductStatus(ids: string[], status: ProductStatus) {
-  const { doc, serverTimestamp, writeBatch, db } = await adminFirestore();
-  const uniqueIds = [...new Set(ids)];
-  if (!uniqueIds.length || uniqueIds.length > 200) throw new Error("Select between 1 and 200 products.");
-  const batch = writeBatch(db);
-  for (const id of uniqueIds) batch.update(doc(db, "products", id), {
-    status, updatedAt: serverTimestamp(),
-    badge: status === "sold-out" ? "sold-out" : "none",
-    archivedAt: status === "archived" ? serverTimestamp() : null,
-  });
-  await batch.commit();
-  await showChangesNow();
-}
-
-export async function duplicateProduct(product: FirebaseProduct) {
-  const { id, createdAt, updatedAt, archivedAt, ...copy } = product;
-  void id; void createdAt; void updatedAt; void archivedAt;
-  return createProduct({ ...copy, name: copy.name + " (Copy)",
-    slug: copy.slug + "-copy-" + crypto.randomUUID().slice(0, 8),
-    status: "draft", isBestSeller: false, isStoreBestSeller: false, badge: "none" });
-}
-
-export async function bulkUpdateProductDetails(ids: string[], patch: { category: string }) {
-  const { doc, serverTimestamp, writeBatch, db } = await adminFirestore();
-  const uniqueIds = [...new Set(ids)];
-  if (!uniqueIds.length || uniqueIds.length > 200 || !patch.category.trim()) throw new Error("Select up to 200 products and enter a category.");
-  const batch = writeBatch(db);
-  for (const id of uniqueIds) batch.update(doc(db, "products", id), { category: patch.category.trim(), updatedAt: serverTimestamp() });
-  await batch.commit();
+  await deleteDoc(doc(db, "products", product.id));
   await showChangesNow();
 }

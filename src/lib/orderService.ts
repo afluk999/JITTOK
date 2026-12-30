@@ -165,40 +165,6 @@ export async function getOrders() {
 }
 
 /*
- * Gets orders filtered to a single status, for tab/filter views.
- */
-export async function getOrdersByStatus(status: OrderStatus) {
-  const { collection, getDocs, orderBy, query, where, db } = await adminFirestore();
-  const ordersQuery = query(
-    collection(db, "orders"),
-    where("status", "==", status),
-    orderBy("createdAt", "desc"),
-  );
-
-  const snapshot = await getDocs(ordersQuery);
-
-  return snapshot.docs.map(
-    (item) =>
-      ({
-        id: item.id,
-        ...item.data(),
-      }) as Order,
-  );
-}
-
-export async function getOrderById(orderId: string) {
-  const { doc, getDoc, db } = await adminFirestore();
-  const orderReference = doc(db, "orders", orderId);
-  const snapshot = await getDoc(orderReference);
-
-  if (!snapshot.exists()) {
-    return null;
-  }
-
-  return { id: snapshot.id, ...snapshot.data() } as Order;
-}
-
-/*
  * Updates status and/or customer details on an existing order.
  */
 export async function updateOrder(

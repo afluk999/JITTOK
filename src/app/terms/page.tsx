@@ -1,11 +1,13 @@
 import Link from "next/link";
 import InfoPage from "@/components/InfoPage";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { getServerHome } from "@/lib/serverCatalog";
 import { pageMetadata } from "@/lib/seo";
 
+export const revalidate = 60;
 export const metadata = pageMetadata({ title: "Terms", description: "The terms for ordering from JITTOK.", path: "/terms" });
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { supportEmail } = (await getServerHome()).content;
   return <InfoPage title="Terms">
     <h2>Orders</h2>
     <p>Placing an order on this website sends us a request. The order is accepted when we confirm it with you on WhatsApp. If a size or product is not available, we will tell you and you can choose another or cancel.</p>
@@ -16,6 +18,6 @@ export default function TermsPage() {
     <h2>Colours and photos</h2>
     <p>We photograph products as accurately as we can. Colours can look a little different from one screen to another.</p>
     <h2>Questions</h2>
-    <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> before you order.</p>
+    <p>Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> before you order.</p>
   </InfoPage>;
 }

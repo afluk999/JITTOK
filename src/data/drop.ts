@@ -3,9 +3,9 @@ import type { FirebaseProduct } from "@/lib/productService";
 /*
  * The new drop (December 2026), straight from the founder's own photos.
  *
- * These live in the code until they are added in Admin > Products. To take one
- * over, add a product there with the same slug: the admin version then replaces
- * the one below, with its own price, sizes and stock.
+ * These are the starting versions. Admin > Products shows them too, and the
+ * first change there saves a copy in the database, with the same slug as its ID.
+ * From then on that copy is used and the version below is ignored.
  */
 const PRICE = 1199;
 // Shown crossed out beside the price.
@@ -73,6 +73,7 @@ export const dropProducts: FirebaseProduct[] = [
 ];
 
 // One shirt in more than one colour: shown as a single product with a colour choice. The first colour is shown first.
+// For other products, and to change these, use "Another colour of" in Admin > Products.
 export const colourGroups = [
   ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve"],
   ["black-gods-hands-tee", "blue-gods-hands-tee"],
@@ -106,8 +107,12 @@ export const retiredSlugs = new Set([
   "waffle-03-brown-brown",
 ]);
 
+const dropSlugs = new Set(dropProducts.map((product) => product.slug));
+export const isDropSlug = (slug: string) => dropSlugs.has(slug);
+
 export function mergeCatalogue(saved: FirebaseProduct[]): FirebaseProduct[] {
   const current = saved.filter((product) => !retiredSlugs.has(product.slug));
   const taken = new Set(current.map((product) => product.slug));
-  return [...dropProducts.filter((product) => !taken.has(product.slug)), ...current];
+  // A hidden shirt still counts as taken, or its starting version would come back.
+  return [...dropProducts.filter((product) => !taken.has(product.slug)), ...current.filter((product) => !product.hidden)];
 }
