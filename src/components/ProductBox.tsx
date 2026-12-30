@@ -3,10 +3,9 @@ import ProductImage from "@/components/ProductImage";
 import { formatPrice } from "@/lib/format";
 import { getProductImage, getProductOriginalPrice, getProductSellingPrice, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
-const sizes = "(max-width: 760px) 46vw, 25vw";
-
 // The home page and the collection pages: the shirt on white, a short line, the name, and the old price cut beside the new one.
-export default function ProductBox({ product }: { product: FirebaseProduct }) {
+export default function ProductBox({ product, large = false }: { product: FirebaseProduct; large?: boolean }) {
+  const sizes = large ? "(max-width: 899px) 78vw, 36vw" : "(max-width: 760px) 46vw, 25vw";
   const front = getProductImage(product, "front");
   const back = getProductImage(product, "back");
   const original = getProductOriginalPrice(product);

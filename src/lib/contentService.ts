@@ -323,7 +323,7 @@ export const defaultHomeContent: HomeContent = {
   checkout: defaultCheckoutSettings,
   shopLines: defaultShopLines,
   campaignImage: DEFAULT_CAMPAIGN_IMAGE,
-  campaignTitle: "Own your JITTOK",
+  campaignTitle: "Own your FITTOK",
   socialImages: defaultSocialImages,
   facebookUrl: "",
   announcements: DEFAULT_ANNOUNCEMENTS,
