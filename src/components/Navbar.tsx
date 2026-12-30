@@ -22,29 +22,22 @@ const moreLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
-// The bar opens once the loader has cleared, after a beat as a small logo pill.
-const PILL_HOLD = 1000;
-
-export default function Navbar({ ready }: { ready: boolean }) {
+export default function Navbar() {
   const pathname = usePathname();
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const [open, setOpen] = useState(true);
-  const [unfolded, setUnfolded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => { drawer.current?.close(); }, [pathname]);
 
+  // On the first screen of the home page the bar is see-through. It turns white only when the three category photos reach it.
   useEffect(() => {
-    if (!ready) return;
-    const timer = window.setTimeout(() => setUnfolded(true), PILL_HOLD);
-    return () => window.clearTimeout(timer);
-  }, [ready]);
-
-  // On the first screen of the home page the bar is see-through. It turns into the white bar as soon as the next part reaches it.
-  useEffect(() => {
-    const check = () => setScrolled(window.scrollY > (document.querySelector<HTMLElement>(".home-hero")?.offsetHeight ?? 0) - 98);
+    const check = () => {
+      const hero = document.querySelector<HTMLElement>(".home-hero");
+      setScrolled(hero !== null && window.scrollY > hero.offsetHeight - 98);
+    };
     const frame = requestAnimationFrame(check);
     window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
@@ -55,10 +48,10 @@ export default function Navbar({ ready }: { ready: boolean }) {
   const cartLabel = cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart";
 
   return <>
-    <div className="jt-nav" data-open={open} data-expanded={open && unfolded} data-clear={pathname === "/" && !scrolled}>
+    <div className="jt-nav" data-open={open} data-clear={pathname === "/" && !scrolled}>
       <header className="jt-nav__bar">
         <button type="button" className="jt-nav__menu" aria-label="Open menu" onClick={() => drawer.current?.showModal()}><Menu size={22} strokeWidth={1.8} /></button>
-        <Link href="/" className="jt-nav__logo jt-nav__logo--bar" aria-label="JITTOK home">
+        <Link href="/" className="jt-nav__logo" aria-label="JITTOK home">
           {/* eslint-disable-next-line @next/next/no-img-element -- already small, and shared with the loader */}
           <img src="/jittok-logo.webp" alt="" />
         </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ProductBox from "@/components/ProductBox";
+import ProductBoxes from "@/components/ProductBoxes";
 import type { FirebaseProduct } from "@/lib/productService";
 
 const MAX_FEATURED = 4;
@@ -15,9 +15,7 @@ export default function BestSellers({ products }: { products: FirebaseProduct[] 
         <h2 id="best-sellers" className="jt-sr">Best sellers</h2>
         <Link href="/collections" className="jt-link">View all</Link>
       </div>
-      <div className="jt-boxes">
-        {best.slice(0, MAX_FEATURED).map((product) => <ProductBox key={product.slug} product={product} />)}
-      </div>
+      <ProductBoxes products={best} max={MAX_FEATURED} />
     </div>
   </section>;
 }

@@ -259,6 +259,21 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @media (hover: none) { .jt-card__back { display: none !important; } } /* phones never show it, so they do not download it */
 
+/* One shirt, more than one colour */
+.jt-colourcard { min-width: 0; }
+.jt-colourcard__stack { display: grid; }
+.jt-colourcard__stack > div { grid-area: 1 / 1; min-width: 0; }
+.jt-colourcard__stack > [data-on="false"] { visibility: hidden; }
+.jt-colours { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+.jt-colour { --dot: #111; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--jt-mute); font: 500 13px/1 var(--jt-text); text-decoration: none; cursor: pointer; }
+.jt-colour::before { content: ""; width: 20px; height: 20px; border: 1px solid #c9c9c9; background: var(--dot); outline: 1.5px solid transparent; outline-offset: 2px; }
+.jt-colour[data-colour="white"] { --dot: #fff; }
+.jt-colour[data-colour="light blue"] { --dot: #b4d3ea; }
+.jt-colour:is([aria-pressed="true"], [aria-current="page"]) { color: var(--jt-ink); }
+.jt-colour:is([aria-pressed="true"], [aria-current="page"])::before { outline-color: var(--jt-ink); }
+.jt-buy .jt-colours { margin: 6px 0 4px; }
+.jt-buy .jt-colour { font-size: 14px; }
+
 /* Campaign */
 .jt-campaign { overflow: hidden; background: #fff; }
 .jt-campaign a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(26px, 3vw, 44px); min-height: clamp(520px, 50vw, 860px); padding: 48px var(--jt-gutter); color: var(--jt-ink); text-decoration: none; }
@@ -455,28 +470,18 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-prose ul { padding-left: 20px; }
 
 /* Navigation */
-.jt-nav { --side: clamp(20px, 3vw, 44px); --logo-shift: calc(50cqw - var(--side) - 61px); container-type: inline-size; position: fixed; z-index: 1000; top: 34px; right: 0; left: 0; pointer-events: none; font-family: var(--jt-text); transition: transform 320ms ease, opacity 280ms ease; }
+.jt-nav { --side: clamp(20px, 3vw, 44px); position: fixed; z-index: 1000; top: 34px; right: 0; left: 0; pointer-events: none; font-family: var(--jt-text); transition: transform 320ms ease, opacity 280ms ease; }
 .jt-nav[data-open="false"] { transform: translateY(-140%); opacity: 0; visibility: hidden; }
-.jt-nav__bar { --open: 1100ms cubic-bezier(0.65, 0, 0.2, 1); position: relative; isolation: isolate; pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; padding: 0 calc(var(--side) - 12px) 0 var(--side); }
-/* The white box is its own layer: small round the logo at first, then it opens to both sides. */
-.jt-nav__bar::before { content: ""; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--jt-line); background: #fff; transition: left var(--open), right var(--open), opacity 260ms ease; }
-/* First screen of the home page: no box, white links on the photo. */
+.jt-nav__bar { position: relative; isolation: isolate; pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; padding: 0 calc(var(--side) - 12px) 0 var(--side); }
+.jt-nav__bar::before { content: ""; position: absolute; z-index: -1; inset: 0; border-bottom: 1px solid var(--jt-line); background: #fff; transition: opacity 260ms ease; }
+/* First screen of the home page: no white, white links on the photo. */
 body:has(.home-hero) .jt-nav[data-clear="true"] { --nav-ink: #fff; }
-body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__bar::before { opacity: 0; }
+body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__bar::before { opacity: 0; transition: none; } /* white never lingers on the photo */
 body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__logo img { filter: brightness(0) invert(1); }
-.jt-nav__logo--bar { transition: transform var(--open); }
-.jt-nav__links a, .jt-nav__tools > *, .jt-nav__menu { transition: opacity 420ms ease, transform 620ms var(--jt-ease), background-size 280ms var(--jt-ease), visibility 0s; transition-delay: calc(560ms + var(--i, 0) * 55ms), calc(560ms + var(--i, 0) * 55ms), 0s, 0s; }
-:is(.jt-nav__links, .jt-nav__tools) > :nth-child(2) { --i: 1; }
-:is(.jt-nav__links, .jt-nav__tools) > :nth-child(3) { --i: 2; }
-:is(.jt-nav__links, .jt-nav__tools) > :nth-child(4) { --i: 3; }
-.jt-nav[data-expanded="false"] .jt-nav__bar { pointer-events: none; }
-.jt-nav[data-expanded="false"] .jt-nav__bar::before { left: calc(50% - 88px); right: calc(50% - 88px); }
-.jt-nav[data-expanded="false"] .jt-nav__logo--bar { transform: translateX(var(--logo-shift)); }
-.jt-nav[data-expanded="false"] :is(.jt-nav__links a, .jt-nav__tools > *, .jt-nav__menu) { opacity: 0; visibility: hidden; transform: translateX(var(--from, -18px)); transition-duration: 160ms; transition-delay: 0s; }
 .jt-nav__logo { display: block; width: 122px; height: 40px; overflow: hidden; }
 .jt-nav__logo img { width: 100%; height: 100%; object-fit: contain; transform: scale(2.25); display: block; }
 .jt-nav__links { display: flex; gap: 30px; }
-.jt-nav__links a { padding: 8px 0; color: var(--nav-ink, var(--jt-ink)); font-size: 13px; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; }
+.jt-nav__links a { padding: 8px 0; color: var(--nav-ink, var(--jt-ink)); font-size: 13px; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 280ms var(--jt-ease); }
 .jt-nav__links a[aria-current="page"] { background-size: 100% 1.5px; }
 @media (hover: hover) { .jt-nav__links a:hover { background-size: 100% 1.5px; } }
 .jt-nav__tools { display: flex; align-items: center; justify-content: flex-end; }
@@ -529,10 +534,9 @@ body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__logo img { filter: brig
 }
 @media (max-width: 768px) {
   .jt-page { padding-top: 114px; padding-bottom: 72px; }
-  .jt-nav { --logo-shift: 0px; }
   .jt-nav__bar { height: 58px; padding: 0 9px; }
   .jt-nav__links, .jt-nav__tools .jt-nav__desk { display: none; }
-  .jt-nav__menu { --from: 18px; display: inline-grid; }
+  .jt-nav__menu { display: inline-grid; }
   .jt-nav__logo { grid-column: 2; grid-row: 1; width: 128px; }
   .jt-nav__tools { grid-column: 3; }
 }

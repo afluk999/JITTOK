@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import ProductBox from "@/components/ProductBox";
+import ProductBoxes from "@/components/ProductBoxes";
+import { groupColours } from "@/lib/colours";
 import { getProductSellingPrice, getProductSizes, isProductSoldOut, type FirebaseProduct } from "@/lib/productService";
 
 export type BrowserFilter = { id: string; name: string; slugs: string[] };
@@ -32,6 +33,8 @@ export default function ProductBrowser({ title, products, filters = [], initialF
     return matching;
   }, [products, filters, filter, size, sort]);
 
+  const styles = groupColours(shown).length;
+
   function choose(id: string) {
     setFilter(id);
     // Keeps the choice in the address, so it can be shared or refreshed.
@@ -50,7 +53,7 @@ export default function ProductBrowser({ title, products, filters = [], initialF
   return <>
     <div className="jt-shop">
       <h1 className="jt-heading">{filters.find((item) => item.id === filter)?.name ?? title}</h1>
-      <p role="status">{shown.length} {shown.length === 1 ? "style" : "styles"}</p>
+      <p role="status">{styles} {styles === 1 ? "style" : "styles"}</p>
     </div>
     <div className="jt-shopbar">
     {filters.length > 0 ? <div className="jt-chips" role="group" aria-label="Category">
@@ -76,7 +79,7 @@ export default function ProductBrowser({ title, products, filters = [], initialF
       </div>
     </div>
     {shown.length > 0
-      ? <div className="jt-boxes">{shown.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
+      ? <ProductBoxes products={shown} />
       : <div className="jt-empty"><h2>No styles in this size</h2><p>Try another size or category.</p>
         <button type="button" className="jt-btn" onClick={() => { choose(""); setSize(""); }}>Clear filters</button></div>}
   </>;

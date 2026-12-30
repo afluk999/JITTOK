@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Footer from "@/components/Footer";
+import ColourCard from "@/components/ColourCard";
 import ProductCard from "@/components/ProductCard";
+import { getColourName, groupColours } from "@/lib/colours";
 import type { FirebaseProduct } from "@/lib/productService";
 
 function normalise(value: string) {
@@ -23,7 +25,7 @@ function matches(query: string, product: FirebaseProduct) {
 
 export default function SearchProducts({ products }: { products: FirebaseProduct[] }) {
   const [query, setQuery] = useState("");
-  const results = useMemo(() => products.filter((product) => matches(query, product)), [products, query]);
+  const results = useMemo(() => groupColours(products.filter((product) => matches(query, product))), [products, query]);
   return <>
     <main className="jt jt-page"><div className="jt-wrap">
       <h1 className="jt-title">Search</h1>
@@ -33,7 +35,9 @@ export default function SearchProducts({ products }: { products: FirebaseProduct
       </div>
       <p className="jt-toolbar" role="status">{results.length} {results.length === 1 ? "product" : "products"}</p>
       {results.length > 0
-        ? <div className="jt-grid">{results.map((product) => <ProductCard key={product.slug} product={product} />)}</div>
+        ? <div className="jt-grid">{results.map((colours) => colours.length === 1
+          ? <ProductCard key={colours[0].slug} product={colours[0]} />
+          : <ColourCard key={colours[0].slug} name={colours[0].name} colours={colours.map((product) => ({ slug: product.slug, name: getColourName(product), card: <ProductCard product={product} /> }))} />)}</div>
         : <div className="jt-empty"><h2>No match for “{query.trim()}”</h2><p>Try a colour or a style, like white or ringer.</p><button type="button" className="jt-btn" onClick={() => setQuery("")}>Show everything</button></div>}
     </div></main>
     <Footer />
