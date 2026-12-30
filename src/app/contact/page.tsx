@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Footer from "@/components/Footer";
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { formatPhone } from "@/lib/format";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
-import { FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { useShopInfo } from "@/context/ShopInfoContext";
 import type { CSSProperties, ReactNode } from "react";
 
 export default function ContactPage() {
   const [isPhone, setIsPhone] = useState(false);
 
-  const { whatsappNumber, instagramUrl, instagramUsername } = useShopInfo();
+  const { whatsappNumber, phoneNumber, supportEmail, location, facebookUrl, instagramUrl, instagramUsername } = useShopInfo();
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -30,8 +30,7 @@ export default function ContactPage() {
     return () => window.removeEventListener("resize", checkPhone);
   }, []);
 
-  const cleanWhatsappNumber = whatsappNumber.replace(/^\+/, "");
-  const displayPhone = `+${cleanWhatsappNumber}`;
+  const phoneToCall = phoneNumber || whatsappNumber;
 
   function handleSendMessage() {
     const whatsappMessage = `Hi JITTOK, I want to contact you.
@@ -43,7 +42,7 @@ Phone: ${phone}
 Message:
 ${message || "I want to know more about your products."}`;
 
-    const url = `https://wa.me/${cleanWhatsappNumber}?text=${encodeURIComponent(
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
       whatsappMessage
     )}`;
 
@@ -150,15 +149,15 @@ ${message || "I want to know more about your products."}`;
               </h2>
 
               <ContactItem icon={<Phone size={18} />} title="Phone">
-                {displayPhone}
+                <a href={`tel:+${phoneToCall}`} style={{ color: "inherit" }}>{formatPhone(phoneToCall)}</a>
               </ContactItem>
 
               <ContactItem icon={<Mail size={18} />} title="Email">
-                <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "inherit" }}>{SUPPORT_EMAIL}</a>
+                <a href={`mailto:${supportEmail}`} style={{ color: "inherit" }}>{supportEmail}</a>
               </ContactItem>
 
               <ContactItem icon={<MapPin size={18} />} title="Location">
-                Kerala, India
+                {location}
               </ContactItem>
 
               <div
@@ -192,7 +191,7 @@ ${message || "I want to know more about your products."}`;
                   </a>
 
                   <a
-                    href={`https://wa.me/${cleanWhatsappNumber}`}
+                    href={`https://wa.me/${whatsappNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={socialStyle}
@@ -200,6 +199,8 @@ ${message || "I want to know more about your products."}`;
                   >
                     <FaWhatsapp size={18} />
                   </a>
+
+                  {facebookUrl ? <a href={facebookUrl} target="_blank" rel="noopener noreferrer" style={socialStyle} aria-label="Facebook"><FaFacebook size={18} /></a> : null}
                 </div>
               </div>
             </div>

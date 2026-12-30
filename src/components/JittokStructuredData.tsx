@@ -1,6 +1,5 @@
 import type { HomeContent } from "@/lib/contentService";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { SUPPORT_EMAIL } from "@/lib/site";
 
 const SITE_URL = "https://jittok.in";
 
@@ -28,10 +27,10 @@ const structuredData = {
         content.instagramUrl,
         content.facebookUrl,
       ].filter(Boolean),
-      email: SUPPORT_EMAIL,
+      email: content.supportEmail,
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+" + content.whatsappNumber.replace(/\D/g, ""),
+        telephone: "+" + (content.phoneNumber || content.whatsappNumber),
         contactType: "customer support",
         areaServed: "IN",
         availableLanguage: ["English", "Malayalam"],

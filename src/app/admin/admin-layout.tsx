@@ -1,47 +1,23 @@
 "use client";
 
-
-
-import { usePathname } from "next/navigation";
-import AdminSidebar from "@/components/AdminSidebar";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import AdminMenu from "@/components/admin/AdminMenu";
 import { onAdminStateChanged } from "@/lib/adminAccess";
+import { auth } from "@/lib/firebase";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
+// Every admin page except the sign-in page waits here until the owner is signed in.
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const signInPage = usePathname() === "/admin";
+  const router = useRouter();
+  const [allowed, setAllowed] = useState(false);
+
   useEffect(() => onAdminStateChanged(auth, (user) => {
-    setAccess(user ? "allowed" : "denied");
-  }), []);
+    setAllowed(Boolean(user));
+    if (!user) router.replace("/admin");
+  }), [router]);
 
-  // The login page itself ("/admin" exactly) shouldn't show the
-  // sidebar — you're not logged in yet at that point.
-  const isLoginPage = pathname === "/admin";
-
-  if (isLoginPage) {
-    return <>{children}</>;
-  }
-
-  if (access !== "allowed") {
-    return <main className="admin-access">
-      <h1>{access === "checking" ? "Checking admin access…" : "Admin access required"}</h1>
-      {access === "denied" && <>
-        <p>Sign in with an account approved to manage JITTOK.</p>
-        <a href="/admin" onClick={() => { void signOut(auth); }}>Return to sign in</a>
-      </>}
-    </main>;
-  }
-
-  return (
-    <div className="admin-shell" style={{ display: "flex", minHeight: "100vh" }}>
-      <AdminSidebar />
-      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-    </div>
-  );
+  if (signInPage) return <main className="ad ad-login">{children}</main>;
+  if (!allowed) return <main className="ad ad-login"><p role="status">Checking your sign-in</p></main>;
+  return <div className="ad ad-shell"><AdminMenu /><main className="ad-main">{children}</main></div>;
 }

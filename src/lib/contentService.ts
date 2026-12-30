@@ -1,53 +1,14 @@
 import { defaultHomePresentation, normalizeHomePresentation, validImageSource, type HomePresentation } from "@/lib/homePresentation";
 import { adminFirestore, firestore, showChangesNow } from "@/lib/firestoreAccess";
 import { defaultCheckoutSettings, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
-import { DEFAULT_ANNOUNCEMENTS } from "@/lib/site";
-import { signatureProducts } from "@/data/signatureProducts";
+import { gradientShirtSlugs, newShirtSlugs } from "@/data/drop";
+import { DEFAULT_ANNOUNCEMENTS, DELIVERY_TIME, FALLBACK_WHATSAPP, SUPPORT_EMAIL } from "@/lib/site";
 
-export type SocialItem = {
-  id?: string;
-  image: string;
-  link: string;
-
-  title?: string;
-  productUrl?: string;
-  productName?: string;
-
-  visible?: boolean;
-  order?: number;
-};
-
-export type SignatureProductContent = {
-  id: string;
-  slug: string;
-  name: string;
-  variant: string;
-  category: string;
-  price: number;
-  originalPrice: number;
-  description: string;
-  productDetails: string;
-  sizes: string[];
-  stock: number;
-  visible: boolean;
-  order: number;
-};
-
-export type StoryCircleItem = {
-  id: string;
-  name: string;
-  slug: string;
-
-  // Up to 4 images that cycle automatically on the homepage.
-  images: string[];
-
-  // "Coming soon" circles show a blurred image + loading spinner
-  // and open a popup instead of linking to a collection page.
-  comingSoon: boolean;
-
-  order: number;
-};
-
+/*
+ * Everything the owner can change in Admin, except products and orders. It is
+ * one public document (siteContent/home), so nothing private belongs here.
+ * Older documents also hold fields of the previous website. They are ignored.
+ */
 export type CollectionDefinition = {
   id: string;
   name: string;
@@ -90,196 +51,82 @@ export type ShopLine = {
   products?: string[];
 };
 
-// Photos behind the three social cards.
-export type SocialImages = { instagram: string; facebook: string; whatsapp: string };
+// A photo in the moving row at the end of the home page, and the shirt it opens. The size keeps its shape.
+export type FilmPhoto = { src: string; width: number; height: number; slug: string };
 
+export type AboutPoint = { title: string; text: string };
+
+// Which parts of the home page are shown, in the order they appear.
 export type HomeSectionVisibility = {
-  showcase?: boolean;
-  campaign?: boolean;
-  shopLines?: boolean;
-  productGrid?: boolean;
-  social?: boolean;
-  accessories?: boolean;
-  storeBestSellers?: boolean;
-  posterStrip?: boolean;
   hero: boolean;
-  newArrivals: boolean;
-  jittokLineup: boolean;
-  editorial: boolean;
-  reels: boolean;
-  customerLove: boolean;
-  brandStatement: boolean;
-  trustStrip: boolean;
+  shopLines: boolean;
+  newArrivals: boolean; // Best sellers. The old name is kept because it is saved in the database.
+  newShirts: boolean;
+  brandPhoto: boolean;
+  moreShirts: boolean;
+  campaign: boolean;
+  community: boolean;
+  film: boolean;
 };
 
 export type HomeContent = {
   presentation: HomePresentation;
   checkout: CheckoutSettings;
   shopLines: ShopLine[];
-  // Wide photo with the JITTOKCULTURE name across it.
+  // Product slugs for the rows on the home page. No best sellers chosen = the order set on the products.
+  bestSellers: string[];
+  newShirts: string[];
+  moreShirts: string[];
+  // Wide photo between the shirt rows.
+  brandImage: string;
+  // Banner with a photo inside big words.
   campaignImage: string;
   campaignTitle: string;
-  socialImages: SocialImages;
-  // Empty until the shop has a Facebook page to link to.
-  facebookUrl: string;
+  communityImage: string;
+  communityTitle: string;
+  communityText: string;
+  filmPhotos: FilmPhoto[];
   // Short lines that move across the red bar at the top.
   announcements: string[];
-  heroImages: string[];
-  editorialImages: string[];
-  iconicImages: string[];
-
-  // Up to 5 images for each Signature product.
-  signatureProductImages: Record<string, string[]>;
-
-  // Editable Signature product names, prices, descriptions,
-  // sizes, stock, visibility and display order.
-  signatureProductDetails: Record<
-    string,
-    SignatureProductContent
-  >;
-
-  reelsItems: SocialItem[];
-  instagramPosts: SocialItem[];
-
-  // Homepage story-circle row (Ringer, Raglan Half, etc).
-  storyCircles: StoryCircleItem[];
-
-  // Single image for the landscape promo banner shown under
-  // Best Sellers on the homepage. Empty string = no image set yet.
-  landscapeBannerImage: string;
 
   // Single source of truth for which collections exist, their
   // display name, and whether they're live or coming soon.
   collectionsList: CollectionDefinition[];
-
-  // Product category options (T-Shirts, Hoodies, etc), managed
-  // from admin instead of hardcoded in the product form.
+  // Product types (T-Shirts, Hoodies, etc).
   categoriesList: CategoryDefinition[];
-
   // The Store page's filter buttons (Shades, Watches, Chains, etc).
-  // Separate from Categories/Collections — this is its own system.
   storeCategoriesList: StoreCategoryDefinition[];
 
-  // Kept for compatibility with older saved homepage data.
-  instagramItems?: SocialItem[];
+  supportEmail: string;
+  // For calls. Empty = the WhatsApp number.
+  phoneNumber: string;
+  whatsappNumber: string;
+  // The shown name always comes from the link, so the two cannot differ.
+  instagramUrl: string;
+  instagramUsername: string;
+  // Empty until the shop has a Facebook page to link to.
+  facebookUrl: string;
+  location: string;
 
   brandStatement: string;
-  whatsappNumber: string;
-  instagramUsername: string;
-  instagramUrl: string;
-  seoTitle?: string;
-  seoDescription?: string;
+  deliveryTime: string;
+  exchangeText: string;
+  // Shown on every product that has no text of its own. Empty shipping text = written from the settings.
+  shippingText: string;
+  careText: string;
+  sizeText: string;
+  aboutTitle: string;
+  aboutText: string;
+  aboutPoints: AboutPoint[];
+  seoTitle: string;
+  seoDescription: string;
 
   sectionVisibility: HomeSectionVisibility;
-  updatedAt?: unknown;
 };
 
 const defaultSectionVisibility: HomeSectionVisibility = {
-  showcase: true,
-  campaign: true,
-  shopLines: true,
-  productGrid: true,
-  social: true,
-  accessories: true,
-  storeBestSellers: true,
-  posterStrip: true,
-  hero: true,
-  newArrivals: true,
-  jittokLineup: true,
-  editorial: true,
-  reels: true,
-  customerLove: true,
-  brandStatement: true,
-  trustStrip: true,
+  hero: true, shopLines: true, newArrivals: true, newShirts: true, brandPhoto: true, moreShirts: true, campaign: true, community: true, film: true,
 };
-
-export const defaultSignatureProductDetails: Record<
-  string,
-  SignatureProductContent
-> = Object.fromEntries(
-  signatureProducts.map((product, index) => [
-    product.slug,
-    {
-      id: product.id,
-      slug: product.slug,
-      name: product.name,
-      variant: product.variant,
-      category: product.category,
-      price: product.price,
-      originalPrice: product.originalPrice,
-      description: product.description,
-      productDetails: product.productDetails,
-      sizes: product.sizes,
-      stock: product.stock,
-      visible: true,
-      order: index,
-    },
-  ]),
-);
-
-export const defaultStoryCircles: StoryCircleItem[] = [
-  {
-    id: "ringer",
-    name: "RINGER",
-    slug: "ringer",
-    images: [
-      "/story/ringer-1.jpg",
-      "/story/ringer-2.jpg",
-      "/story/ringer-3.jpg",
-      "/story/ringer-4.jpg",
-    ],
-    comingSoon: false,
-    order: 0,
-  },
-  {
-    id: "raglan",
-    name: "RAGLAN",
-    slug: "raglan",
-    images: [
-      "/story/raglan-half-1.jpg",
-      "/story/raglan-half-2.jpg",
-      "/story/raglan-half-3.jpg",
-      "/story/raglan-full-1.jpg",
-      "/story/raglan-full-2.jpg",
-      "/story/raglan-full-3.jpg",
-      "/story/raglan-full-4.jpg",
-    ],
-    comingSoon: false,
-    order: 1,
-  },
-  {
-    id: "waffle",
-    name: "WAFFLE",
-    slug: "waffle",
-    images: ["/story/lovely-1.jpg"],
-    comingSoon: false,
-    order: 2,
-  },
-  {
-    id: "polo",
-    name: "POLO",
-    slug: "polo",
-    images: ["/story/terry-1.jpg"],
-    comingSoon: false,
-    order: 3,
-  },
-  {
-    id: "slub",
-    name: "SLUB",
-    slug: "slub",
-    images: ["/story/pollo-1.jpg"],
-    comingSoon: false,
-    order: 4,
-  },
-  {
-    id: "henley",
-    name: "HENLEY",
-    slug: "henley",
-    images: [],
-    comingSoon: false,
-    order: 5,
-  },
-];
 
 export const defaultCollectionsList: CollectionDefinition[] = [
   { id: "ringer", name: "Ringer", slug: "ringer", status: "live", order: 0 },
@@ -313,47 +160,75 @@ export const defaultShopLines: ShopLine[] = [
   { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/drop/card-utility.jpg", collections: ["store"], products: ["camo-raglan-long-sleeve"] },
 ];
 
-// The founder's own lookbook photos. Admin can swap any of them.
-export const defaultSocialImages: SocialImages = { instagram: "/drop/model-black-3.jpg", facebook: "/drop/model-camo-back.jpg", whatsapp: "/drop/garage.jpg" };
-
-const DEFAULT_CAMPAIGN_IMAGE = "/drop/campaign-studio.jpg";
+export const defaultFilmPhotos: FilmPhoto[] = [
+  { src: "/drop/hero-phone-call.jpg", width: 1402, height: 1122, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-3.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+  { src: "/drop/model-ivory.jpg", width: 1086, height: 1448, slug: "ivory-crewneck-long-sleeve" },
+  { src: "/drop/model-camo-close.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-1.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+  { src: "/drop/model-camo-side.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-2.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+];
 
 export const defaultHomeContent: HomeContent = {
   presentation: defaultHomePresentation,
   checkout: defaultCheckoutSettings,
   shopLines: defaultShopLines,
-  campaignImage: DEFAULT_CAMPAIGN_IMAGE,
+  bestSellers: [],
+  newShirts: newShirtSlugs,
+  moreShirts: gradientShirtSlugs,
+  brandImage: "/drop/garage.jpg",
+  campaignImage: "/drop/campaign-studio.jpg",
   campaignTitle: "Own your FITTOK",
-  socialImages: defaultSocialImages,
-  facebookUrl: "",
+  communityImage: "/drop/community-pass.jpg",
+  communityTitle: "Join our community",
+  communityText: "Pick your way in. We are on all three.",
+  filmPhotos: defaultFilmPhotos,
   announcements: DEFAULT_ANNOUNCEMENTS,
-  heroImages: [],
-  editorialImages: [],
-  iconicImages: [],
-
-  signatureProductImages: {},
-  signatureProductDetails: defaultSignatureProductDetails,
-
-  reelsItems: [],
-  instagramPosts: [],
-  instagramItems: [],
-  storyCircles: defaultStoryCircles,
-  landscapeBannerImage: "",
   collectionsList: defaultCollectionsList,
   categoriesList: defaultCategoriesList,
   storeCategoriesList: defaultStoreCategoriesList,
 
-  brandStatement:
-    "JITTOK creates everyday essentials with clean design, comfort, and confidence.",
-  whatsappNumber: "919207300901",
-  instagramUsername: "@jittok.in",
+  supportEmail: SUPPORT_EMAIL,
+  phoneNumber: "",
+  whatsappNumber: FALLBACK_WHATSAPP,
   instagramUrl: "https://www.instagram.com/jittok.in/",
+  instagramUsername: "@jittok.in",
+  facebookUrl: "",
+  location: "Kerala, India",
+
+  brandStatement: "JITTOK creates everyday essentials with clean design, comfort, and confidence.",
+  deliveryTime: DELIVERY_TIME,
+  exchangeText: "If the size is not right, message us within 7 days of delivery. The item needs to be unworn and unwashed, with its tags and packaging.",
+  shippingText: "",
+  careText: "Machine wash cold with similar colours. Do not bleach. Tumble dry low or hang dry. Iron on low heat if needed, avoiding any printed graphics.",
+  sizeText: "If you are between sizes, choose the bigger one for a relaxed, oversized look.",
+  aboutTitle: "JITTOK is a streetwear label from India.",
+  aboutText: "We make the shirt. You decide the rest: what goes over it, what goes under it, and where you wear it.",
+  aboutPoints: [
+    { title: "Our name, kept small", text: "The JITTOK tag sits on the chest, about where a pocket would be. The people who know it will spot it." },
+    { title: "Sleeves that stand out", text: "A raglan sleeve runs from the cuff right up to the collar, with no seam across the shoulder. That gives a pattern like camo room to show." },
+    { title: "Or our name, worn loud", text: "On the Burgundy and Blue Raglan, Jittok Culture runs across the chest in script, inside a ring of stars." },
+  ],
+  seoTitle: "JITTOK Store | Oversized T-Shirts & Streetwear India",
+  seoDescription: "Shop JITTOK for premium oversized T-shirts, box-fit tees, graphic streetwear and limited fashion drops with delivery across India.",
 
   sectionVisibility: defaultSectionVisibility,
 };
 
+// The product page text about delivery, written from the shop's own settings.
+export function getShippingText(content: Pick<HomeContent, "shippingText" | "deliveryTime" | "exchangeText" | "checkout">) {
+  if (content.shippingText) return content.shippingText;
+  const { checkout } = content;
+  return [
+    checkout.prepaidEnabled && checkout.prepaidShipping === 0 ? "Free shipping on prepaid orders." : "",
+    checkout.codEnabled ? "Cash on delivery is available on eligible pincodes." : "",
+    `Delivery takes ${content.deliveryTime}.`,
+    content.exchangeText,
+  ].filter(Boolean).join(" ");
+}
 
-function cleanImageArray(value: unknown): string[] {
+function cleanList(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -376,33 +251,10 @@ function normaliseShopLines(value: unknown): ShopLine[] {
       name: cleanText(item.name, fallback.name),
       tagline: typeof item.tagline === "string" ? item.tagline.trim() : fallback.tagline,
       image: typeof item.image === "string" && validImageSource(item.image.trim()) ? item.image.trim() : fallback.image,
-      collections: Array.isArray(item.collections) ? cleanImageArray(item.collections) : fallback.collections,
-      products: Array.isArray(item.products) ? cleanImageArray(item.products) : fallback.products,
+      collections: Array.isArray(item.collections) ? cleanList(item.collections) : fallback.collections,
+      products: Array.isArray(item.products) ? cleanList(item.products) : fallback.products,
     };
   });
-}
-
-function normaliseSocialImages(value: unknown): SocialImages {
-  const saved = value && typeof value === "object" ? (value as Partial<SocialImages>) : {};
-  const pick = (key: keyof SocialImages) => typeof saved[key] === "string" && validImageSource(saved[key].trim()) ? saved[key].trim() : defaultSocialImages[key];
-  return { instagram: pick("instagram"), facebook: pick("facebook"), whatsapp: pick("whatsapp") };
-}
-
-function cleanSignatureProductImages(
-  value: unknown,
-): Record<string, string[]> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>)
-      .map(([slug, images]) => [
-        slug,
-        cleanImageArray(images).slice(0, 5),
-      ])
-      .filter(([, images]) => (images as string[]).length > 0),
-  );
 }
 
 function cleanStringArray(
@@ -421,179 +273,6 @@ function cleanStringArray(
     .map((item) => item.trim());
 
   return cleaned.length > 0 ? cleaned : fallback;
-}
-
-function cleanFiniteNumber(
-  value: unknown,
-  fallback: number,
-  minimum = 0,
-): number {
-  const numericValue =
-    typeof value === "number"
-      ? value
-      : Number(String(value ?? "").replace(/[^0-9.-]/g, ""));
-
-  if (!Number.isFinite(numericValue)) {
-    return fallback;
-  }
-
-  return Math.max(minimum, numericValue);
-}
-
-function normaliseSignatureProductDetails(
-  value: unknown,
-): Record<string, SignatureProductContent> {
-  const saved =
-    value &&
-    typeof value === "object" &&
-    !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-
-  return Object.fromEntries(
-    signatureProducts.map((fallbackProduct, index) => {
-      const savedValue = saved[fallbackProduct.slug];
-
-      const item =
-        savedValue &&
-        typeof savedValue === "object" &&
-        !Array.isArray(savedValue)
-          ? (savedValue as Partial<SignatureProductContent>)
-          : {};
-
-      const fallback =
-        defaultSignatureProductDetails[fallbackProduct.slug];
-
-      return [
-        fallbackProduct.slug,
-        {
-          id:
-            typeof item.id === "string" && item.id.trim()
-              ? item.id.trim()
-              : fallback.id,
-
-          slug: fallback.slug,
-
-          name:
-            typeof item.name === "string" && item.name.trim()
-              ? item.name.trim()
-              : fallback.name,
-
-          variant:
-            typeof item.variant === "string"
-              ? item.variant.trim()
-              : fallback.variant,
-
-          category:
-            typeof item.category === "string" &&
-            item.category.trim()
-              ? item.category.trim()
-              : fallback.category,
-
-          price: cleanFiniteNumber(
-            item.price,
-            fallback.price,
-          ),
-
-          originalPrice: cleanFiniteNumber(
-            item.originalPrice,
-            fallback.originalPrice,
-          ),
-
-          description:
-            typeof item.description === "string"
-              ? item.description.trim()
-              : fallback.description,
-
-          productDetails:
-            typeof item.productDetails === "string"
-              ? item.productDetails.trim()
-              : fallback.productDetails,
-
-          sizes: cleanStringArray(
-            item.sizes,
-            fallback.sizes,
-          ),
-
-          stock: cleanFiniteNumber(
-            item.stock,
-            fallback.stock,
-          ),
-
-          visible: item.visible !== false,
-
-          order: cleanFiniteNumber(
-            item.order,
-            index,
-          ),
-        },
-      ];
-    }),
-  );
-}
-
-function normaliseSocialItems(value: unknown): SocialItem[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value
-    .map((item, index): SocialItem | null => {
-      if (!item || typeof item !== "object") {
-        return null;
-      }
-
-      const data = item as Partial<SocialItem>;
-
-      const image =
-        typeof data.image === "string" ? data.image.trim() : "";
-
-      if (!image) {
-        return null;
-      }
-
-      return {
-        id:
-          typeof data.id === "string" && data.id.trim()
-            ? data.id.trim()
-            : `social-${index + 1}`,
-
-        image,
-
-        link:
-          typeof data.link === "string" && data.link.trim()
-            ? data.link.trim()
-            : defaultHomeContent.instagramUrl,
-
-        title:
-          typeof data.title === "string"
-            ? data.title.trim()
-            : "",
-
-        productUrl:
-          typeof data.productUrl === "string"
-            ? data.productUrl.trim()
-            : "",
-
-        productName:
-          typeof data.productName === "string"
-            ? data.productName.trim()
-            : "",
-
-        visible: data.visible !== false,
-
-        order:
-          typeof data.order === "number" &&
-          Number.isFinite(data.order)
-            ? data.order
-            : index,
-      };
-    })
-    .filter((item): item is SocialItem => item !== null)
-    .sort(
-      (firstItem, secondItem) =>
-        (firstItem.order ?? 0) - (secondItem.order ?? 0),
-    );
 }
 
 /*
@@ -616,53 +295,6 @@ const LIVE_RENAMED = ["waffle", "polo", "slub", "henley"];
 export function resolveCollectionSlug(slug: string | undefined | null): string {
   const clean = (slug ?? "").trim().toLowerCase();
   return LEGACY_COLLECTION_SLUGS[clean] ?? clean;
-}
-
-function migrateStoryCircles(list: StoryCircleItem[]): StoryCircleItem[] {
-  const hasLegacy = list.some((item) => item.slug in LEGACY_COLLECTION_SLUGS);
-  if (!hasLegacy) return list;
-
-  const result: StoryCircleItem[] = [];
-
-  for (const item of list) {
-    const target = LEGACY_COLLECTION_SLUGS[item.slug];
-
-    if (!target) {
-      result.push(item);
-      continue;
-    }
-
-    const existing = result.find((entry) => entry.slug === target);
-
-    if (existing) {
-      existing.images = Array.from(
-        new Set([...existing.images, ...item.images]),
-      ).slice(0, 8);
-      continue;
-    }
-
-    result.push({
-      ...item,
-      id: target,
-      slug: target,
-      name: target.toUpperCase(),
-      images: item.images.slice(0, 8),
-      comingSoon: LIVE_RENAMED.includes(target) ? false : item.comingSoon,
-    });
-  }
-
-  if (!result.some((item) => item.slug === "henley")) {
-    result.push({
-      id: "henley",
-      name: "HENLEY",
-      slug: "henley",
-      images: [],
-      comingSoon: false,
-      order: result.length,
-    });
-  }
-
-  return result.map((item, index) => ({ ...item, order: index }));
 }
 
 function migrateCollectionsList(
@@ -705,63 +337,8 @@ function migrateCollectionsList(
   return result.map((item, index) => ({ ...item, order: index }));
 }
 
-function normaliseStoryCircles(value: unknown): StoryCircleItem[] {
-  return migrateStoryCircles(normaliseStoryCirclesRaw(value));
-}
-
 function normaliseCollectionsList(value: unknown): CollectionDefinition[] {
   return migrateCollectionsList(normaliseCollectionsListRaw(value));
-}
-
-function normaliseStoryCirclesRaw(value: unknown): StoryCircleItem[] {
-  if (!Array.isArray(value) || value.length === 0) {
-    return defaultStoryCircles;
-  }
-
-  return value
-    .map((item, index): StoryCircleItem | null => {
-      if (!item || typeof item !== "object") {
-        return null;
-      }
-
-      const data = item as Partial<StoryCircleItem>;
-
-      const name =
-        typeof data.name === "string" ? data.name.trim() : "";
-
-      if (!name) {
-        return null;
-      }
-
-      const slug =
-        typeof data.slug === "string" && data.slug.trim()
-          ? data.slug.trim()
-          : name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-      return {
-        id:
-          typeof data.id === "string" && data.id.trim()
-            ? data.id.trim()
-            : slug,
-
-        name,
-        slug,
-
-        images: cleanImageArray(data.images).slice(0, 8),
-
-        comingSoon: data.comingSoon === true,
-
-        order:
-          typeof data.order === "number" &&
-          Number.isFinite(data.order)
-            ? data.order
-            : index,
-      };
-    })
-    .filter((item): item is StoryCircleItem => item !== null)
-    .sort(
-      (firstItem, secondItem) => firstItem.order - secondItem.order,
-    );
 }
 
 function normaliseCollectionsListRaw(
@@ -905,27 +482,34 @@ function normaliseStoreCategoriesList(
     );
 }
 
-function cleanPhoneNumber(value: unknown): string {
-  if (typeof value !== "string") {
-    return defaultHomeContent.whatsappNumber;
-  }
-
-  let cleaned = value.replace(/[^\d]/g, "");
-
-  if (cleaned.length === 10) {
-    cleaned = `91${cleaned}`;
-  }
-
-  return cleaned || defaultHomeContent.whatsappNumber;
+// Digits with the country code. A 10-digit number is an Indian one.
+export function cleanPhoneNumber(value: unknown): string {
+  const digits = typeof value === "string" ? value.replace(/\D/g, "").replace(/^0+/, "") : "";
+  return digits.length === 10 ? `91${digits}` : digits;
 }
 
-function cleanText(
-  value: unknown,
-  fallback: string,
-): string {
-  return typeof value === "string" && value.trim()
-    ? value.trim()
-    : fallback;
+// Accepts a name, @name or a copied link. Returns the plain name, or "" when it is none of these.
+export function getInstagramName(value: string): string {
+  const text = value.trim();
+  const name = text.match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([^/?#]+)/i)?.[1] ?? text.replace(/^@/, "");
+  return /^[A-Za-z0-9._]{1,30}$/.test(name) ? name : "";
+}
+
+export function isEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function cleanText(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
+
+// For texts that may be left empty on purpose.
+function optionalText(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value.trim() : fallback;
+}
+
+function cleanPhoto(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() && validImageSource(value.trim()) ? value.trim() : fallback;
 }
 
 function removeUndefinedDeep(value: unknown): unknown {
@@ -951,88 +535,59 @@ function removeUndefinedDeep(value: unknown): unknown {
   return value;
 }
 
-function normaliseHomeContent(
-  data: Partial<HomeContent>,
-): HomeContent {
-  const legacyInstagramItems = Array.isArray(data.instagramItems)
-    ? data.instagramItems
-    : [];
-
-  const reelsSource =
-    Array.isArray(data.reelsItems) &&
-    data.reelsItems.length > 0
-      ? data.reelsItems
-      : legacyInstagramItems;
+export function normaliseHomeContent(data: Partial<HomeContent>): HomeContent {
+  const d = defaultHomeContent;
+  const slugs = (value: unknown, fallback: string[]) => Array.isArray(value) ? [...new Set(cleanList(value))] : fallback;
+  const instagram = getInstagramName(cleanText(data.instagramUrl, "")) || getInstagramName(d.instagramUrl);
+  const email = cleanText(data.supportEmail, d.supportEmail);
+  const points = Array.isArray(data.aboutPoints)
+    ? data.aboutPoints.map((point) => ({ title: cleanText(point?.title, ""), text: cleanText(point?.text, "") })).filter((point) => point.title && point.text)
+    : d.aboutPoints;
 
   return {
-    ...defaultHomeContent,
-    ...data,
-
     presentation: normalizeHomePresentation(data.presentation),
     checkout: normaliseCheckoutSettings(data.checkout),
     shopLines: normaliseShopLines(data.shopLines),
-    campaignImage: typeof data.campaignImage === "string" && validImageSource(data.campaignImage.trim()) ? data.campaignImage.trim() : DEFAULT_CAMPAIGN_IMAGE,
-    campaignTitle: typeof data.campaignTitle === "string" ? data.campaignTitle.trim() : defaultHomeContent.campaignTitle,
-    socialImages: normaliseSocialImages(data.socialImages),
-    facebookUrl: typeof data.facebookUrl === "string" && data.facebookUrl.trim().startsWith("https://") ? data.facebookUrl.trim() : "",
-    announcements: cleanStringArray(data.announcements, DEFAULT_ANNOUNCEMENTS),
-    heroImages: cleanImageArray(data.heroImages),
-    editorialImages: cleanImageArray(data.editorialImages),
-    iconicImages: cleanImageArray(data.iconicImages),
-
-    signatureProductImages: cleanSignatureProductImages(
-      data.signatureProductImages,
-    ),
-
-    signatureProductDetails: normaliseSignatureProductDetails(
-      data.signatureProductDetails,
-    ),
-
-    reelsItems: normaliseSocialItems(reelsSource),
-
-    instagramPosts: normaliseSocialItems(
-      data.instagramPosts,
-    ),
-
-    instagramItems: normaliseSocialItems(
-      data.instagramItems,
-    ),
-
-    storyCircles: normaliseStoryCircles(data.storyCircles),
-    landscapeBannerImage:
-      typeof data.landscapeBannerImage === "string"
-        ? data.landscapeBannerImage
-        : "",
+    bestSellers: slugs(data.bestSellers, d.bestSellers),
+    newShirts: slugs(data.newShirts, d.newShirts),
+    moreShirts: slugs(data.moreShirts, d.moreShirts),
+    brandImage: cleanPhoto(data.brandImage, d.brandImage),
+    campaignImage: cleanPhoto(data.campaignImage, d.campaignImage),
+    campaignTitle: cleanText(data.campaignTitle, d.campaignTitle),
+    communityImage: cleanPhoto(data.communityImage, d.communityImage),
+    communityTitle: cleanText(data.communityTitle, d.communityTitle),
+    communityText: optionalText(data.communityText, d.communityText),
+    filmPhotos: Array.isArray(data.filmPhotos)
+      ? data.filmPhotos.filter((photo) => photo && typeof photo.src === "string" && validImageSource(photo.src) && photo.width > 0 && photo.height > 0)
+        .map(({ src, width, height, slug }) => ({ src, width, height, slug: typeof slug === "string" ? slug : "" }))
+      : d.filmPhotos,
+    announcements: cleanStringArray(data.announcements, d.announcements),
     collectionsList: normaliseCollectionsList(data.collectionsList),
     categoriesList: normaliseCategoriesList(data.categoriesList),
-    storeCategoriesList: normaliseStoreCategoriesList(
-      data.storeCategoriesList,
-    ),
+    storeCategoriesList: normaliseStoreCategoriesList(data.storeCategoriesList),
 
-    brandStatement: cleanText(
-      data.brandStatement,
-      defaultHomeContent.brandStatement,
-    ),
+    supportEmail: isEmail(email) ? email : d.supportEmail,
+    phoneNumber: cleanPhoneNumber(data.phoneNumber),
+    whatsappNumber: cleanPhoneNumber(data.whatsappNumber) || d.whatsappNumber,
+    instagramUrl: `https://www.instagram.com/${instagram}/`,
+    instagramUsername: `@${instagram}`,
+    facebookUrl: typeof data.facebookUrl === "string" && data.facebookUrl.trim().startsWith("https://") ? data.facebookUrl.trim() : "",
+    location: cleanText(data.location, d.location),
 
-    whatsappNumber: cleanPhoneNumber(
-      data.whatsappNumber,
-    ),
+    brandStatement: cleanText(data.brandStatement, d.brandStatement),
+    deliveryTime: cleanText(data.deliveryTime, d.deliveryTime),
+    exchangeText: cleanText(data.exchangeText, d.exchangeText),
+    shippingText: optionalText(data.shippingText, d.shippingText),
+    careText: cleanText(data.careText, d.careText),
+    sizeText: cleanText(data.sizeText, d.sizeText),
+    aboutTitle: cleanText(data.aboutTitle, d.aboutTitle),
+    aboutText: optionalText(data.aboutText, d.aboutText),
+    aboutPoints: points,
+    seoTitle: cleanText(data.seoTitle, d.seoTitle),
+    seoDescription: cleanText(data.seoDescription, d.seoDescription),
 
-    instagramUsername: cleanText(
-      data.instagramUsername,
-      defaultHomeContent.instagramUsername,
-    ),
-
-    instagramUrl: cleanText(
-      data.instagramUrl,
-      defaultHomeContent.instagramUrl,
-    ),
-
-    sectionVisibility: {
-      ...defaultSectionVisibility,
-      ...(data.sectionVisibility ?? {}),
-    },
-
+    sectionVisibility: Object.fromEntries(Object.keys(defaultSectionVisibility).map((key) =>
+      [key, data.sectionVisibility?.[key as keyof HomeSectionVisibility] !== false])) as HomeSectionVisibility,
   };
 }
 
@@ -1064,31 +619,6 @@ export async function getHomeContent(): Promise<HomeContent> {
     }).finally(() => { if (version === contentVersion) contentRequest = null; });
   }
   return contentRequest;
-}
-
-export async function getPublicHomeContent(): Promise<HomeContent> {
-  const content = await getHomeContent();
-
-  return {
-    ...content,
-
-    reelsItems: content.reelsItems.filter(
-      (item) => item.visible !== false,
-    ),
-
-    instagramPosts: content.instagramPosts.filter(
-      (item) => item.visible !== false,
-    ),
-
-    signatureProductDetails: Object.fromEntries(
-      Object.entries(content.signatureProductDetails)
-        .filter(([, product]) => product.visible !== false)
-        .sort(
-          ([, firstProduct], [, secondProduct]) =>
-            firstProduct.order - secondProduct.order,
-        ),
-    ),
-  };
 }
 
 export async function updateHomeContent(

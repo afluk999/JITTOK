@@ -27,11 +27,7 @@ const SITE_URL = "https://jittok.in";
 export async function generateMetadata(): Promise<Metadata> {
   const { content } = await getServerHome();
 
-  const seoTitle =
-    content.seoTitle || "JITTOK Store | Oversized T-Shirts & Streetwear India";
-  const seoDescription =
-    content.seoDescription ||
-    "Shop JITTOK for premium oversized T-shirts, box-fit tees, graphic streetwear and limited fashion drops with delivery across India.";
+  const { seoTitle, seoDescription } = content;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -123,7 +119,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { announcements, checkout, brandStatement, instagramUrl, instagramUsername, whatsappNumber } = (await getServerHome()).content;
+  const { announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, deliveryTime } = (await getServerHome()).content;
 
   return (
     <html
@@ -143,7 +139,7 @@ export default async function RootLayout({
       </head>
 
       <body>
-        <ShopInfoProvider info={{ announcements, checkout, brandStatement, instagramUrl, instagramUsername, whatsappNumber }}>
+        <ShopInfoProvider info={{ announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, deliveryTime }}>
           <CartProvider>
             <WishlistProvider>
               <RouteScrollManager />

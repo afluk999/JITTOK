@@ -21,13 +21,9 @@ import {
   getProductCollection, getProductDescription, getProductSellingPrice, getProductSizes, isProductSoldOut, type FirebaseProduct,
 } from "@/lib/productService";
 import { getSearchName } from "@/lib/seo";
-import { DELIVERY_TIME } from "@/lib/site";
 import { useShopInfo } from "@/context/ShopInfoContext";
 import { productEnquiry, whatsappLink } from "@/lib/whatsapp";
 
-const DEFAULT_SHIPPING_RETURNS = `Free shipping on prepaid orders. Cash on delivery is available on eligible pincodes. Delivery takes ${DELIVERY_TIME}. Size exchanges are accepted within 7 days of delivery, as long as the item is unworn and unwashed.`;
-const DEFAULT_MATERIAL_CARE = "Machine wash cold with similar colours. Do not bleach. Tumble dry low or hang dry. Iron on low heat if needed, avoiding any printed graphics.";
-const DEFAULT_SIZE_GUIDE = "If you are between sizes, choose the bigger one for a relaxed, oversized look.";
 
 // Uses what is saved in admin, unless it is only a filler word or two.
 function written(saved: string | undefined, fallback: string) {
@@ -35,8 +31,8 @@ function written(saved: string | undefined, fallback: string) {
   return text.length >= 15 ? text : fallback;
 }
 
-export default function ProductPage({ initialProduct: product, suggestions, colours }: {
-  initialProduct: FirebaseProduct; suggestions: FirebaseProduct[]; colours: { slug: string; name: string }[];
+export default function ProductPage({ initialProduct: product, suggestions, colours, texts }: {
+  initialProduct: FirebaseProduct; suggestions: FirebaseProduct[]; colours: { slug: string; name: string }[]; texts: { size: string; shipping: string; care: string };
 }) {
   const router = useRouter();
   const { addToCart, setCartQuantity, setPaymentMethod, checkout } = useCart();
@@ -178,10 +174,10 @@ export default function ProductPage({ initialProduct: product, suggestions, colo
             <div className="jt-details">
               {details.length > 0 ? <details open><summary>Details</summary><div><ul>{details.map((line) => <li key={line}>{line}</li>)}</ul></div></details> : null}
               <details id="size-chart" open><summary>Size chart</summary><div>
-                {chart ? <SizeChart chart={chart} selected={size} sizes={sizes} /> : written(product.sizeGuideText, DEFAULT_SIZE_GUIDE)}
+                {chart ? <SizeChart chart={chart} selected={size} sizes={sizes} /> : written(product.sizeGuideText, texts.size)}
               </div></details>
-              <details><summary>Shipping and returns</summary><div>{written(product.shippingReturns, DEFAULT_SHIPPING_RETURNS)}</div></details>
-              <details><summary>Material and care</summary><div>{written(product.materialCare, DEFAULT_MATERIAL_CARE)}</div></details>
+              <details><summary>Shipping and returns</summary><div>{written(product.shippingReturns, texts.shipping)}</div></details>
+              <details><summary>Material and care</summary><div>{written(product.materialCare, texts.care)}</div></details>
             </div>
           </div>
         </div>

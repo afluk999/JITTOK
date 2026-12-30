@@ -5,7 +5,6 @@ import CategoryCards from "@/components/CategoryCards";
 import RowGlide from "@/components/RowGlide";
 import BestSellers from "@/components/Bestsellers";
 import CampaignBanner from "@/components/CampaignBanner";
-import { gradientShirtSlugs, newShirtSlugs } from "@/data/drop";
 import NewShirts from "@/components/NewShirts";
 import CommunityPass from "@/components/CommunityPass";
 import PhotoFilm from "@/components/PhotoFilm";
@@ -16,15 +15,15 @@ export default function HomeSections({ content, products, now }: { content: Home
   return <>
     <div className="jt-stack">
       {v.hero && <HeroWall presentation={content.presentation} initialTime={now} />}
-      {v.shopLines !== false && <CategoryCards lines={content.shopLines} products={products} />}
-      {v.hero && v.shopLines !== false && <RowGlide />}
+      {v.shopLines && <CategoryCards lines={content.shopLines} products={products} />}
+      {v.hero && v.shopLines && <RowGlide />}
     </div>
-    {v.newArrivals && <BestSellers products={products} />}
-    <NewShirts products={products} slugs={newShirtSlugs} label="New shirts" />
-    {v.social !== false && <BrandPhoto image={content.socialImages.whatsapp} />}
-    <NewShirts products={products} slugs={gradientShirtSlugs} label="Gradient shirts" />
-    {v.campaign !== false && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
-    <CommunityPass />
-    <PhotoFilm />
+    {v.newArrivals && <BestSellers products={products} slugs={content.bestSellers} />}
+    {v.newShirts && <NewShirts products={products} slugs={content.newShirts} label="New shirts" />}
+    {v.brandPhoto && <BrandPhoto image={content.brandImage} />}
+    {v.moreShirts && <NewShirts products={products} slugs={content.moreShirts} label="More shirts" />}
+    {v.campaign && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
+    {v.community && <CommunityPass image={content.communityImage} title={content.communityTitle} text={content.communityText} />}
+    {v.film && <PhotoFilm photos={content.filmPhotos} products={products} />}
   </>;
 }

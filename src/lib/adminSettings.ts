@@ -14,13 +14,14 @@ export async function getAdminSettings(): Promise<AdminSettings> {
   return { costs: normaliseCostSettings(data?.costs), paymentDetails: typeof data?.paymentDetails === "string" ? data.paymentDetails : "" };
 }
 
-export async function updateAdminSettings(settings: AdminSettings) {
+export async function updateAdminSettings(changes: Partial<AdminSettings>) {
+  const settings = { ...(await getAdminSettings()), ...changes };
   const { doc, serverTimestamp, setDoc, db } = await adminFirestore();
   await setDoc(doc(db, "adminSettings", "shop"), { costs: normaliseCostSettings(settings.costs), paymentDetails: settings.paymentDetails.trim(), updatedAt: serverTimestamp() });
 }
 
 export function explainAdminError(error: unknown) {
   return (error as { code?: string } | null)?.code === "permission-denied"
-    ? "Firebase refused this. Publish the new Firestore rules first (the firestore.rules file), then try again."
+    ? "Firebase refused this. Open Setup check in the menu and follow the steps there, then try again."
     : error instanceof Error ? error.message : "Something went wrong. Try again.";
 }
