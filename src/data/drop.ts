@@ -21,22 +21,31 @@ function piece(slug: string, name: string, variant: string, collection: string, 
   };
 }
 
+// Waiting for a price. Hidden, and left off the website until it has one: set the price in Admin > Products, then show it.
+function beanie(slug: string, variant: string, description: string, photos: string[], order: number): FirebaseProduct {
+  return {
+    ...piece(slug, "JITTOK Beanie", variant, "", description, photos, order),
+    category: "Accessories", storeCategory: "caps", sizes: ["Free Size"], isBestSeller: false,
+    price: 0, sellingPrice: 0, originalPrice: 0, displayPrice: "", hidden: true,
+  };
+}
+
 export const dropProducts: FirebaseProduct[] = [
   piece("camo-raglan-long-sleeve", "Camo Raglan", "White / Camo", "raglan",
     "Long-sleeve raglan with a white body, camo sleeves and collar, and the JITTOK tag on the chest.",
-    ["camo-raglan-front.webp", "camo-raglan-back.webp", "model-camo-front.jpg", "model-camo-side.jpg", "model-camo-close.jpg", "model-camo-back.jpg"], 1),
+    ["camo-raglan-front-2.webp", "camo-raglan-back-2.webp", "model-camo-front.jpg", "model-camo-side.jpg", "model-camo-close.jpg", "model-camo-back.jpg"], 1),
   piece("burgundy-raglan-long-sleeve", "Burgundy Raglan", "Cream / Burgundy", "raglan",
     "Long-sleeve raglan with a cream body, burgundy sleeves and collar, and Jittok Culture stars across the front.",
-    ["burgundy-raglan-front.webp", "burgundy-raglan-back.webp"], 2),
+    ["burgundy-raglan-front-2.webp", "burgundy-raglan-back-2.webp"], 2),
   piece("black-crewneck-long-sleeve", "Black Crewneck", "Black", "crewneck",
     "All-black long-sleeve crewneck in an oversized cut, with the JITTOK tag in white on the chest.",
-    ["black-crewneck-front.webp", "black-crewneck-back.webp", "model-black-1.jpg", "model-black-2.jpg"], 3),
+    ["black-crewneck-front-2.webp", "black-crewneck-back-2.webp", "model-black-1.jpg", "model-black-2.jpg"], 3),
   piece("blue-raglan-long-sleeve", "Blue Raglan", "White / Blue", "raglan",
     "Long-sleeve raglan with a white body, blue sleeves and collar, and Jittok Culture stars across the front.",
-    ["blue-raglan-front.webp", "blue-raglan-back.webp"], 4),
+    ["blue-raglan-front-2.webp", "blue-raglan-back-2.webp"], 4),
   piece("ivory-crewneck-long-sleeve", "Ivory Crewneck", "Ivory", "crewneck",
     "Ivory long-sleeve crewneck in an oversized cut, with the JITTOK tag in black on the chest.",
-    ["ivory-crewneck-front.webp", "ivory-crewneck-back.webp", "model-ivory-close.jpg", "model-ivory.jpg"], 5),
+    ["ivory-crewneck-front-2.webp", "ivory-crewneck-back-2.webp", "model-ivory-close.jpg", "model-ivory.jpg"], 5),
   piece("black-textured-henley", "Textured Henley", "Black", "henley",
     "Black long-sleeve Henley with a textured surface and three-button neckline.",
     ["black-textured-henley-front.webp", "black-textured-henley-back.webp"], 6),
@@ -70,6 +79,38 @@ export const dropProducts: FirebaseProduct[] = [
   piece("pink-gradient-long-sleeve", "Gradient Crewneck", "Pink", "crewneck",
     "Pink long-sleeve crewneck that fades to a deeper pink, with a raised heart design on the chest and a raised pattern down both sleeves.",
     ["pink-gradient-crewneck-front.webp", "pink-gradient-crewneck-back.webp"], 16),
+  piece("camo-emblem-raglan-long-sleeve", "Camo Emblem Raglan", "White / Camo", "raglan",
+    "Long-sleeve raglan with a white body, camo sleeves and collar, and a big JITTOK emblem in camo letters with a row of stars across the front.",
+    ["camo-emblem-raglan-front.webp"], 17),
+  piece("black-bad-days-tee", "Bad Days Tee", "Black / Pink", "crewneck",
+    "Black oversized short-sleeve tee. The front says Bad Days to Build Better Days in pink patterned letters, with three crosses. The back is plain.",
+    ["black-bad-days-tee-front.webp", "black-bad-days-tee-back.webp"], 18),
+  piece("white-bad-days-tee", "Bad Days Tee", "White / Pink", "crewneck",
+    "White oversized short-sleeve tee. The front says Bad Days to Build Better Days in pink patterned letters, with three crosses. The back is plain.",
+    ["white-bad-days-tee-front.webp", "white-bad-days-tee-back.webp"], 19),
+  piece("black-worldwide-gradient-tee", "Worldwide Tee", "Black / Charcoal", "crewneck",
+    "Oversized short-sleeve tee that fades from black to charcoal, with JITTOK and five red stars across the front. The back is plain.",
+    ["worldwide-tee-front.webp", "worldwide-tee-back.webp"], 20),
+  piece("black-camo-jt-tee", "Camo JT Tee", "Black Camo / Yellow", "crewneck",
+    "Oversized short-sleeve tee in black camo, with a big yellow JT star logo on the front. The back is plain.",
+    ["camo-jt-tee-front.webp", "camo-jt-tee-back.webp"], 21),
+  piece("lavender-script-long-sleeve", "Lavender Script Crewneck", "Lavender", "crewneck",
+    "Lavender long-sleeve crewneck that fades to a deeper purple, with white script lettering and pink hearts down the front. The back is plain.",
+    ["lavender-script-front.webp", "lavender-script-back.webp"], 22),
+  piece("navy-script-long-sleeve", "Navy Script Crewneck", "Navy", "crewneck",
+    "Navy long-sleeve crewneck in an oversized cut, with Jittok Culture in white script running down one side of the front. The back is plain.",
+    ["navy-script-front.webp", "navy-script-back.webp"], 23),
+  piece("black-tie-dye-long-sleeve", "Tie-Dye Crewneck", "Black / Grey", "crewneck",
+    "Black and grey tie-dye long-sleeve crewneck in a ribbed knit, with JITTOK CULTURE in white across the chest. The back has the dye pattern only.",
+    ["tie-dye-crewneck-front.webp", "tie-dye-crewneck-back.webp"], 24),
+  // The print is on the back, so the back comes first.
+  piece("charcoal-star-waffle-long-sleeve", "Star Waffle Crewneck", "Charcoal", "waffle",
+    "Charcoal long-sleeve waffle-knit crewneck. The front is plain, and the back has the JT logo inside a ring of white stars.",
+    ["charcoal-waffle-back.webp", "charcoal-waffle-front.webp"], 25),
+  beanie("black-jittok-beanie", "Black / White", "Black ribbed knit beanie with a folded edge and the JITTOK tag in white on the front.",
+    ["black-beanie-front.webp", "black-beanie-back.webp"], 26),
+  beanie("white-jittok-beanie", "White / Black", "White ribbed knit beanie with a folded edge and the JITTOK tag in black on the front.",
+    ["white-beanie-front.webp", "white-beanie-back.webp"], 27),
 ];
 
 // One shirt in more than one colour: shown as a single product with a colour choice. The first colour is shown first.
@@ -78,12 +119,16 @@ export const colourGroups = [
   ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve"],
   ["black-gods-hands-tee", "blue-gods-hands-tee"],
   ["navy-gradient-long-sleeve", "pink-gradient-long-sleeve"],
+  ["black-bad-days-tee", "white-bad-days-tee"],
+  ["black-jittok-beanie", "white-jittok-beanie"],
 ];
 
 // The shirts on the home page until others are chosen in Admin > Home page. Two colours of one shirt take one place.
 export const bestSellerSlugs = ["camo-raglan-long-sleeve", "burgundy-raglan-long-sleeve", "black-crewneck-long-sleeve", "navy-gradient-long-sleeve", "pink-gradient-long-sleeve"];
 // The second row.
 export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee", "blue-raglan-long-sleeve"];
+// Under the garage photo.
+export const moreShirtSlugs = ["black-bad-days-tee", "white-bad-days-tee", "black-worldwide-gradient-tee", "black-camo-jt-tee", "lavender-script-long-sleeve"];
 
 /*
  * Tees from before the new drop. They stay untouched in the database and are
@@ -113,6 +158,7 @@ export const isDropSlug = (slug: string) => dropSlugs.has(slug);
 export function mergeCatalogue(saved: FirebaseProduct[]): FirebaseProduct[] {
   const current = saved.filter((product) => !retiredSlugs.has(product.slug));
   const taken = new Set(current.map((product) => product.slug));
-  // A hidden shirt still counts as taken, or its starting version would come back.
-  return [...dropProducts.filter((product) => !taken.has(product.slug)), ...current.filter((product) => !product.hidden)];
+  // A hidden product still counts as taken, or its starting version would come back. Nothing without a price is ever on sale.
+  return [...dropProducts.filter((product) => !taken.has(product.slug)), ...current]
+    .filter((product) => !product.hidden && (product.sellingPrice ?? product.price) !== 0);
 }
