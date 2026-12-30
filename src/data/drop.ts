@@ -80,10 +80,10 @@ export const colourGroups = [
   ["navy-gradient-long-sleeve", "pink-gradient-long-sleeve"],
 ];
 
-// The second row of shirts on the home page, in this order.
-export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee"];
-// Under the garage photo.
-export const gradientShirtSlugs = ["navy-gradient-long-sleeve", "pink-gradient-long-sleeve"];
+// The shirts on the home page until others are chosen in Admin > Home page. Two colours of one shirt take one place.
+export const bestSellerSlugs = ["camo-raglan-long-sleeve", "burgundy-raglan-long-sleeve", "black-crewneck-long-sleeve", "navy-gradient-long-sleeve", "pink-gradient-long-sleeve"];
+// The second row.
+export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee", "blue-raglan-long-sleeve"];
 
 /*
  * Tees from before the new drop. They stay untouched in the database and are

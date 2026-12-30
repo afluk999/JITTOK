@@ -247,8 +247,10 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-box__price { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; font: 400 13px/1.4 Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .jt-box--out .jt-box__photo { opacity: 0.5; }
 .jt-box__price s { color: var(--jt-mute); }
+@media (max-width: 899px) { .jt-boxes--three > :last-child { grid-column: 1 / -1; width: calc(50% - 5px); margin-inline: auto; } }
 @media (min-width: 900px) {
   .jt-boxes.jt-boxes--one { width: 36%; }
+  .jt-boxes.jt-boxes--three { width: 75%; margin-inline: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .jt-boxes.jt-boxes--two { width: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jt-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 20px; }
   .jt-box__photo::after { width: 60px; }
