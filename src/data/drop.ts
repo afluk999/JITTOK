@@ -21,12 +21,14 @@ function piece(slug: string, name: string, variant: string, collection: string, 
   };
 }
 
-// Waiting for a price. Hidden, and left off the website until it has one: set the price in Admin > Products, then show it.
+// A placeholder until the owner sets the real price in Admin > Products.
+const BEANIE_PRICE = 599;
+
 function beanie(slug: string, variant: string, description: string, photos: string[], order: number): FirebaseProduct {
   return {
     ...piece(slug, "JITTOK Beanie", variant, "", description, photos, order),
-    category: "Accessories", storeCategory: "caps", sizes: ["Free Size"], isBestSeller: false,
-    price: 0, sellingPrice: 0, originalPrice: 0, displayPrice: "", hidden: true,
+    category: "Accessories", storeCategory: "caps", sizes: ["Free Size"], sizeGuideText: "This beanie comes in one size.", isBestSeller: false,
+    price: BEANIE_PRICE, sellingPrice: BEANIE_PRICE, originalPrice: BEANIE_PRICE, displayPrice: `₹${BEANIE_PRICE}`,
   };
 }
 
