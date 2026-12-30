@@ -76,6 +76,7 @@ export const dropProducts: FirebaseProduct[] = [
 export const colourGroups = [
   ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve"],
   ["black-gods-hands-tee", "blue-gods-hands-tee"],
+  ["navy-gradient-long-sleeve", "pink-gradient-long-sleeve"],
 ];
 
 // The second row of shirts on the home page, in this order.

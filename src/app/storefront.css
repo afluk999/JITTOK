@@ -236,6 +236,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 
 /* Home and collection pages: the shirt on white, a short line, small name and price */
 .jt-boxes--two { width: 100%; margin-inline: auto; }
+.jt-boxes.jt-boxes--one { width: 78%; margin-inline: auto; grid-template-columns: minmax(0, 1fr); }
 .jt-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
 .jt-box { min-width: 0; }
 .jt-box__link { display: block; color: var(--jt-ink); text-decoration: none; }
@@ -247,6 +248,7 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-box--out .jt-box__photo { opacity: 0.5; }
 .jt-box__price s { color: var(--jt-mute); }
 @media (min-width: 900px) {
+  .jt-boxes.jt-boxes--one { width: 36%; }
   .jt-boxes.jt-boxes--two { width: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jt-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 20px; }
   .jt-box__photo::after { width: 60px; }
@@ -269,6 +271,8 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-colour::before { content: ""; width: 20px; height: 20px; border: 1px solid #c9c9c9; background: var(--dot); outline: 1.5px solid transparent; outline-offset: 2px; }
 .jt-colour[data-colour="white"] { --dot: #fff; }
 .jt-colour[data-colour="light blue"] { --dot: #b4d3ea; }
+.jt-colour[data-colour="navy"] { --dot: #263a72; }
+.jt-colour[data-colour="pink"] { --dot: #ff5ba3; }
 .jt-colour:is([aria-pressed="true"], [aria-current="page"]) { color: var(--jt-ink); }
 .jt-colour:is([aria-pressed="true"], [aria-current="page"])::before { outline-color: var(--jt-ink); }
 .jt-buy .jt-colours { margin: 6px 0 4px; }

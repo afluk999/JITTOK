@@ -160,7 +160,7 @@ export const defaultHomeContent: HomeContent = {
   moreShirts: gradientShirtSlugs,
   brandImage: "/drop/garage.jpg",
   campaignImage: "/drop/campaign-studio.jpg",
-  campaignTitle: "Own your JITTOK",
+  campaignTitle: "Own your FITTOK",
   announcements: DEFAULT_ANNOUNCEMENTS,
   collectionsList: defaultCollectionsList,
   categoriesList: defaultCategoriesList,
