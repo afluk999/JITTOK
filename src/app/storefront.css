@@ -297,6 +297,24 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @media (prefers-reduced-motion: reduce) { .jt-campaign__title { animation: none; } }
 
+/* Moving photos above the footer */
+.jt-film { overflow: hidden; background: #fff; }
+.jt-film__row { display: flex; width: max-content; animation: jt-film 64s linear infinite paused; }
+.jt-film__row[data-moving="true"] { animation-play-state: running; }
+.jt-film__row:has(a:focus-visible) { animation-play-state: paused; }
+@media (hover: hover) { .jt-film__row:hover { animation-play-state: paused; } }
+.jt-film ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.jt-film li { flex: none; margin-right: 6px; }
+.jt-film a, .jt-film img { display: block; }
+.jt-film img { width: auto; height: clamp(320px, 34vw, 640px); }
+.jt-film a:focus-visible { outline-offset: -6px; }
+@keyframes jt-film { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .jt-film { overflow-x: auto; }
+  .jt-film__row { animation: none; }
+  .jt-film ul[aria-hidden] { display: none; }
+}
+
 /* The garage photo */
 .jt-brandphoto { background: #050506; }
 .jt-brandphoto img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; }
