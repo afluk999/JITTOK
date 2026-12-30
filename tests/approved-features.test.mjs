@@ -163,6 +163,7 @@ test("colours can be joined and split in admin", () => {
   const colours = load("src/lib/colours.ts", { "@/data/drop": { colourGroups: [["a", "b"]] } });
   const names = (products) => colours.groupColours(products).map((group) => group.map(({ slug }) => slug).join("+"));
   assert.deepEqual(plain(names([{ slug: "b" }, { slug: "a" }, { slug: "c" }])), ["a+b", "c"]);
+  assert.deepEqual(plain(colours.groupColours([{ slug: "b" }], [{ slug: "a" }, { slug: "b" }, { slug: "c" }]).map((group) => group.map(({ slug }) => slug))), [["a", "b"]]);
   assert.deepEqual(plain(names([{ slug: "a" }, { slug: "b", colourOf: "" }, { slug: "c", colourOf: "a" }])), ["a+c", "b"]);
 });
 
