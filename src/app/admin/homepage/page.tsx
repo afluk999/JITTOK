@@ -98,7 +98,7 @@ export default function HomePageEditor() {
       </div>)}
     </Card>
 
-    <Card title="3. Best sellers" text="The first four are shown. Two colours of one shirt count as one." {...section("newArrivals")}>{picker("Best sellers", best, "bestSellers")}</Card>
+    <Card title="3. Best sellers" text="The first four are shown. Joined colours of one shirt count as one, and all of them show under it." {...section("newArrivals")}>{picker("Best sellers", best, "bestSellers")}</Card>
     <Card title="4. New shirts" text="A second row of shirts." {...section("newShirts")}>{picker("New shirts", content.newShirts, "newShirts")}</Card>
     <Card title="5. Wide photo" {...section("brandPhoto")}>
       <Photo wide label="Wide photo" value={content.brandImage} original={defaultHomeContent.brandImage} onChange={(brandImage) => set({ brandImage })} hint="2000 x 800. Phones show the middle, so keep the logo there." />

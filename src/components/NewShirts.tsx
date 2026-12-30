@@ -8,7 +8,7 @@ export default function NewShirts({ products, slugs, label }: { products: Fireba
 
   return <section className="jt jt-section jt-bestsellers" aria-label={label}>
     <div className="jt-wrap">
-      <ProductBoxes products={shirts} centred />
+      <ProductBoxes products={shirts} all={products} centred />
     </div>
   </section>;
 }

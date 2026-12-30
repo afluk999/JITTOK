@@ -54,13 +54,13 @@ export const dropProducts: FirebaseProduct[] = [
   piece("white-textured-henley", "Textured Henley", "White", "henley",
     "White long-sleeve Henley with a textured surface and three-button neckline.",
     ["white-textured-henley-front.webp", "white-textured-henley-back.webp"], 7),
-  piece("grey-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Grey", "raglan",
+  piece("grey-waffle-raglan-long-sleeve", "Waffle Raglan", "Grey / Cream", "raglan",
     "Long-sleeve waffle-knit raglan with a cream body, grey sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
     ["grey-waffle-raglan-front.webp", "grey-waffle-raglan-back.webp"], 8),
-  piece("brown-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Brown", "raglan",
+  piece("brown-waffle-raglan-long-sleeve", "Waffle Raglan", "Brown / Cream", "raglan",
     "Long-sleeve waffle-knit raglan with a cream body, brown sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
     ["brown-waffle-raglan-front.webp", "brown-waffle-raglan-back.webp"], 9),
-  piece("black-waffle-raglan-long-sleeve", "Waffle Raglan", "Cream / Black", "raglan",
+  piece("black-waffle-raglan-long-sleeve", "Waffle Raglan", "Black / Cream", "raglan",
     "Long-sleeve waffle-knit raglan with a cream body, black sleeves and collar, and JITTOKCULTURE with five stars on the chest.",
     ["black-waffle-raglan-front.webp", "black-waffle-raglan-back.webp"], 10),
   piece("black-arabic-raglan-long-sleeve", "Arabic Raglan", "Black / Red", "raglan",
@@ -120,13 +120,13 @@ export const dropProducts: FirebaseProduct[] = [
 export const colourGroups = [
   ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve"],
   ["black-gods-hands-tee", "blue-gods-hands-tee"],
-  ["navy-gradient-long-sleeve", "pink-gradient-long-sleeve"],
+  ["grey-waffle-raglan-long-sleeve", "brown-waffle-raglan-long-sleeve", "black-waffle-raglan-long-sleeve"],
   ["black-bad-days-tee", "white-bad-days-tee"],
   ["black-jittok-beanie", "white-jittok-beanie"],
 ];
 
 // The shirts on the home page until others are chosen in Admin > Home page. Two colours of one shirt take one place.
-export const bestSellerSlugs = ["camo-raglan-long-sleeve", "burgundy-raglan-long-sleeve", "black-crewneck-long-sleeve", "navy-gradient-long-sleeve", "pink-gradient-long-sleeve"];
+export const bestSellerSlugs = ["camo-raglan-long-sleeve", "burgundy-raglan-long-sleeve", "navy-gradient-long-sleeve", "pink-gradient-long-sleeve"];
 // The second row.
 export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee", "blue-raglan-long-sleeve"];
 // Under the garage photo.

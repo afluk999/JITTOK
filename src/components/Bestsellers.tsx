@@ -14,7 +14,7 @@ export default function BestSellers({ products, slugs }: { products: FirebasePro
         <h2 id="best-sellers" className="jt-sr">Best sellers</h2>
         <Link href="/collections" className="jt-link">View all</Link>
       </div>
-      <ProductBoxes products={best} max={MAX_FEATURED} />
+      <ProductBoxes products={best} all={products} max={MAX_FEATURED} />
     </div>
   </section>;
 }

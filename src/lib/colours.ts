@@ -23,12 +23,12 @@ export function getColours(product: FirebaseProduct, products: FirebaseProduct[]
   return [product, ...others].sort((a, b) => place(a) - place(b));
 }
 
-// One entry per style, where its first colour stood in the list. Each colour keeps its own page, stock and cart line.
-export function groupColours(products: FirebaseProduct[]) {
+// One entry per style, where its first colour stood in the list. Colours missing from the list are added when all products are given. Each colour keeps its own page, stock and cart line.
+export function groupColours(products: FirebaseProduct[], all = products) {
   const seen = new Set<string>();
   return products.flatMap((product) => {
     if (seen.has(product.slug)) return [];
-    const colours = getColours(product, products);
+    const colours = getColours(product, all);
     colours.forEach(({ slug }) => seen.add(slug));
     return [colours];
   });
