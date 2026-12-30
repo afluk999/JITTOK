@@ -25,7 +25,7 @@ export default function AnnouncementBar() {
       }}
     >
       <div className="jt-ticker">
-        {Array.from({ length: 8 }).flatMap((_, groupIndex) =>
+        {Array.from({ length: 12 }).flatMap((_, groupIndex) =>
           messages.map((message, messageIndex) => (
             <span
               key={`${groupIndex}-${messageIndex}`}
