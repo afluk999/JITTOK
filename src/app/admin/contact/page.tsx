@@ -43,7 +43,7 @@ export default function ContactEditor() {
     </Card>
     <Card title="Social media">
       <div className="ad-grid">
-        <Text label="Instagram" value={content.instagramUrl} onChange={(instagramUrl) => set({ instagramUrl })} hint={instagram ? `Shown as @${instagram}` : "Type your name or paste the link"} />
+        <Text label="Instagram" value={content.instagramUrl === `https://www.instagram.com/${instagram}/` ? instagram : content.instagramUrl} onChange={(instagramUrl) => set({ instagramUrl })} hint={instagram ? `Shown as @${instagram}` : "Type your name or paste the link"} />
         <Text label="Facebook link" type="url" value={content.facebookUrl} onChange={(facebookUrl) => set({ facebookUrl })} placeholder="https://www.facebook.com/" hint="Leave empty to hide Facebook" />
       </div>
     </Card>

@@ -62,10 +62,11 @@ function catalog(allowed = true, queryError = null) {
     serverTimestamp: () => "SERVER_TIMESTAMP", deleteField: () => "DELETE_FIELD",
     updateDoc: async (...args) => calls.push(["update", ...args]),
     addDoc: async (...args) => { calls.push(["create", ...args]); return { id: "copy-id" }; },
-    writeBatch: () => ({ update: (...args) => calls.push(["batch", ...args]), commit: async () => calls.push(["commit"]) }),
+    writeBatch: () => ({ set: (...args) => calls.push(["set", ...args]), update: (...args) => calls.push(["batch", ...args]), commit: async () => calls.push(["commit"]) }),
   };
   const service = load("src/lib/productService.ts", {
-    "@/data/drop": { mergeCatalogue: (saved) => saved },
+    "@/data/drop": { mergeCatalogue: (saved) => saved, retiredSlugs: new Set(["old-tee"]), isDropSlug: (slug) => slug === "drop-tee",
+      dropProducts: [{ id: "drop-tee", slug: "drop-tee", name: "Drop", price: 1199, sellingPrice: 1199, images: ["/a.webp"], status: "published" }] },
     "@/lib/contentService": { resolveCollectionSlug: (slug) => (slug ?? "").trim().toLowerCase() },
     "@/lib/firestoreAccess": {
       firestore: async () => fs, showChangesNow: async () => {},
@@ -80,14 +81,14 @@ test("public catalog queries constrain status even when the client is signed out
   await service.getPublicProducts();
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["query", ["products", ["status", "in", ["published", "sold-out"]]]]]);
   await assert.rejects(service.getProducts(), /Admin required/);
-  await assert.rejects(service.updateProduct("p1", { name: "Changed" }), /Admin required/);
-  await assert.rejects(service.bulkSetProductStatus(["p1"], "published"), /Admin required/);
+  await assert.rejects(service.saveProducts([{ product: { id: "p1", slug: "tee" }, patch: { name: "Changed" } }]), /Admin required/);
+  await assert.rejects(service.deleteProduct({ id: "p1", slug: "tee" }), /Admin required/);
   assert.equal(calls.length, 1);
 });
 
 test("clearing an optional product field deletes it without clearing omitted fields", async () => {
   const { service, calls } = catalog();
-  await service.updateProduct("p1", { collection: undefined, sellingPrice: 599 });
+  await service.saveProducts([{ product: { id: "p1", slug: "tee" }, patch: { collection: undefined, sellingPrice: 599 } }]);
   const [, path, data] = calls[0];
   assert.equal(path, "products/p1");
   assert.equal(data.collection, "DELETE_FIELD");
@@ -100,21 +101,65 @@ test("catalog outages reject instead of presenting products as missing", async (
   await assert.rejects(service.getProductBySlugFromFirebase("tee"), /Catalog offline/);
 });
 
-test("bulk product changes are bounded and duplicates remain unpublished", async () => {
+test("bulk product changes are bounded and copies remain hidden", async () => {
   const { service, calls } = catalog();
-  await assert.rejects(service.bulkSetProductStatus([], "published"));
-  await assert.rejects(service.bulkSetProductStatus(Array.from({length: 201}, (_, i) => String(i)), "published"));
+  const product = { id: "p1", slug: "tee", name: "Tee", price: 499, createdAt: "OLD", status: "published", inCode: false, retired: false };
+  await assert.rejects(service.saveProducts(Array.from({ length: 201 }, () => ({ product, patch: {} }))));
   assert.equal(calls.length, 0);
-  await service.bulkSetProductStatus(["p1", "p1"], "archived");
-  assert.equal(calls.filter(c => c[0] === "batch").length, 1);
+  await service.saveProducts([{ product, patch: { status: "draft" } }]);
+  assert.equal(calls[0][2].status, "draft");
   assert.equal(calls.at(-1)[0], "commit");
-  await service.duplicateProduct({ id: "p1", name: "Tee", slug: "tee", price: 499, createdAt: "OLD", status: "published", isBestSeller: true });
+  await service.duplicateProduct(product, [product]);
   const copy = calls.at(-1)[2];
   assert.equal(copy.status, "draft");
-  assert.equal(copy.isBestSeller, false);
-  assert.equal(Object.hasOwn(copy, "id"), false);
-  assert.notEqual(copy.slug, "tee");
+  for (const key of ["id", "inCode", "retired"]) assert.equal(Object.hasOwn(copy, key), false);
+  assert.equal(copy.slug, "tee-copy");
   assert.notEqual(copy.createdAt, "OLD");
+});
+
+test("a shirt from the code gets a full saved copy, and stays readable when hidden", async () => {
+  const { service, calls } = catalog();
+  const product = { id: "drop-tee", slug: "drop-tee", inCode: true };
+  await service.saveProducts([{ product, patch: { sellingPrice: 999 } }]);
+  const [kind, path, data] = calls[0];
+  assert.deepEqual([kind, path], ["set", "products/drop-tee"]);
+  assert.deepEqual([data.name, data.price, data.sellingPrice, data.displayPrice], ["Drop", 999, 999, "₹999"]);
+  await service.saveProducts([{ product, patch: { status: "draft" } }]);
+  assert.deepEqual([calls.at(-2)[2].status, calls.at(-2)[2].hidden], ["published", true]);
+  await service.saveProducts([{ product: { ...product, inCode: false }, patch: { status: "sold-out" } }]);
+  assert.deepEqual([calls.at(-2)[2].status, calls.at(-2)[2].hidden], ["sold-out", false]);
+  await assert.rejects(service.deleteProduct(product), /only be hidden/);
+});
+
+test("a new product never takes the address of an old, hidden or coded one", () => {
+  const { service } = catalog();
+  assert.equal(service.freeSlug("God's Tee-Black / Red", []), "gods-tee-black-red");
+  assert.equal(service.freeSlug("Old Tee", []), "old-tee-2");
+  assert.equal(service.freeSlug("drop tee", [{ slug: "drop-tee-2" }]), "drop-tee-3");
+});
+
+test("contact details are cleaned once, and old settings are ignored", () => {
+  const drop = load("src/data/drop.ts");
+  const content = load("src/lib/contentService.ts", { "@/lib/homePresentation": load("src/lib/homePresentation.ts"), "@/lib/firestoreAccess": {},
+    "@/lib/checkout": load("src/lib/checkout.ts"), "@/data/drop": drop, "@/lib/site": load("src/lib/site.ts") });
+  const saved = content.normaliseHomeContent({ whatsappNumber: "9207300901", phoneNumber: "", instagramUsername: "@jittok", instagramUrl: "https://www.instagram.com/jittok.in?utm_source=qr",
+    supportEmail: "not an email", facebookUrl: "javascript:alert(1)", reelsItems: [{}], sectionVisibility: { hero: false, reels: true } });
+  assert.equal(saved.whatsappNumber, "919207300901");
+  assert.equal(saved.instagramUsername, "@jittok.in");
+  assert.equal(saved.instagramUrl, "https://www.instagram.com/jittok.in/");
+  assert.equal(saved.supportEmail, "jittokofficial@gmail.com");
+  assert.equal(saved.facebookUrl, "");
+  assert.equal("reelsItems" in saved || "reels" in saved.sectionVisibility, false);
+  assert.deepEqual([saved.sectionVisibility.hero, saved.sectionVisibility.campaign], [false, true]);
+  assert.deepEqual(plain(saved.newShirts), plain(drop.newShirtSlugs));
+  assert.equal(content.getInstagramName("https://evil.example/jittok"), "");
+});
+
+test("colours can be joined and split in admin", () => {
+  const colours = load("src/lib/colours.ts", { "@/data/drop": { colourGroups: [["a", "b"]] } });
+  const names = (products) => colours.groupColours(products).map((group) => group.map(({ slug }) => slug).join("+"));
+  assert.deepEqual(plain(names([{ slug: "b" }, { slug: "a" }, { slug: "c" }])), ["a+b", "c"]);
+  assert.deepEqual(plain(names([{ slug: "a" }, { slug: "b", colourOf: "" }, { slug: "c", colourOf: "a" }])), ["a+c", "b"]);
 });
 
 test("launch changes at the exact India-time boundary and requires a valid image and date", () => {
@@ -221,10 +266,11 @@ test("orders are still saved when the published rules are the older ones", async
 
 test("the new drop hides old tees and gives way to the admin version", () => {
   const drop = load("src/data/drop.ts");
-  const merged = drop.mergeCatalogue([{ slug: "henley-01-black-black" }, { slug: "brand-new-tee" }, { slug: "camo-raglan-long-sleeve", price: 1 }]);
+  const merged = drop.mergeCatalogue([{ slug: "henley-01-black-black" }, { slug: "brand-new-tee" }, { slug: "burgundy-raglan-long-sleeve", hidden: true }, { slug: "camo-raglan-long-sleeve", price: 1 }]);
   const slugs = merged.map((product) => product.slug);
   assert.equal(slugs.includes("henley-01-black-black"), false);
   assert.equal(slugs.includes("brand-new-tee"), true);
+  assert.equal(slugs.includes("burgundy-raglan-long-sleeve"), false);
   assert.equal(slugs.filter((slug) => slug === "camo-raglan-long-sleeve").length, 1);
   assert.equal(merged.find((product) => product.slug === "camo-raglan-long-sleeve").price, 1);
 });

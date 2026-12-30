@@ -27,14 +27,20 @@ The code now permits admin access only to **jittokofficial@gmail.com** with veri
 
 After release, test storefront search, collection pages, product links, and cart enquiry creation while signed out. Test the owner login and a different test account separately. Use a staging database for mutation tests where possible.
 
-## Using the new controls
+## Using the controls
 
-- **`/admin/products`:** Select up to 200 products; apply a status or category; export the visible list; duplicate a product into a new draft. Clearing an optional field in the editor now removes its old saved value.
-- **`/admin/orders`:** Save courier, tracking number/link, internal notes, and exchange/refund records. These are manual records of WhatsApp handling; marking a refund does not send money. Exports include these fields. A website enquiry is not evidence of payment.
-- **`/admin/content`:** Set desktop/mobile hero images, optional headline, button text/destination, mobile promo image/destination, and section visibility. The existing banner control sets the desktop promo image. Preview changes before saving.
-- **Scheduled hero:** Enter the time in India Standard Time. At that time the launch image, headline, and link replace the regular hero (open pages check approximately every 15 seconds). This does not schedule product publication. Mobile images fall back to desktop images when blank.
+- **`/admin/dashboard`:** new orders and quick links.
+- **`/admin/orders`:** confirm, send and track orders, with ready-written customer messages. Marking a refund does not send money.
+- **`/admin/products`:** add, edit, hide, show, duplicate or delete shirts; photos, price and stock per size. The starting shirts in `src/data/drop.ts` can be hidden but not deleted; the first edit saves a copy in Firestore. Stock is not lowered automatically by orders.
+- **`/admin/categories`:** which shirts belong to each collection.
+- **`/admin/homepage`:** photos, words and shirts of each home page section, and which sections show. The old `/admin/content` address leads here.
+- **`/admin/contact`:** email, phone, WhatsApp, Instagram, Facebook and location, used across the site.
+- **`/admin/texts`:** About, delivery, exchange, care, size and Google texts.
+- **`/admin/payment`:** COD, its charge, and prepaid details.
+- **`/admin/profit`:** private costs and profit.
+- **`/admin/setup`:** checks whether the Firebase rules are published, and copies them for pasting.
 
-No Razorpay integration, AI try-on service, new inventory system, customer accounts, or upload-security changes were added. The existing upload endpoint remains outside this security change, as requested.
+Photo uploads now require the signed-in owner. There is no Razorpay integration and no automatic email.
 
 ## Local checks
 

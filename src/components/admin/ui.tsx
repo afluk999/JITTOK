@@ -21,11 +21,11 @@ export function Note({ notice }: { notice: Notice }) {
   return <div role="status">{notice ? <p className="ad-note" data-tone={notice.tone}>{notice.text}</p> : null}</div>;
 }
 
-export function Card({ title, text, on, onSwitch, children }: { title: string; text?: string; on?: boolean; onSwitch?: (on: boolean) => void; children?: ReactNode }) {
+export function Card({ title, text, on, words = ["Shown", "Hidden"], onSwitch, children }: { title: string; text?: string; on?: boolean; words?: [string, string]; onSwitch?: (on: boolean) => void; children?: ReactNode }) {
   return <section className="ad-card" data-off={on === false} aria-label={title}>
     <div className="ad-card__head">
       <div><h2>{title}</h2>{text ? <p>{text}</p> : null}</div>
-      {onSwitch ? <Switch label={on ? "Shown" : "Hidden"} name={`Show ${title}`} on={on ?? true} onChange={onSwitch} /> : null}
+      {onSwitch ? <Switch label={on ? words[0] : words[1]} name={`${title}: ${words[0]}`} on={on ?? true} onChange={onSwitch} /> : null}
     </div>
     {children ? <div className="ad-card__body">{children}</div> : null}
   </section>;

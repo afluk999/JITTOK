@@ -40,14 +40,14 @@ export default function PaymentEditor() {
 
   return <>
     <PageHead title="Payment and delivery" text="What customers can choose at checkout, and what they pay for delivery." />
-    <Card title="Prepaid" text="The customer pays you before you send the order." on={checkout.prepaidEnabled} onSwitch={(prepaidEnabled) => change({ prepaidEnabled })}>
+    <Card title="Prepaid" text="The customer pays you before you send the order." words={["On", "Off"]} on={checkout.prepaidEnabled} onSwitch={(prepaidEnabled) => change({ prepaidEnabled })}>
       <div className="ad-grid">
         <Amount label="Delivery charge (₹)" {...amount("prepaidShipping")} hint="Empty means free" />
         <Amount label="Discount for paying first (%)" max={90} {...amount("prepaidDiscountPercent")} hint="Empty means none" />
         <Amount label="Delivery saving to show (₹)" {...amount("shippingValue")} hint="What delivery would normally cost. Empty hides it." />
       </div>
     </Card>
-    <Card title="Cash on delivery" text="The customer pays the courier." on={checkout.codEnabled} onSwitch={(codEnabled) => change({ codEnabled })}>
+    <Card title="Cash on delivery" text="The customer pays the courier." words={["On", "Off"]} on={checkout.codEnabled} onSwitch={(codEnabled) => change({ codEnabled })}>
       <div className="ad-grid"><Amount label="Delivery charge (₹)" {...amount("codShipping")} hint="Empty means free" /></div>
     </Card>
     <Card title="Free delivery on big orders">

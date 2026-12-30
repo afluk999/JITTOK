@@ -9,7 +9,7 @@ export const productLabel = (product: AdminProduct) => product.variant ? `${prod
 export function ProductThumb({ product }: { product: AdminProduct }) {
   const photo = getProductImage(product, "front")?.url;
   // eslint-disable-next-line @next/next/no-img-element -- a small preview for the owner, not part of the shop
-  return photo ? <img src={preview(photo, 200)} alt="" loading="lazy" /> : <span className="ad-thumb" />;
+  return photo ? <img className="ad-thumb" src={preview(photo, 200)} alt="" loading="lazy" /> : <span className="ad-thumb" />;
 }
 
 // Tick the shirts you want, then put them in order.

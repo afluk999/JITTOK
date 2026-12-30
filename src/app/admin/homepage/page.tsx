@@ -60,7 +60,7 @@ export default function HomePageEditor() {
   const section = (key: keyof HomeSectionVisibility) => ({ on: content.sectionVisibility[key], onSwitch: (on: boolean) => set({ sectionVisibility: { ...content.sectionVisibility, [key]: on } }) });
   const picker = (title: string, chosen: string[], key: "bestSellers" | "newShirts" | "moreShirts") => products
     ? <ProductPicker title={title} products={products} chosen={chosen} onChange={(slugs) => set({ [key]: slugs })} /> : <Note notice={{ text: problem || "Loading the shirts", tone: problem ? "red" : undefined }} />;
-  const best = products ? getBestSellers(products.filter((item) => !item.retired && item.status !== "draft" && item.status !== "archived"), content.bestSellers).map(({ slug }) => slug) : [];
+  const best = products ? getBestSellers(products.filter((item) => !item.retired && item.status !== "draft" && item.status !== "archived"), content.bestSellers).map(({ slug }) => slug).slice(0, content.bestSellers.length || 4) : [];
 
   return <>
     <PageHead title="Home page" text="The parts are in the same order as on the website. Switch a part off to hide it.">
