@@ -131,6 +131,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${SITE_URL}/contact` },
       { url: `${SITE_URL}/shipping` },
       { url: `${SITE_URL}/size-guide` },
+      { url: `${SITE_URL}/faq` },
+      { url: `${SITE_URL}/privacy` },
+      { url: `${SITE_URL}/terms` },
+      { url: `${SITE_URL}/cookies` },
     ];
   } catch (error) {
     console.error("SITEMAP PRODUCT LOAD ERROR:", error);

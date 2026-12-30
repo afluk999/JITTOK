@@ -107,10 +107,19 @@ export type HomeContent = {
   // Empty until the shop has a Facebook page to link to.
   facebookUrl: string;
   location: string;
+  // Who runs the shop. Each one stays off the website until the owner fills it in.
+  businessName: string;
+  businessAddress: string;
+  gstNumber: string;
+  // The person who answers complaints.
+  complaintsName: string;
 
   brandStatement: string;
   deliveryTime: string;
   exchangeText: string;
+  // Empty until the owner has decided on a rule. The website then says nothing about it.
+  cancelText: string;
+  refundText: string;
   // Shown on every product that has no text of its own. Empty shipping text = written from the settings.
   shippingText: string;
   careText: string;
@@ -196,10 +205,16 @@ export const defaultHomeContent: HomeContent = {
   instagramUsername: "@jittok.in",
   facebookUrl: "",
   location: "Kerala, India",
+  businessName: "",
+  businessAddress: "",
+  gstNumber: "",
+  complaintsName: "",
 
   brandStatement: "JITTOK creates everyday essentials with clean design, comfort, and confidence.",
   deliveryTime: DELIVERY_TIME,
   exchangeText: "If the size is not right, message us within 7 days of delivery. The item needs to be unworn and unwashed, with its tags and packaging.",
+  cancelText: "",
+  refundText: "",
   shippingText: "",
   careText: "Machine wash cold with similar colours. Do not bleach. Tumble dry low or hang dry. Iron on low heat if needed, avoiding any printed graphics.",
   sizeText: "If you are between sizes, choose the bigger one for a relaxed, oversized look.",
@@ -495,6 +510,12 @@ export function getInstagramName(value: string): string {
   return /^[A-Za-z0-9._]{1,30}$/.test(name) ? name : "";
 }
 
+// 15 letters and digits, such as 32ABCDE1234F1Z5. Returns "" when it is not a GST number.
+export function cleanGstNumber(value: unknown): string {
+  const text = typeof value === "string" ? value.replace(/\s/g, "").toUpperCase() : "";
+  return /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(text) ? text : "";
+}
+
 export function isEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
@@ -573,10 +594,16 @@ export function normaliseHomeContent(data: Partial<HomeContent>): HomeContent {
     instagramUsername: `@${instagram}`,
     facebookUrl: typeof data.facebookUrl === "string" && data.facebookUrl.trim().startsWith("https://") ? data.facebookUrl.trim() : "",
     location: cleanText(data.location, d.location),
+    businessName: optionalText(data.businessName, d.businessName),
+    businessAddress: optionalText(data.businessAddress, d.businessAddress),
+    gstNumber: cleanGstNumber(data.gstNumber),
+    complaintsName: optionalText(data.complaintsName, d.complaintsName),
 
     brandStatement: cleanText(data.brandStatement, d.brandStatement),
     deliveryTime: cleanText(data.deliveryTime, d.deliveryTime),
     exchangeText: cleanText(data.exchangeText, d.exchangeText),
+    cancelText: optionalText(data.cancelText, d.cancelText),
+    refundText: optionalText(data.refundText, d.refundText),
     shippingText: optionalText(data.shippingText, d.shippingText),
     careText: cleanText(data.careText, d.careText),
     sizeText: cleanText(data.sizeText, d.sizeText),

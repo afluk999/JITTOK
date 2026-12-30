@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata = pageMetadata({ title: "Shipping and Returns", description: "JITTOK delivery times, shipping charges, cash on delivery and size exchanges.", path: "/shipping" });
 
 export default async function ShippingPage() {
-  const { checkout, deliveryTime, exchangeText, supportEmail } = (await getServerHome()).content;
+  const { checkout, deliveryTime, exchangeText, cancelText, refundText, supportEmail } = (await getServerHome()).content;
   const charge = (method: "prepaid" | "cod") => {
     const shipping = getQuote(1, method, checkout).shipping;
     return shipping === 0 ? "free shipping" : `${formatPrice(shipping)} shipping`;
@@ -24,6 +24,8 @@ export default async function ShippingPage() {
     </ul>
     <h2>Size exchange</h2>
     <p>{exchangeText}</p>
+    {cancelText ? <><h2>Cancelling an order</h2><p>{cancelText}</p></> : null}
+    {refundText ? <><h2>Refunds</h2><p>{refundText}</p></> : null}
     <h2>Need help?</h2>
     <p>Message us on WhatsApp with your order ID, or email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p>
   </InfoPage>;

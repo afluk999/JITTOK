@@ -23,6 +23,8 @@ export default function TextsEditor() {
     <Card title="Delivery and exchange">
       <Text label="Delivery time" {...text("deliveryTime")} hint="Used in the cart, checkout, shipping page, About page and WhatsApp messages" />
       <Text label="Size exchange rule" rows={3} {...text("exchangeText")} hint="Used on the shipping page, About page and product pages" />
+      <Text label="Cancelling an order" rows={3} {...text("cancelText")} hint="Until when can a customer cancel? Shown on the shipping and questions pages. Empty hides it." />
+      <Text label="Refund rule" rows={3} {...text("refundText")} hint="When do you give money back, how, and in how many days? Shown on the shipping and questions pages. Empty hides it." />
     </Card>
     <Card title="Product pages" text="Used for every product that has no text of its own.">
       <Text label="Shipping and returns" rows={4} {...text("shippingText")} placeholder={getShippingText({ ...content, shippingText: "" })} hint="Leave empty and the website writes it from your payment and delivery settings" />

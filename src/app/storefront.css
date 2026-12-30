@@ -520,6 +520,29 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-prose h2 { margin: 40px 0 10px; font-size: 20px; font-weight: 800; color: var(--jt-ink); }
 .jt-prose p + p { margin-top: 14px; }
 .jt-prose ul { padding-left: 20px; }
+.jt-prose table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
+.jt-prose :is(th, td) { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--jt-line); text-align: left; vertical-align: top; }
+.jt-prose th { color: var(--jt-ink); font-weight: 700; }
+.jt-faq { border-top: 1px solid var(--jt-line); }
+.jt-faq details { border-bottom: 1px solid var(--jt-line); }
+.jt-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 62px; padding: 14px 0; color: var(--jt-ink); font-weight: 700; line-height: 1.4; cursor: pointer; list-style: none; }
+.jt-faq summary::-webkit-details-marker { display: none; }
+.jt-faq summary::after { content: "+"; flex: none; font-size: 24px; font-weight: 400; line-height: 1; }
+.jt-faq details[open] summary::after { content: "\2013"; }
+.jt-faq details > p { padding-bottom: 22px; }
+
+.jt-prose--contact a { color: inherit; }
+.jt-empty--page { background: none; }
+
+/* Cookie notice: a small white box, above the buy bar on phones */
+.jt-cookies { position: fixed; z-index: 890; bottom: 20px; left: 20px; width: min(400px, calc(100vw - 32px)); padding: 20px 22px; border: 1px solid var(--jt-line); background: #fff; box-shadow: 0 10px 34px rgba(17, 17, 17, 0.12); }
+.jt-cookies p { font-size: 14px; line-height: 1.6; color: var(--jt-soft); }
+.jt-cookies div { display: flex; align-items: center; gap: 22px; margin-top: 14px; }
+.jt-cookies .jt-btn { min-height: 44px; padding: 0 30px; }
+@media (max-width: 768px) {
+  .jt-cookies { bottom: calc(14px + env(safe-area-inset-bottom)); left: 16px; padding: 16px 18px; }
+  body:has(.jt-buybar[data-on="true"]) .jt-cookies { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
 
 /* Navigation */
 .jt-nav { --side: clamp(20px, 3vw, 44px); position: fixed; z-index: 1000; top: 34px; right: 0; left: 0; pointer-events: none; font-family: var(--jt-text); transition: transform 320ms ease, opacity 280ms ease; }
