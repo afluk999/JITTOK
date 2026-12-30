@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import CookieNotice from "@/components/CookieNotice";
 import Navbar from "@/components/Navbar";
 import SiteLoader from "@/components/SiteLoader";
 
@@ -11,5 +12,6 @@ export default function StorefrontShell({ children }: { children: React.ReactNod
   return <>
     {!admin && <><SiteLoader /><AnnouncementBar /><Navbar /></>}
     {children}
+    {!admin && path !== "/checkout" && <CookieNotice />}
   </>;
 }

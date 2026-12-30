@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { HomeContent } from "@/lib/contentService";
 
 // The saved settings that every page needs. The server sends them with the page.
-export type ShopInfo = Pick<HomeContent, "announcements" | "checkout" | "brandStatement" | "instagramUrl" | "instagramUsername" | "facebookUrl" | "whatsappNumber" | "phoneNumber" | "supportEmail" | "location" | "deliveryTime">;
+export type ShopInfo = Pick<HomeContent, "announcements" | "checkout" | "brandStatement" | "instagramUrl" | "instagramUsername" | "facebookUrl" | "whatsappNumber" | "phoneNumber" | "supportEmail" | "location" | "businessName" | "businessAddress" | "gstNumber" | "complaintsName" | "deliveryTime">;
 
 const ShopInfoContext = createContext<ShopInfo | null>(null);
 

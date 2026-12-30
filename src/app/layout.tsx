@@ -119,7 +119,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, deliveryTime } = (await getServerHome()).content;
+  const { announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, businessName, businessAddress, gstNumber, complaintsName, deliveryTime } = (await getServerHome()).content;
 
   return (
     <html
@@ -139,7 +139,7 @@ export default async function RootLayout({
       </head>
 
       <body>
-        <ShopInfoProvider info={{ announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, deliveryTime }}>
+        <ShopInfoProvider info={{ announcements, checkout, brandStatement, instagramUrl, instagramUsername, facebookUrl, whatsappNumber, phoneNumber, supportEmail, location, businessName, businessAddress, gstNumber, complaintsName, deliveryTime }}>
           <CartProvider>
             <WishlistProvider>
               <RouteScrollManager />

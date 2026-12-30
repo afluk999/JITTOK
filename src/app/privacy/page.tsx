@@ -1,3 +1,4 @@
+import Link from "next/link";
 import InfoPage from "@/components/InfoPage";
 import { getServerHome } from "@/lib/serverCatalog";
 import { pageMetadata } from "@/lib/seo";
@@ -13,7 +14,7 @@ export default async function PrivacyPage() {
     <h2>How we use it</h2>
     <p>We use these details to confirm, deliver and support your order. We share your name, phone number and address with the courier or production partner who handles it. We do not sell your information.</p>
     <h2>On your device</h2>
-    <p>Your cart, saved items and recent order IDs are kept in your own browser so you can come back to them. Clearing your browser data removes them.</p>
+    <p>Your cart, saved items and recent order IDs are kept in your own browser so you can come back to them. Clearing your browser data removes them. We do not use advertising or tracking cookies. The <Link href="/cookies">cookies page</Link> lists everything we keep.</p>
     <h2>Services we rely on</h2>
     <p>Orders are stored with Google Firebase. Conversations happen on WhatsApp, under WhatsApp’s own privacy policy.</p>
     <h2>Your choices</h2>

@@ -155,6 +155,7 @@ export default function CheckoutPage() {
           {problem ? <p className="jt-error" role="alert" style={{ marginBottom: 14 }}>{problem}</p> : null}
           <button type="submit" className="jt-btn jt-btn--wide jt-btn--big" disabled={sending || blocked}>{sending ? "Placing your order…" : "Order now"}</button>
           <p className="jt-note">You do not pay on this page. We check your size, then confirm the order with you on WhatsApp. Delivery takes {deliveryTime}.</p>
+          <p className="jt-note">By ordering you agree to our <Link href="/terms" target="_blank">terms</Link> and <Link href="/privacy" target="_blank">privacy page</Link>.</p>
         </aside>
       </form>
     </div></main>

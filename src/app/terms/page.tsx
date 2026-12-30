@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BusinessDetails from "@/components/BusinessDetails";
 import InfoPage from "@/components/InfoPage";
 import { getServerHome } from "@/lib/serverCatalog";
 import { pageMetadata } from "@/lib/seo";
@@ -19,5 +20,6 @@ export default async function TermsPage() {
     <p>We photograph products as accurately as we can. Colours can look a little different from one screen to another.</p>
     <h2>Questions</h2>
     <p>Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> before you order.</p>
+    <BusinessDetails />
   </InfoPage>;
 }

@@ -149,6 +149,10 @@ test("contact details are cleaned once, and old settings are ignored", () => {
   assert.equal(saved.instagramUrl, "https://www.instagram.com/jittok.in/");
   assert.equal(saved.supportEmail, "jittokofficial@gmail.com");
   assert.equal(saved.facebookUrl, "");
+  // Nothing about the business or refunds is claimed until the owner writes it.
+  assert.deepEqual([saved.businessName, saved.businessAddress, saved.gstNumber, saved.complaintsName, saved.cancelText, saved.refundText], ["", "", "", "", "", ""]);
+  assert.equal(content.cleanGstNumber("32abcde1234f1z5"), "32ABCDE1234F1Z5");
+  assert.equal(content.cleanGstNumber("12345"), "");
   assert.equal("reelsItems" in saved || "reels" in saved.sectionVisibility, false);
   assert.deepEqual([saved.sectionVisibility.hero, saved.sectionVisibility.campaign], [false, true]);
   assert.deepEqual(plain(saved.newShirts), plain(drop.newShirtSlugs));

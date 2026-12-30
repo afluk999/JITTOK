@@ -29,6 +29,7 @@ export default function Footer() {
         <nav className="jt-footer__links" aria-label="Help">
           <h2>Help</h2>
           <Link href="/orders">Track order</Link>
+          <Link href="/faq">Questions</Link>
           <Link href="/size-guide">Size guide</Link>
           <Link href="/shipping">Shipping and returns</Link>
           <Link href="/contact">Contact</Link>
@@ -48,7 +49,7 @@ export default function Footer() {
       </Link>
       <div className="jt-footer__end">
         <p>© {new Date().getFullYear()} JITTOK. All rights reserved.</p>
-        <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+        <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/cookies">Cookies</Link></nav>
       </div>
     </div>
   </footer>;

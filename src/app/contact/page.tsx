@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BusinessDetails from "@/components/BusinessDetails";
 import Footer from "@/components/Footer";
 import { formatPhone } from "@/lib/format";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
@@ -314,6 +315,7 @@ ${message || "I want to know more about your products."}`;
               </button>
             </form>
           </section>
+          <div className="jt-prose jt-prose--contact"><BusinessDetails /></div>
         </div>
       </main>
 
@@ -374,8 +376,8 @@ function Input({
   onChange: (value: string) => void;
 }) {
   return (
-    <>
-      <label
+    <label style={{ display: "block" }}>
+      <span
         style={{
           display: "block",
           marginBottom: "10px",
@@ -386,7 +388,7 @@ function Input({
         }}
       >
         {label}
-      </label>
+      </span>
 
       <input
         value={value}
@@ -404,7 +406,7 @@ function Input({
           color: "#111",
         }}
       />
-    </>
+    </label>
   );
 }
 

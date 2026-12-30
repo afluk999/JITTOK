@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [...retiredSlugs].map((slug) => ({ source: `/product/${slug}`, destination: "/collections", permanent: false }));
   },
+  // Basic browser protection: no other website can show the shop inside its own page.
+  async headers() {
+    return [{ source: "/:path*", headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ] }];
+  },
   images: {
     // Few sizes, kept for a month: a resized photo is then nearly always ready to send.
     deviceSizes: [640, 828, 1200, 1920],
