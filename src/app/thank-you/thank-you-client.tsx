@@ -10,6 +10,7 @@ import { paymentLabels } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
 import type { FirebaseProduct } from "@/lib/productService";
 import { getOrderMessage, getRecentOrders, type RecentOrder } from "@/lib/recentOrders";
+import { groupColours } from "@/lib/colours";
 import { mixProducts } from "@/lib/shopLines";
 import { useShopInfo } from "@/context/ShopInfoContext";
 import { trackingQuestion, whatsappLink } from "@/lib/whatsapp";
@@ -39,7 +40,7 @@ export default function ThankYou({ reference, products }: { reference: string; p
   </>;
 
   const ordered = new Set(order.items.map((item) => item.slug));
-  const related = mixProducts(products.filter((product) => !ordered.has(product.slug)), 6);
+  const related = mixProducts(groupColours(products).filter((colours) => !colours.some(({ slug }) => ordered.has(slug))).map(([first]) => first), 6);
 
   return <>
     <main className="jt jt-page"><div className="jt-wrap">

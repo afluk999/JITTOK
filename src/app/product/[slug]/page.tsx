@@ -4,6 +4,7 @@ import { getServerHome, getServerProduct, getServerProducts } from "@/lib/server
 import { getProductCollection, getProductDescription, getProductSellingPrice, type FirebaseProduct } from "@/lib/productService";
 import ProductPage from "./product-client";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { getColourName, getColours, groupColours } from "@/lib/colours";
 import { getSuggestions } from "@/lib/shopLines";
 import { getQuote } from "@/lib/checkout";
 import { absoluteUrl, getSearchName, pageMetadata, productUrl } from "@/lib/seo";
@@ -26,7 +27,12 @@ export default async function Page({ params }: Props) {
   const product = await getServerProduct((await params).slug);
   if (!product) notFound();
   const serializable = JSON.parse(JSON.stringify(product)) as FirebaseProduct;
-  const suggestions = JSON.parse(JSON.stringify(getSuggestions(product, await getServerProducts()))) as FirebaseProduct[];
+  const products = await getServerProducts();
+  const colours = getColours(product, products);
+  // Other shirts only, each with all of its colours.
+  const others = groupColours(products.filter((item) => !colours.some(({ slug }) => slug === item.slug)));
+  const picked = getSuggestions(product, others.map(([first]) => first), 4);
+  const suggestions = JSON.parse(JSON.stringify(picked.flatMap((first) => getColours(first, products)))) as FirebaseProduct[];
   const { checkout } = (await getServerHome()).content;
   const price = getProductSellingPrice(product);
   const collection = getProductCollection(product);
@@ -53,5 +59,6 @@ export default async function Page({ params }: Props) {
     { "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })) },
   ] };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
-    <ProductPage key={product.id || product.slug} initialProduct={serializable} suggestions={suggestions} /></>;
+    <ProductPage key={product.id || product.slug} initialProduct={serializable} suggestions={suggestions}
+      colours={colours.map((item) => ({ slug: item.slug, name: getColourName(item) }))} /></>;
 }

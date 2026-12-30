@@ -1,4 +1,4 @@
-import ProductBox from "@/components/ProductBox";
+import ProductBoxes from "@/components/ProductBoxes";
 import type { FirebaseProduct } from "@/lib/productService";
 
 // A row of chosen shirts, in the same look as the best sellers.
@@ -8,7 +8,7 @@ export default function NewShirts({ products, slugs, label }: { products: Fireba
 
   return <section className="jt jt-section jt-bestsellers" aria-label={label}>
     <div className="jt-wrap">
-      <div className={shirts.length === 2 ? "jt-boxes jt-boxes--two" : "jt-boxes"}>{shirts.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
+      <ProductBoxes products={shirts} centred />
     </div>
   </section>;
 }

@@ -72,6 +72,12 @@ export const dropProducts: FirebaseProduct[] = [
     ["pink-gradient-crewneck-front.webp", "pink-gradient-crewneck-back.webp"], 16),
 ];
 
+// One shirt in more than one colour: shown as a single product with a colour choice. The first colour is shown first.
+export const colourGroups = [
+  ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve"],
+  ["black-gods-hands-tee", "blue-gods-hands-tee"],
+];
+
 // The second row of shirts on the home page, in this order.
 export const newShirtSlugs = ["black-arabic-raglan-long-sleeve", "white-arabic-raglan-long-sleeve", "black-gods-hands-tee", "blue-gods-hands-tee"];
 // Under the garage photo.

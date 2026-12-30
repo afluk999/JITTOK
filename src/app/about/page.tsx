@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import ProductBox from "@/components/ProductBox";
+import ProductBoxes from "@/components/ProductBoxes";
 import { getQuote } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
 import { getProductImage, type FirebaseProduct } from "@/lib/productService";
@@ -34,7 +34,7 @@ export default async function AboutPage() {
     return charge === 0 ? "Free shipping" : `${formatPrice(charge)} shipping`;
   };
   const shirts = products.filter((product) => product.isBestSeller && getProductImage(product, "front"))
-    .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999)).slice(0, 4);
+    .sort((a, b) => (a.bestSellerOrder ?? 999) - (b.bestSellerOrder ?? 999));
 
   return <>
     <main className="jt jt-page jt-about">
@@ -63,7 +63,7 @@ export default async function AboutPage() {
 
         {shirts.length > 0 ? <section className="jt-about__part" aria-labelledby="about-shop">
           <div className="jt-shop"><h2 id="about-shop" className="jt-heading">In the shop now</h2><Link href="/collections" className="jt-link">View all</Link></div>
-          <div className="jt-boxes">{shirts.map((product) => <ProductBox key={product.slug} product={product} />)}</div>
+          <ProductBoxes products={shirts} max={4} />
         </section> : null}
 
         <section className="jt-about__part" aria-labelledby="about-orders">

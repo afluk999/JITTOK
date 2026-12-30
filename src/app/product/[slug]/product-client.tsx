@@ -9,7 +9,7 @@ import BuyNowOptions from "@/components/BuyNowOptions";
 import Footer from "@/components/Footer";
 import Modal from "@/components/Modal";
 import Price from "@/components/Price";
-import ProductBox from "@/components/ProductBox";
+import ProductBoxes from "@/components/ProductBoxes";
 import ProductImage from "@/components/ProductImage";
 import SizeChart from "@/components/SizeChart";
 import SizePicker from "@/components/SizePicker";
@@ -35,7 +35,9 @@ function written(saved: string | undefined, fallback: string) {
   return text.length >= 15 ? text : fallback;
 }
 
-export default function ProductPage({ initialProduct: product, suggestions }: { initialProduct: FirebaseProduct; suggestions: FirebaseProduct[] }) {
+export default function ProductPage({ initialProduct: product, suggestions, colours }: {
+  initialProduct: FirebaseProduct; suggestions: FirebaseProduct[]; colours: { slug: string; name: string }[];
+}) {
   const router = useRouter();
   const { addToCart, setCartQuantity, setPaymentMethod, checkout } = useCart();
   const { toggle, isWishlisted } = useWishlist();
@@ -138,6 +140,9 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
                 </button>
               </div>
               {product.variant ? <p className="jt-buy__meta">{product.variant}</p> : null}
+              {colours.length > 1 ? <nav className="jt-colours" aria-label="Colour">
+                {colours.map(({ slug, name }) => <Link key={slug} href={`/product/${slug}`} replace scroll={false} className="jt-colour" data-colour={name.toLowerCase()} aria-current={slug === product.slug ? "page" : undefined}>{name}</Link>)}
+              </nav> : null}
               <Price product={product} />
               {checkout.prepaidEnabled && prepaidShipping === 0 ? <p className="jt-buy__offer">Free shipping on prepaid</p> : null}
             </div>
@@ -183,7 +188,7 @@ export default function ProductPage({ initialProduct: product, suggestions }: { 
 
         {suggestions.length > 0 ? <section className="jt-more" aria-labelledby="more">
           <div className="jt-shop"><h2 id="more" className="jt-heading">You might also like</h2><Link href="/collections" className="jt-link">View all</Link></div>
-          <div className="jt-boxes">{suggestions.slice(0, 4).map((item) => <ProductBox key={item.slug} product={item} />)}</div>
+          <ProductBoxes products={suggestions} />
         </section> : null}
       </div>
     </main>

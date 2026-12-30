@@ -10,7 +10,7 @@ const EXIT_DURATION = 380;
  * Covers the page only until its first photo is there. It never waits for the
  * photos further down.
  */
-export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
+export default function SiteLoader() {
   const [state, setState] = useState<"shown" | "leaving" | "gone">("shown");
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
     let timer = 0;
     const leave = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => { setState("leaving"); onLeave(); }, Math.max(0, SHOWN_FOR_MS - performance.now()));
+      timer = window.setTimeout(() => setState("leaving"), Math.max(0, SHOWN_FOR_MS - performance.now()));
     };
     if (!photo || photo.complete) leave();
     else {
@@ -31,7 +31,7 @@ export default function SiteLoader({ onLeave }: { onLeave: () => void }) {
       photo?.removeEventListener("load", leave);
       photo?.removeEventListener("error", leave);
     };
-  }, [onLeave]);
+  }, []);
 
   useEffect(() => {
     if (state !== "leaving") return;
