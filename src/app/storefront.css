@@ -297,6 +297,34 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 }
 @media (prefers-reduced-motion: reduce) { .jt-campaign__title { animation: none; } }
 
+/* Join our community: the JT pass and its ticket stubs */
+.jt-pass { background: #b7d9ea; color: #0b0d10; }
+.jt-pass__inner { display: grid; justify-items: center; gap: 40px; max-width: 1240px; margin-inline: auto; padding: 44px var(--jt-gutter) 52px; }
+.jt-pass__inner > :last-child { width: 100%; }
+.jt-pass__card { position: relative; width: min(78%, 420px); box-shadow: 0 30px 60px -30px rgba(11, 13, 16, 0.6); transform: rotate(-2.5deg); transition: transform 700ms var(--jt-ease); }
+.jt-pass__card img { display: block; width: 100%; height: auto; }
+.jt-pass__card::before { content: ""; position: absolute; z-index: 1; top: 16px; left: 50%; width: 74px; height: 14px; margin-left: -37px; border-radius: 9px; background: #b7d9ea; }
+.jt-pass h2 { font-family: var(--jt-text); font-size: clamp(32px, 4.2vw, 60px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.04; }
+.jt-pass p { margin: 14px 0 28px; font-size: 17px; line-height: 1.5; color: #23343d; }
+.jt-pass ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jt-pass li a { --hole: calc(100% - 84px); display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; background: #fff; color: inherit; text-decoration: none; transition: transform 400ms var(--jt-ease);
+  -webkit-mask: radial-gradient(circle 9px at var(--hole) 0, transparent 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at var(--hole) 100%, transparent 98%, #000) 0 100% / 100% 51% no-repeat;
+  mask: radial-gradient(circle 9px at var(--hole) 0, transparent 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle 9px at var(--hole) 100%, transparent 98%, #000) 0 100% / 100% 51% no-repeat; }
+.jt-pass li a > :first-child { padding: 18px 20px; }
+.jt-pass strong { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.jt-pass small { font-size: 15px; color: #55595c; overflow-wrap: anywhere; }
+.jt-pass__icon { display: grid; place-items: center; align-self: stretch; border-left: 2px dashed #b9c4ca; }
+.jt-pass li a:focus-visible { outline-offset: -4px; }
+@media (min-width: 900px) {
+  .jt-pass__inner { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 96px); padding-block: 72px; }
+  .jt-pass__card { width: 100%; }
+}
+@media (hover: hover) {
+  .jt-pass:hover .jt-pass__card { transform: none; }
+  .jt-pass li a:hover { transform: translateX(10px); }
+}
+@media (prefers-reduced-motion: reduce) { .jt-pass__card, .jt-pass li a { transition: none; } }
+
 /* Moving photos above the footer */
 .jt-film { overflow: hidden; background: #fff; }
 .jt-film__row { display: flex; width: max-content; animation: jt-film 64s linear infinite paused; }
