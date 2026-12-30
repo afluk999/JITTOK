@@ -9,6 +9,8 @@ import { getAdminSettings, type AdminSettings } from "@/lib/adminSettings";
 import { paymentLabels, type PaymentMethod } from "@/lib/checkout";
 import { downloadCsv } from "@/lib/csv";
 import { formatPrice } from "@/lib/format";
+import { getOrderEmail, isEmailStatus } from "@/lib/orderEmail";
+import { sendOrderEmail } from "@/lib/orderEmailRequest";
 import { formatOrderDate, getOrders, orderStatuses, publishOrderTracking, updateOrder, type Order, type OrderStatus } from "@/lib/orderService";
 import { defaultCostSettings, getOrderCosts, getOrderProfit, type OrderCosts } from "@/lib/profit";
 
@@ -50,6 +52,24 @@ function OrderCard({ order, settings, startOpen, onSaved }: { order: Order; sett
   const set = (change: Patch) => { setPatch((current) => ({ ...current, ...change })); setNotice(null); };
   const text = (key: "customerName" | "customerPhone" | "customerEmail" | "pincode" | "deliveryAddress" | "courier" | "trackingNumber" | "trackingUrl" | "fulfilment" | "internalNotes" | "aftercareNotes") => ({ value: shown[key] ?? "", onChange: (value: string) => set({ [key]: value }) });
 
+  // Sends the email for the order's status and remembers that it went out.
+  async function email(current: Order): Promise<{ order: Order; text: string; sent: boolean }> {
+    try {
+      const to = await sendOrderEmail(current);
+      const emailsSent = { ...current.emailsSent, [current.status]: new Date().toISOString() };
+      if (current.id) await updateOrder(current.id, { emailsSent }).catch((error) => console.error("EMAIL NOTE ERROR:", error));
+      return { order: { ...current, emailsSent }, text: `Email sent to ${to}.`, sent: true };
+    } catch (error) { return { order: current, text: `The email was not sent. ${errorText(error)}`, sent: false }; }
+  }
+
+  async function emailAgain() {
+    setSaving(true);
+    const result = await email(order);
+    setNotice({ text: result.text, tone: result.sent ? "green" : "red" });
+    onSaved(result.order);
+    setSaving(false);
+  }
+
   async function save(extra: Patch = {}) {
     if (!order.id) return;
     const changes = Object.fromEntries(Object.entries({ ...patch, ...extra }).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])) as Patch;
@@ -59,10 +79,17 @@ function OrderCard({ order, settings, startOpen, onSaved }: { order: Order; sett
       await updateOrder(order.id, changes);
       const updated = { ...order, ...changes };
       setPatch({});
-      setNotice(await publishOrderTracking(updated).then(() => ({ text: "Saved. The customer's tracking page is updated.", tone: "green" as const }),
-        () => ({ text: "Saved. The customer's tracking page could not be updated. Open Setup check in the menu.", tone: "amber" as const })));
+      const tracked = await publishOrderTracking(updated).then(() => true, () => false);
+      // Only a new status sends an email, and each one goes out by itself once.
+      const due = updated.status !== order.status && isEmailStatus(updated.status) && !updated.emailsSent?.[updated.status];
+      const mailed = due && getOrderEmail(updated) ? await email(updated) : null;
+      setNotice({
+        text: ["Saved.", tracked ? "The customer's tracking page is updated." : "The customer's tracking page could not be updated. Open Setup check in the menu.",
+          mailed ? mailed.text : due ? "This customer gave no email address, so send the WhatsApp message below." : ""].filter(Boolean).join(" "),
+        tone: tracked && (!mailed || mailed.sent) ? "green" : "amber",
+      });
       setOpen(true);
-      onSaved(updated);
+      onSaved(mailed?.order ?? updated);
     } catch (error) { setNotice({ text: errorText(error), tone: "red" }); }
     finally { setSaving(false); }
   }
@@ -89,6 +116,10 @@ function OrderCard({ order, settings, startOpen, onSaved }: { order: Order; sett
           {orderStatuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
         {Object.keys(patch).length > 0 ? <button type="button" className="ad-btn ad-btn--line" disabled={saving} onClick={() => void save()}>{saving ? "Saving" : "Save changes"}</button> : null}
       </div>
+      {isEmailStatus(order.status) && getOrderEmail(order) ? <div className="ad-row">
+        <span className="ad-muted">{status?.label} email: {order.emailsSent?.[order.status] ? `sent ${new Date(order.emailsSent[order.status] ?? "").toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : "not sent"}</span>
+        <button type="button" className="ad-btn ad-btn--line ad-btn--small" disabled={saving || Object.keys(patch).length > 0} onClick={() => void emailAgain()}>{order.emailsSent?.[order.status] ? "Send it again" : "Send it now"}</button>
+      </div> : null}
       <OrderMessages key={`${order.status}-${order.trackingNumber ?? ""}`} order={order} paymentDetails={settings.paymentDetails} />
       <details><summary>Customer and address</summary><div style={{ display: "grid", gap: 16 }}>
         <div className="ad-grid"><Text label="Name" {...text("customerName")} /><Text label="Phone" type="tel" {...text("customerPhone")} /><Text label="Email" type="email" {...text("customerEmail")} /><Text label="Pincode" {...text("pincode")} />
@@ -144,7 +175,7 @@ function Orders() {
     : filter.statuses.includes(order.status) || kept.includes(order.id ?? ""));
 
   return <>
-    <PageHead title="Orders" text="Open an order, confirm it, then send the ready-written WhatsApp message.">
+    <PageHead title="Orders" text="Confirming an order, marking it as sent or delivered emails the customer. You can also send the ready-written WhatsApp message.">
       <button type="button" className="ad-btn ad-btn--line" disabled={shown.length === 0} onClick={() => exportOrders(shown)}><Download size={16} />Excel list</button>
     </PageHead>
     <input className="ad-input" type="search" aria-label="Search orders" placeholder="Search by name, phone, order ID or shirt" value={search} onChange={(event) => setSearch(event.target.value)} style={{ marginBottom: 14 }} />

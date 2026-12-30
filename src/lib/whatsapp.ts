@@ -4,9 +4,9 @@ import { DELIVERY_TIME, SITE_URL } from "@/lib/site";
 import type { Order, OrderItem } from "@/lib/orderService";
 
 /*
- * Every WhatsApp and email text the shop uses, in one place.
+ * Every WhatsApp text the shop uses, in one place. Automatic emails are in orderEmail.ts.
  * Links use WhatsApp's own wa.me format: the message opens ready to send and
- * a person presses Send. Nothing is sent automatically.
+ * a person presses Send.
  */
 export function whatsappLink(phone: string, message: string) {
   let digits = phone.replace(/\D/g, "").replace(/^0+/, "");

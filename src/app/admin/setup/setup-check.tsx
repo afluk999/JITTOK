@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, PageHead } from "@/components/admin/ui";
+import { Card, errorText, Note, PageHead, type Notice } from "@/components/admin/ui";
 import { getAdminSettings } from "@/lib/adminSettings";
 import { getHomeContent } from "@/lib/contentService";
+import { emailsAreReady, sendTestEmail } from "@/lib/orderEmailRequest";
 import { getOrders } from "@/lib/orderService";
 import { getProducts } from "@/lib/productService";
 
@@ -15,6 +16,31 @@ const checks = [
   { name: "Costs and payment details", run: getAdminSettings },
 ];
 const words: Record<Result, string> = { checking: "Checking", ok: "Working", blocked: "Blocked by Firebase", offline: "Could not check. Try again." };
+
+function EmailSetup() {
+  const [state, setState] = useState<"checking" | "ready" | "missing" | "unknown">("checking");
+  const [notice, setNotice] = useState<Notice>(null);
+  const [sending, setSending] = useState(false);
+  useEffect(() => { emailsAreReady().then((ready) => setState(ready ? "ready" : "missing"), () => setState("unknown")); }, []);
+
+  async function test() {
+    setSending(true);
+    setNotice(await sendTestEmail().then((to) => ({ text: `Test email sent to ${to}. Look in that inbox.`, tone: "green" as const }), (error) => ({ text: errorText(error), tone: "red" as const })));
+    setSending(false);
+  }
+
+  return <Card title="Automatic order emails" text="Customers who give an email address get one when their order is confirmed, sent and delivered.">
+    <p><span className="ad-tag" data-tone={state === "ready" ? "green" : state === "missing" ? "amber" : undefined}>{{ checking: "Checking", ready: "Password added", missing: "Not set up yet", unknown: "Could not check. Reload the page." }[state]}</span></p>
+    <Note notice={notice} />
+    {state === "ready" ? <div className="ad-row"><button type="button" className="ad-btn" disabled={sending} onClick={() => void test()}>{sending ? "Sending" : "Send a test email"}</button></div> : null}
+    <details open={state === "missing"}><summary>How to set it up</summary><ol style={{ paddingLeft: 20, display: "grid", gap: 9 }}>
+      <li>Sign in to Google as the shop&apos;s Gmail and turn on <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener noreferrer">2-Step Verification</a>.</li>
+      <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">App passwords</a>, type <strong>Jittok website</strong> and press Create. Copy the 16 letters. Do not send them to anyone.</li>
+      <li>In <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">Vercel</a>, open jittok, then Settings, then Environment Variables. Add the name <strong>GMAIL_APP_PASSWORD</strong>, paste the letters as the value, and save.</li>
+      <li>In Vercel, open Deployments and redeploy the newest one. Then come back here and send a test email.</li>
+    </ol><p className="ad-muted">If you change the Google password later, Google cancels the app password. Make a new one the same way.</p></details>
+  </Card>;
+}
 
 export default function SetupCheck({ rules }: { rules: string }) {
   const [results, setResults] = useState<Result[]>(checks.map(() => "checking"));
@@ -30,6 +56,7 @@ export default function SetupCheck({ rules }: { rules: string }) {
     </PageHead>
     <Card title="Connections"><ul className="ad-list" style={{ borderTop: 0 }}>{checks.map(({ name }, index) => <li key={name} className="ad-row" style={{ justifyContent: "space-between", padding: "11px 0" }}>
       <span>{name}</span><span className="ad-tag" data-tone={results[index] === "ok" ? "green" : results[index] === "blocked" ? "red" : undefined}>{words[results[index]]}</span></li>)}</ul></Card>
+    <EmailSetup />
     <Card title={blocked ? "Fix it in Firebase" : "Firebase rules"} text={blocked ? "Firebase still has the older rules. Do this once, it takes about two minutes." : "Only needed when something above is blocked."}>
       <ol style={{ paddingLeft: 20, display: "grid", gap: 9 }}>
         <li>Press &ldquo;Copy the rules&rdquo;.</li>

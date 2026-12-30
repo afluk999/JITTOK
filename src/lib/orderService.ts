@@ -55,6 +55,8 @@ export type Order = {
   costs?: OrderCosts;
   aftercare?: "none" | "exchange-requested" | "exchange-completed" | "refund-requested" | "refund-completed";
   aftercareNotes?: string;
+  // When each automatic email went out, so none is sent twice by itself.
+  emailsSent?: Partial<Record<OrderStatus, string>>;
 
   // Where the order was placed from, useful for tracking which
   // page converts best.
@@ -202,7 +204,7 @@ export async function updateOrder(
       | "deliveryAddress"
       | "pincode"
       | "customerEmail" | "paymentMethod" | "fulfilment" | "costs"
-      | "courier" | "trackingNumber" | "trackingUrl" | "internalNotes" | "aftercare" | "aftercareNotes"
+      | "courier" | "trackingNumber" | "trackingUrl" | "internalNotes" | "aftercare" | "aftercareNotes" | "emailsSent"
     >
   >,
 ) {
