@@ -1,7 +1,7 @@
 import { defaultHomePresentation, normalizeHomePresentation, validImageSource, type HomePresentation } from "@/lib/homePresentation";
 import { adminFirestore, firestore, showChangesNow } from "@/lib/firestoreAccess";
 import { defaultCheckoutSettings, normaliseCheckoutSettings, type CheckoutSettings } from "@/lib/checkout";
-import { gradientShirtSlugs, newShirtSlugs } from "@/data/drop";
+import { bestSellerSlugs, newShirtSlugs } from "@/data/drop";
 import { DEFAULT_ANNOUNCEMENTS, DELIVERY_TIME, FALLBACK_WHATSAPP, SUPPORT_EMAIL } from "@/lib/site";
 
 /*
@@ -174,9 +174,9 @@ export const defaultHomeContent: HomeContent = {
   presentation: defaultHomePresentation,
   checkout: defaultCheckoutSettings,
   shopLines: defaultShopLines,
-  bestSellers: [],
+  bestSellers: bestSellerSlugs,
   newShirts: newShirtSlugs,
-  moreShirts: gradientShirtSlugs,
+  moreShirts: [],
   brandImage: "/drop/garage.jpg",
   campaignImage: "/drop/campaign-studio.jpg",
   campaignTitle: "Own your FITTOK",
