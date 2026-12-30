@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Amount, Card, errorText, Note, PageHead, Switch, Text, useSiteContent, type Notice } from "@/components/admin/ui";
+import { Amount, Card, errorText, Note, PageHead, Text, useSiteContent, type Notice } from "@/components/admin/ui";
 import { explainAdminError, getAdminSettings, updateAdminSettings } from "@/lib/adminSettings";
 import { getQuote, type CheckoutSettings } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";

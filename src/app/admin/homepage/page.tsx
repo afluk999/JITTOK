@@ -1,11 +1,12 @@
 "use client";
 
-import ProductPicker from "@/components/admin/ProductPicker";
-import { Card, Note, PageHead, Photo, Switch, Text, useSiteContent } from "@/components/admin/ui";
+import { useState } from "react";
+import ProductPicker, { productLabel } from "@/components/admin/ProductPicker";
+import { Card, MoveButtons, moved, Note, PageHead, Photo, preview, Switch, Text, UploadButton, useSiteContent } from "@/components/admin/ui";
 import { useProducts } from "@/components/admin/useProducts";
-import { defaultHomeContent, defaultShopLines, type HomeContent, type HomeSectionVisibility, type ShopLine } from "@/lib/contentService";
+import { defaultHomeContent, defaultShopLines, type FilmPhoto, type HomeContent, type HomeSectionVisibility, type ShopLine } from "@/lib/contentService";
 import { defaultHomePresentation, safeInternalHref, type HomePresentation } from "@/lib/homePresentation";
-import { getBestSellers } from "@/lib/productService";
+import { getBestSellers, type AdminProduct } from "@/lib/productService";
 
 function check({ presentation: hero, shopLines }: HomeContent) {
   if (hero.heroButton && safeInternalHref(hero.heroHref, "") !== hero.heroHref) return "The button link must start with / such as /collections.";
@@ -17,6 +18,36 @@ function check({ presentation: hero, shopLines }: HomeContent) {
 // datetime-local has no time zone. The shop runs on India time.
 const toIndia = (iso: string) => iso ? new Date(Date.parse(iso) + 330 * 60000).toISOString().slice(0, 16) : "";
 const fromIndia = (value: string) => value ? new Date(`${value}:00+05:30`).toISOString() : "";
+
+// The website needs the real size of each photo to keep its shape.
+function measure(src: string) {
+  return new Promise<{ width: number; height: number }>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.onerror = () => reject(new Error("The photo was uploaded but could not be opened. Try again."));
+    image.src = src;
+  });
+}
+
+function FilmEditor({ photos, products, onChange }: { photos: FilmPhoto[]; products: AdminProduct[]; onChange: (photos: FilmPhoto[]) => void }) {
+  const [problem, setProblem] = useState("");
+  const shirts = products.filter((product) => !product.retired && product.status !== "draft" && product.status !== "archived");
+  async function add(urls: string[]) {
+    try { onChange([...photos, ...await Promise.all(urls.map(async (src) => ({ src, ...await measure(src), slug: "" })))]); }
+    catch (error) { setProblem((error as Error).message); }
+  }
+  return <>
+    <ol className="ad-shots">{photos.map((photo, index) => <li key={photo.src}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small preview for the owner */}
+      <img src={preview(photo.src)} alt={`Photo ${index + 1}`} />
+      <div><MoveButtons index={index} count={photos.length} name={`photo ${index + 1}`} onMove={(to) => onChange(moved(photos, index, to))} onRemove={() => onChange(photos.filter((item) => item !== photo))} /></div>
+      <div style={{ paddingTop: 0 }}><select className="ad-input" aria-label={`Photo ${index + 1} opens`} value={photo.slug} onChange={(event) => onChange(photos.map((item) => item === photo ? { ...item, slug: event.target.value } : item))}>
+        <option value="">Opens all shirts</option>{shirts.map((shirt) => <option key={shirt.slug} value={shirt.slug}>{productLabel(shirt)}</option>)}</select></div>
+    </li>)}</ol>
+    <div><UploadButton label="Add photos" multiple onPhotos={(urls) => void add(urls)} onError={setProblem} /></div>
+    {problem ? <p role="alert" style={{ color: "#9c1c1c" }}>{problem}</p> : null}
+  </>;
+}
 
 export default function HomePageEditor() {
   const { content, set, loading, bar } = useSiteContent(check);
@@ -76,6 +107,16 @@ export default function HomePageEditor() {
     <Card title="7. Big words with a photo inside" {...section("campaign")}>
       <Text label="Words" value={content.campaignTitle} onChange={(campaignTitle) => set({ campaignTitle })} hint="Two to four short words look best" />
       <Photo wide label="Photo inside the words" value={content.campaignImage} original={defaultHomeContent.campaignImage} onChange={(campaignImage) => set({ campaignImage })} />
+    </Card>
+    <Card title="8. Join our community" text="Instagram, WhatsApp and email come from the Contact and social page." {...section("community")}>
+      <div className="ad-grid">
+        <Text label="Title" value={content.communityTitle} onChange={(communityTitle) => set({ communityTitle })} />
+        <Text label="Line under it" value={content.communityText} onChange={(communityText) => set({ communityText })} />
+      </div>
+      <Photo label="Photo" value={content.communityImage} original={defaultHomeContent.communityImage} onChange={(communityImage) => set({ communityImage })} hint="Tall, 3:4, such as 1080 x 1440" />
+    </Card>
+    <Card title="9. Moving photo row" text="The last part above the footer. Pressing a photo opens the shirt you choose under it." {...section("film")}>
+      {products ? <FilmEditor photos={content.filmPhotos} products={products} onChange={(filmPhotos) => set({ filmPhotos })} /> : null}
     </Card>
     {bar}
   </>;

@@ -51,6 +51,9 @@ export type ShopLine = {
   products?: string[];
 };
 
+// A photo in the moving row at the end of the home page, and the shirt it opens. The size keeps its shape.
+export type FilmPhoto = { src: string; width: number; height: number; slug: string };
+
 export type AboutPoint = { title: string; text: string };
 
 // Which parts of the home page are shown, in the order they appear.
@@ -62,6 +65,8 @@ export type HomeSectionVisibility = {
   brandPhoto: boolean;
   moreShirts: boolean;
   campaign: boolean;
+  community: boolean;
+  film: boolean;
 };
 
 export type HomeContent = {
@@ -77,6 +82,10 @@ export type HomeContent = {
   // Banner with a photo inside big words.
   campaignImage: string;
   campaignTitle: string;
+  communityImage: string;
+  communityTitle: string;
+  communityText: string;
+  filmPhotos: FilmPhoto[];
   // Short lines that move across the red bar at the top.
   announcements: string[];
 
@@ -116,7 +125,7 @@ export type HomeContent = {
 };
 
 const defaultSectionVisibility: HomeSectionVisibility = {
-  hero: true, shopLines: true, newArrivals: true, newShirts: true, brandPhoto: true, moreShirts: true, campaign: true,
+  hero: true, shopLines: true, newArrivals: true, newShirts: true, brandPhoto: true, moreShirts: true, campaign: true, community: true, film: true,
 };
 
 export const defaultCollectionsList: CollectionDefinition[] = [
@@ -151,6 +160,16 @@ export const defaultShopLines: ShopLine[] = [
   { id: "utility", name: "Utility", tagline: "Everything that finishes the fit", image: "/drop/card-utility.jpg", collections: ["store"], products: ["camo-raglan-long-sleeve"] },
 ];
 
+export const defaultFilmPhotos: FilmPhoto[] = [
+  { src: "/drop/hero-phone-call.jpg", width: 1402, height: 1122, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-3.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+  { src: "/drop/model-ivory.jpg", width: 1086, height: 1448, slug: "ivory-crewneck-long-sleeve" },
+  { src: "/drop/model-camo-close.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-1.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+  { src: "/drop/model-camo-side.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
+  { src: "/drop/model-black-2.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+];
+
 export const defaultHomeContent: HomeContent = {
   presentation: defaultHomePresentation,
   checkout: defaultCheckoutSettings,
@@ -161,6 +180,10 @@ export const defaultHomeContent: HomeContent = {
   brandImage: "/drop/garage.jpg",
   campaignImage: "/drop/campaign-studio.jpg",
   campaignTitle: "Own your FITTOK",
+  communityImage: "/drop/community-pass.jpg",
+  communityTitle: "Join our community",
+  communityText: "Pick your way in. We are on all three.",
+  filmPhotos: defaultFilmPhotos,
   announcements: DEFAULT_ANNOUNCEMENTS,
   collectionsList: defaultCollectionsList,
   categoriesList: defaultCategoriesList,
@@ -531,6 +554,13 @@ export function normaliseHomeContent(data: Partial<HomeContent>): HomeContent {
     brandImage: cleanPhoto(data.brandImage, d.brandImage),
     campaignImage: cleanPhoto(data.campaignImage, d.campaignImage),
     campaignTitle: cleanText(data.campaignTitle, d.campaignTitle),
+    communityImage: cleanPhoto(data.communityImage, d.communityImage),
+    communityTitle: cleanText(data.communityTitle, d.communityTitle),
+    communityText: optionalText(data.communityText, d.communityText),
+    filmPhotos: Array.isArray(data.filmPhotos)
+      ? data.filmPhotos.filter((photo) => photo && typeof photo.src === "string" && validImageSource(photo.src) && photo.width > 0 && photo.height > 0)
+        .map(({ src, width, height, slug }) => ({ src, width, height, slug: typeof slug === "string" ? slug : "" }))
+      : d.filmPhotos,
     announcements: cleanStringArray(data.announcements, d.announcements),
     collectionsList: normaliseCollectionsList(data.collectionsList),
     categoriesList: normaliseCategoriesList(data.categoriesList),

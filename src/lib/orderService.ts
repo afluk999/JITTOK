@@ -65,6 +65,30 @@ export type Order = {
 };
 
 
+// One set of names and colours for a status, on every admin page.
+export const orderStatuses: Array<{ value: OrderStatus; label: string; tone?: "green" | "red" | "amber" | "blue" }> = [
+  { value: "new", label: "New", tone: "amber" },
+  { value: "confirmed", label: "Confirmed", tone: "blue" },
+  { value: "processing", label: "Being packed", tone: "blue" },
+  { value: "shipped", label: "On the way", tone: "blue" },
+  { value: "delivered", label: "Delivered", tone: "green" },
+  { value: "cancelled", label: "Cancelled", tone: "red" },
+  { value: "returned", label: "Returned", tone: "red" },
+];
+
+export function getOrderDate(order: Pick<Order, "createdAt">) {
+  return (order.createdAt as { toDate?: () => Date } | undefined)?.toDate?.() ?? null;
+}
+
+export function formatOrderDate(order: Pick<Order, "createdAt">) {
+  return getOrderDate(order)?.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) ?? "No date";
+}
+
+// "2026-12", on India time.
+export function getOrderMonth(order: Pick<Order, "createdAt">) {
+  return getOrderDate(order)?.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7) ?? "";
+}
+
 // Order IDs open the public tracking page, so they include random characters
 // that cannot be guessed from the time of an order.
 export function generateOrderReference() {
