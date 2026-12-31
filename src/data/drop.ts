@@ -32,9 +32,8 @@ function beanie(slug: string, variant: string, description: string, photos: stri
   };
 }
 
-// 0 keeps them off the website until the owner gives the price.
-const CAP_PRICE = 0;
-const SWEATPANTS_PRICE = 0;
+const CAP_PRICE = 599;
+const SWEATPANTS_PRICE = 1199;
 
 function cap(slug: string, variant: string, description: string, photos: string[], order: number): FirebaseProduct {
   return {
@@ -48,6 +47,7 @@ function sweatpants(slug: string, variant: string, description: string, photos: 
   return {
     ...piece(slug, "Wide-Leg Sweatpants", variant, "", description, photos, order),
     category: "Pants", storeCategory: "pants", isBestSeller: false,
+    sizeStock: { S: 20, M: 20, L: 20, XL: 20 }, stock: 80,
     price: SWEATPANTS_PRICE, sellingPrice: SWEATPANTS_PRICE, originalPrice: SWEATPANTS_PRICE, displayPrice: `₹${SWEATPANTS_PRICE}`,
   };
 }
