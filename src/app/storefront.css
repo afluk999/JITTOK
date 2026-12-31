@@ -587,8 +587,8 @@ body:has(.home-hero) .jt-nav[data-clear="true"] .jt-nav__logo img { filter: brig
 @media (hover: hover) { .jt-footer__links a:hover { color: var(--jt-ink); text-decoration: underline; text-underline-offset: 4px; } }
 .jt-footer p { font-size: max(13px, 14.5 * var(--u)); line-height: 1.65; color: var(--jt-soft); }
 .jt-footer .jt-btn { margin-top: calc(18 * var(--u)); }
-.jt-footer__mark { display: block; width: min(calc(620 * var(--u)), 82%); height: clamp(calc(110 * var(--u)), 17vw, calc(210 * var(--u))); margin: clamp(calc(24 * var(--u)), 4vw, calc(52 * var(--u))) auto; overflow: hidden; }
-.jt-footer__mark img { width: 100%; height: 100%; object-fit: contain; transform: scale(2.1); display: block; }
+.jt-footer__mark { display: block; width: min(calc(620 * var(--u)), 82%); margin: clamp(calc(60 * var(--u)), 6vw, calc(104 * var(--u))) auto; }
+.jt-footer__mark img { display: block; width: 100%; height: auto; }
 .jt-footer__end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(12 * var(--u)) calc(24 * var(--u)); padding-block: calc(22 * var(--u)) calc(30 * var(--u)); border-top: 1px solid var(--jt-line); font-size: 13px; color: var(--jt-mute); }
 .jt-footer__end nav { display: flex; gap: calc(22 * var(--u)); }
 
