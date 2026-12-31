@@ -80,24 +80,6 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [content.presentation.heroDesktop],
     },
 
-    icons: {
-      icon: [
-        {
-          url: "/icon.png",
-          type: "image/png",
-          sizes: "512x512",
-        },
-      ],
-
-      apple: [
-        {
-          url: "/icon.png",
-          type: "image/png",
-          sizes: "180x180",
-        },
-      ],
-    },
-
     formatDetection: {
       email: false,
       address: false,
