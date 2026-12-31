@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -44,8 +45,7 @@ export default function Footer() {
         </div>
       </div>
       <Link href="/" className="jt-footer__mark" aria-label="JITTOK home">
-        {/* eslint-disable-next-line @next/next/no-img-element -- already loaded by the navigation bar */}
-        <img src="/jittok-logo.webp" alt="" loading="lazy" />
+        <Image src="/drop/jittokcult-red.webp" alt="" width={1400} height={188} sizes="(max-width: 760px) 82vw, 620px" />
       </Link>
       <div className="jt-footer__end">
         <p>© {new Date().getFullYear()} JITTOK. All rights reserved.</p>
