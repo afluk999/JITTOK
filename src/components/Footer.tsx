@@ -45,7 +45,7 @@ export default function Footer() {
         </div>
       </div>
       <Link href="/" className="jt-footer__mark" aria-label="JITTOK home">
-        <Image src="/drop/jittokcult-red.webp" alt="" width={1400} height={188} sizes="(max-width: 760px) 82vw, 620px" />
+        <Image src="/drop/jittokcult-red.webp" alt="" width={1400} height={188} sizes="(max-width: 760px) 100vw, 1100px" />
       </Link>
       <div className="jt-footer__end">
         <p>© {new Date().getFullYear()} JITTOK. All rights reserved.</p>
