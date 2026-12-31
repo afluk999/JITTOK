@@ -277,6 +277,8 @@ button.jt-link { border: 0; color: inherit; cursor: pointer; background-color: t
 .jt-colour[data-colour="pink"] { --dot: #ff5ba3; }
 .jt-colour[data-colour="grey"] { --dot: #56575a; }
 .jt-colour[data-colour="brown"] { --dot: #7b3f1f; }
+.jt-colour[data-colour="red"] { --dot: #c8141b; }
+.jt-colour[data-colour="light grey"] { --dot: #a9a9ab; }
 .jt-colour:is([aria-pressed="true"], [aria-current="page"]) { color: var(--jt-ink); }
 .jt-colour:is([aria-pressed="true"], [aria-current="page"])::before { outline-color: var(--jt-ink); }
 .jt-buy .jt-colours { margin: 6px 0 4px; }

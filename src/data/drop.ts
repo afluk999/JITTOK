@@ -32,6 +32,26 @@ function beanie(slug: string, variant: string, description: string, photos: stri
   };
 }
 
+// 0 keeps them off the website until the owner gives the price.
+const CAP_PRICE = 0;
+const SWEATPANTS_PRICE = 0;
+
+function cap(slug: string, variant: string, description: string, photos: string[], order: number): FirebaseProduct {
+  return {
+    ...beanie(slug, variant, description, photos, order),
+    name: "JT Star Snapback", sizeGuideText: "This cap comes in one size.",
+    price: CAP_PRICE, sellingPrice: CAP_PRICE, originalPrice: CAP_PRICE, displayPrice: `₹${CAP_PRICE}`,
+  };
+}
+
+function sweatpants(slug: string, variant: string, description: string, photos: string[], order: number): FirebaseProduct {
+  return {
+    ...piece(slug, "Wide-Leg Sweatpants", variant, "", description, photos, order),
+    category: "Pants", storeCategory: "pants", isBestSeller: false,
+    price: SWEATPANTS_PRICE, sellingPrice: SWEATPANTS_PRICE, originalPrice: SWEATPANTS_PRICE, displayPrice: `₹${SWEATPANTS_PRICE}`,
+  };
+}
+
 export const dropProducts: FirebaseProduct[] = [
   piece("camo-raglan-long-sleeve", "Camo Raglan", "White / Camo", "raglan",
     "Long-sleeve raglan with a white body, camo sleeves and collar, and the JITTOK tag on the chest.",
@@ -113,6 +133,10 @@ export const dropProducts: FirebaseProduct[] = [
     ["black-beanie-front.webp", "black-beanie-back.webp"], 26),
   beanie("white-jittok-beanie", "White / Black", "White ribbed knit beanie with a folded edge and the JITTOK tag in black on the front.",
     ["white-beanie-front.webp", "white-beanie-back.webp"], 27),
+  cap("red-jt-star-snapback", "Red / White", "Red snapback cap with a flat brim and the JT star logo embroidered in white on the front.", ["red-cap-front.webp", "red-cap-side.webp"], 28),
+  cap("black-jt-star-snapback", "Black / White", "Black snapback cap with a flat brim and the JT star logo embroidered in white on the front.", ["black-cap-front.webp", "black-cap-side.webp"], 29),
+  sweatpants("black-wide-leg-sweatpants", "Black", "Black sweatpants with a wide leg, an elastic waistband, side pockets and the JT star logo in white on the front. One small pocket on the back.", ["black-sweatpants-front.webp", "black-sweatpants-back.webp"], 30),
+  sweatpants("grey-wide-leg-sweatpants", "Light Grey", "Light grey sweatpants with a wide leg, an elastic waistband, side pockets and the JT star logo in black on the front. One small pocket on the back.", ["grey-sweatpants-front.webp", "grey-sweatpants-back.webp"], 31),
 ];
 
 // One shirt in more than one colour: shown as a single product with a colour choice. The first colour is shown first.
@@ -123,6 +147,8 @@ export const colourGroups = [
   ["grey-waffle-raglan-long-sleeve", "brown-waffle-raglan-long-sleeve", "black-waffle-raglan-long-sleeve"],
   ["black-bad-days-tee", "white-bad-days-tee"],
   ["black-jittok-beanie", "white-jittok-beanie"],
+  ["red-jt-star-snapback", "black-jt-star-snapback"],
+  ["black-wide-leg-sweatpants", "grey-wide-leg-sweatpants"],
 ];
 
 // The shirts on the home page until others are chosen in Admin > Home page. Two colours of one shirt take one place.

@@ -170,13 +170,12 @@ export const defaultShopLines: ShopLine[] = [
 ];
 
 export const defaultFilmPhotos: FilmPhoto[] = [
-  { src: "/drop/hero-phone-call.jpg", width: 1402, height: 1122, slug: "camo-raglan-long-sleeve" },
-  { src: "/drop/model-black-3.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
-  { src: "/drop/model-ivory.jpg", width: 1086, height: 1448, slug: "ivory-crewneck-long-sleeve" },
-  { src: "/drop/model-camo-close.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
-  { src: "/drop/model-black-1.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
-  { src: "/drop/model-camo-side.jpg", width: 1086, height: 1448, slug: "camo-raglan-long-sleeve" },
-  { src: "/drop/model-black-2.jpg", width: 1024, height: 1365, slug: "black-crewneck-long-sleeve" },
+  { src: "/drop/film-camo-emblem.jpg", width: 1098, height: 1433, slug: "camo-emblem-raglan-long-sleeve" },
+  { src: "/drop/film-tie-dye-skate.jpg", width: 1448, height: 1086, slug: "black-tie-dye-long-sleeve" },
+  { src: "/drop/film-beanie.jpg", width: 1098, height: 1433, slug: "black-jittok-beanie" },
+  { src: "/drop/film-camo-jt.jpg", width: 1448, height: 1086, slug: "black-camo-jt-tee" },
+  { src: "/drop/film-duo.jpg", width: 1098, height: 1433, slug: "lavender-script-long-sleeve" },
+  { src: "/drop/film-dirt-bike.jpg", width: 1448, height: 1086, slug: "black-worldwide-gradient-tee" },
 ];
 
 export const defaultHomeContent: HomeContent = {
