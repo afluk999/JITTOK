@@ -36,7 +36,8 @@ export default function Navbar() {
   useEffect(() => {
     const check = () => {
       const hero = document.querySelector<HTMLElement>(".home-hero");
-      setScrolled(hero !== null && window.scrollY > hero.offsetHeight - 98);
+      const bar = document.querySelector<HTMLElement>(".jt-nav");
+      setScrolled(hero !== null && bar !== null && window.scrollY > hero.offsetHeight - bar.offsetTop - bar.offsetHeight);
     };
     const frame = requestAnimationFrame(check);
     window.addEventListener("scroll", check, { passive: true });

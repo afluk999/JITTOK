@@ -57,7 +57,7 @@ ${message || "I want to know more about your products."}`;
         style={{
           minHeight: "100vh",
           background: "#f6f2eb",
-          padding: isPhone ? "96px 16px 64px" : "150px 54px 90px",
+          padding: isPhone ? "calc(96 * var(--u)) calc(16 * var(--u)) calc(64 * var(--u))" : "calc(150 * var(--u)) calc(54 * var(--u)) calc(90 * var(--u))",
           fontFamily: '"Outfit", sans-serif',
           color: "#111",
           overflow: "hidden",
@@ -65,23 +65,23 @@ ${message || "I want to know more about your products."}`;
       >
         <div
           style={{
-            maxWidth: "1240px",
+            maxWidth: "calc(1240 * var(--u))",
             margin: "0 auto",
           }}
         >
           <section
             style={{
-              marginBottom: isPhone ? "34px" : "54px",
+              marginBottom: isPhone ? "calc(34 * var(--u))" : "calc(54 * var(--u))",
               display: "grid",
               gridTemplateColumns: isPhone ? "1fr" : "1fr auto",
-              gap: isPhone ? "18px" : "40px",
+              gap: isPhone ? "calc(18 * var(--u))" : "calc(40 * var(--u))",
               alignItems: "end",
             }}
           >
             <div>
               <p
                 style={{
-                  margin: "0 0 12px",
+                  margin: "0 0 calc(12 * var(--u))",
                   color: "#77736c",
                   fontSize: "11px",
                   fontWeight: 900,
@@ -96,7 +96,7 @@ ${message || "I want to know more about your products."}`;
                 style={{
                   margin: 0,
                   fontFamily: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
-                  fontSize: isPhone ? "70px" : "clamp(78px, 8vw, 128px)",
+                  fontSize: isPhone ? "calc(70 * var(--u))" : "clamp(calc(78 * var(--u)), 8vw, calc(128 * var(--u)))",
                   lineHeight: 0.84,
                   fontWeight: 400,
                   textTransform: "uppercase",
@@ -108,10 +108,10 @@ ${message || "I want to know more about your products."}`;
 
             <p
               style={{
-                margin: isPhone ? "0" : "0 0 10px",
-                maxWidth: isPhone ? "100%" : "360px",
+                margin: isPhone ? "0" : "0 0 calc(10 * var(--u))",
+                maxWidth: isPhone ? "100%" : "calc(360 * var(--u))",
                 color: "#4d4943",
-                fontSize: isPhone ? "13px" : "14px",
+                fontSize: isPhone ? "13px" : "max(13px, 14 * var(--u))",
                 lineHeight: 1.65,
               }}
             >
@@ -124,7 +124,7 @@ ${message || "I want to know more about your products."}`;
             style={{
               display: "grid",
               gridTemplateColumns: isPhone ? "1fr" : "0.9fr 1.1fr",
-              gap: isPhone ? "22px" : "34px",
+              gap: isPhone ? "calc(22 * var(--u))" : "calc(34 * var(--u))",
               alignItems: "start",
             }}
           >
@@ -132,15 +132,15 @@ ${message || "I want to know more about your products."}`;
               style={{
                 background: "#111",
                 color: "#f6f2eb",
-                padding: isPhone ? "30px 24px" : "42px",
-                minHeight: isPhone ? "auto" : "520px",
+                padding: isPhone ? "calc(30 * var(--u)) calc(24 * var(--u))" : "calc(42 * var(--u))",
+                minHeight: isPhone ? "auto" : "calc(520 * var(--u))",
               }}
             >
               <h2
                 style={{
-                  margin: "0 0 30px",
+                  margin: "0 0 calc(30 * var(--u))",
                   fontFamily: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
-                  fontSize: isPhone ? "48px" : "58px",
+                  fontSize: isPhone ? "calc(48 * var(--u))" : "calc(58 * var(--u))",
                   lineHeight: 0.9,
                   fontWeight: 400,
                   textTransform: "uppercase",
@@ -163,14 +163,14 @@ ${message || "I want to know more about your products."}`;
 
               <div
                 style={{
-                  marginTop: "42px",
-                  paddingTop: "28px",
+                  marginTop: "calc(42 * var(--u))",
+                  paddingTop: "calc(28 * var(--u))",
                   borderTop: "1px solid rgba(246,242,235,0.16)",
                 }}
               >
                 <p
                   style={{
-                    margin: "0 0 16px",
+                    margin: "0 0 calc(16 * var(--u))",
                     fontSize: "12px",
                     fontWeight: 800,
                     letterSpacing: "1.2px",
@@ -180,7 +180,7 @@ ${message || "I want to know more about your products."}`;
                   Social
                 </p>
 
-                <div style={{ display: "flex", gap: "14px" }}>
+                <div style={{ display: "flex", gap: "calc(14 * var(--u))" }}>
                   <a
                     href={instagramUrl}
                     target="_blank"
@@ -214,16 +214,16 @@ ${message || "I want to know more about your products."}`;
               style={{
                 background: "#f2eee7",
                 border: "1px solid #e5ded4",
-                padding: isPhone ? "28px 20px" : "42px",
-                minHeight: isPhone ? "auto" : "520px",
+                padding: isPhone ? "calc(28 * var(--u)) calc(20 * var(--u))" : "calc(42 * var(--u))",
+                minHeight: isPhone ? "auto" : "calc(520 * var(--u))",
               }}
             >
               <div
                 style={{
                   display: "grid",
                   gridTemplateColumns: isPhone ? "1fr" : "1fr 1fr",
-                  gap: isPhone ? "14px" : "18px",
-                  marginBottom: "18px",
+                  gap: isPhone ? "calc(14 * var(--u))" : "calc(18 * var(--u))",
+                  marginBottom: "calc(18 * var(--u))",
                 }}
               >
                 <Input
@@ -241,7 +241,7 @@ ${message || "I want to know more about your products."}`;
                 />
               </div>
 
-              <div style={{ marginBottom: "18px" }}>
+              <div style={{ marginBottom: "calc(18 * var(--u))" }}>
                 <Input
                   label="Email"
                   placeholder="your@email.com"
@@ -250,7 +250,7 @@ ${message || "I want to know more about your products."}`;
                 />
               </div>
 
-              <div style={{ marginBottom: "18px" }}>
+              <div style={{ marginBottom: "calc(18 * var(--u))" }}>
                 <Input
                   label="Phone"
                   placeholder="+91 92073 00901"
@@ -262,7 +262,7 @@ ${message || "I want to know more about your products."}`;
               <label
                 style={{
                   display: "block",
-                  marginBottom: "10px",
+                  marginBottom: "calc(10 * var(--u))",
                   fontSize: "12px",
                   fontWeight: 800,
                   letterSpacing: "1px",
@@ -278,16 +278,16 @@ ${message || "I want to know more about your products."}`;
                 placeholder="Write your message..."
                 style={{
                   width: "100%",
-                  minHeight: isPhone ? "130px" : "150px",
+                  minHeight: isPhone ? "calc(130 * var(--u))" : "calc(150 * var(--u))",
                   border: "1px solid #d8d0c4",
                   background: "#f6f2eb",
                   outline: "none",
-                  padding: "16px",
+                  padding: "calc(16 * var(--u))",
                   fontFamily: '"Outfit", sans-serif',
-                  fontSize: "14px",
+                  fontSize: "max(13px, 14 * var(--u))",
                   color: "#111",
                   resize: "vertical",
-                  marginBottom: "24px",
+                  marginBottom: "calc(24 * var(--u))",
                 }}
               />
 
@@ -295,15 +295,15 @@ ${message || "I want to know more about your products."}`;
                 type="submit"
                 style={{
                   width: isPhone ? "100%" : "auto",
-                  height: "56px",
-                  padding: "0 28px",
+                  height: "calc(56 * var(--u))",
+                  padding: "0 calc(28 * var(--u))",
                   border: "none",
                   background: "#111",
                   color: "#fff",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: "14px",
+                  gap: "calc(14 * var(--u))",
                   fontSize: "12px",
                   fontWeight: 900,
                   letterSpacing: "1px",
@@ -337,8 +337,8 @@ function ContactItem({
     <div
       style={{
         display: "flex",
-        gap: "16px",
-        marginBottom: "24px",
+        gap: "calc(16 * var(--u))",
+        marginBottom: "calc(24 * var(--u))",
         color: "rgba(246,242,235,0.72)",
       }}
     >
@@ -347,7 +347,7 @@ function ContactItem({
       <div>
         <p
           style={{
-            margin: "0 0 6px",
+            margin: "0 0 calc(6 * var(--u))",
             color: "#f6f2eb",
             fontSize: "12px",
             fontWeight: 800,
@@ -358,7 +358,7 @@ function ContactItem({
           {title}
         </p>
 
-        <p style={{ margin: 0, fontSize: "14px" }}>{children}</p>
+        <p style={{ margin: 0, fontSize: "max(13px, 14 * var(--u))" }}>{children}</p>
       </div>
     </div>
   );
@@ -380,7 +380,7 @@ function Input({
       <span
         style={{
           display: "block",
-          marginBottom: "10px",
+          marginBottom: "calc(10 * var(--u))",
           fontSize: "12px",
           fontWeight: 800,
           letterSpacing: "1px",
@@ -396,13 +396,13 @@ function Input({
         placeholder={placeholder}
         style={{
           width: "100%",
-          height: "52px",
+          height: "calc(52 * var(--u))",
           border: "1px solid #d8d0c4",
           background: "#f6f2eb",
           outline: "none",
-          padding: "0 16px",
+          padding: "0 calc(16 * var(--u))",
           fontFamily: '"Outfit", sans-serif',
-          fontSize: "14px",
+          fontSize: "max(13px, 14 * var(--u))",
           color: "#111",
         }}
       />
@@ -411,8 +411,8 @@ function Input({
 }
 
 const socialStyle: CSSProperties = {
-  width: "42px",
-  height: "42px",
+  width: "calc(42 * var(--u))",
+  height: "calc(42 * var(--u))",
   borderRadius: "50%",
   border: "1px solid rgba(246,242,235,0.22)",
   color: "#f6f2eb",
