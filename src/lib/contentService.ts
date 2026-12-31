@@ -80,8 +80,6 @@ export type HomeContent = {
   // Wide photo between the shirt rows.
   brandImage: string;
   // Banner with a photo inside big words.
-  campaignImage: string;
-  campaignTitle: string;
   communityImage: string;
   communityTitle: string;
   communityText: string;
@@ -186,8 +184,6 @@ export const defaultHomeContent: HomeContent = {
   newShirts: newShirtSlugs,
   moreShirts: moreShirtSlugs,
   brandImage: "/drop/garage.jpg",
-  campaignImage: "/drop/campaign-studio.jpg",
-  campaignTitle: "Own your FITTOK",
   communityImage: "/drop/community-pass.jpg",
   communityTitle: "Join our community",
   communityText: "Pick your way in. We are on all three.",
@@ -572,8 +568,6 @@ export function normaliseHomeContent(data: Partial<HomeContent>): HomeContent {
     newShirts: slugs(data.newShirts, d.newShirts),
     moreShirts: slugs(data.moreShirts, d.moreShirts),
     brandImage: cleanPhoto(data.brandImage, d.brandImage),
-    campaignImage: cleanPhoto(data.campaignImage, d.campaignImage),
-    campaignTitle: cleanText(data.campaignTitle, d.campaignTitle),
     communityImage: cleanPhoto(data.communityImage, d.communityImage),
     communityTitle: cleanText(data.communityTitle, d.communityTitle),
     communityText: optionalText(data.communityText, d.communityText),
