@@ -104,10 +104,7 @@ export default function HomePageEditor() {
       <Photo wide label="Wide photo" value={content.brandImage} original={defaultHomeContent.brandImage} onChange={(brandImage) => set({ brandImage })} hint="2000 x 800. Phones show the middle, so keep the logo there." />
     </Card>
     <Card title="6. More shirts" text="The row under the wide photo." {...section("moreShirts")}>{picker("More shirts", content.moreShirts, "moreShirts")}</Card>
-    <Card title="7. Big words with a photo inside" {...section("campaign")}>
-      <Text label="Words" value={content.campaignTitle} onChange={(campaignTitle) => set({ campaignTitle })} hint="Two to four short words look best" />
-      <Photo wide label="Photo inside the words" value={content.campaignImage} original={defaultHomeContent.campaignImage} onChange={(campaignImage) => set({ campaignImage })} />
-    </Card>
+    <Card title="7. Two moving rows" text="The JITTOKCULTURE mark and Shop the collection. Pressing them opens the collection." {...section("campaign")} />
     <Card title="8. Join our community" text="Instagram, WhatsApp and email come from the Contact and social page." {...section("community")}>
       <div className="ad-grid">
         <Text label="Title" value={content.communityTitle} onChange={(communityTitle) => set({ communityTitle })} />
