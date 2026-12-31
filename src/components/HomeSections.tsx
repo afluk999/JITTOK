@@ -4,7 +4,7 @@ import HeroWall from "@/components/HeroWall";
 import CategoryCards from "@/components/CategoryCards";
 import RowGlide from "@/components/RowGlide";
 import BestSellers from "@/components/Bestsellers";
-import BrandRows from "@/components/BrandRows";
+import CampaignBanner from "@/components/CampaignBanner";
 import NewShirts from "@/components/NewShirts";
 import CommunityPass from "@/components/CommunityPass";
 import PhotoFilm from "@/components/PhotoFilm";
@@ -22,7 +22,7 @@ export default function HomeSections({ content, products, now }: { content: Home
     {v.newShirts && <NewShirts products={products} slugs={content.newShirts} label="New shirts" />}
     {v.brandPhoto && <BrandPhoto image={content.brandImage} />}
     {v.moreShirts && <NewShirts products={products} slugs={content.moreShirts} label="More shirts" />}
-    {v.campaign && <BrandRows />}
+    {v.campaign && <CampaignBanner image={content.campaignImage} title={content.campaignTitle} href="/collections" />}
     {v.community && <CommunityPass image={content.communityImage} title={content.communityTitle} text={content.communityText} />}
     {v.film && <PhotoFilm photos={content.filmPhotos} products={products} />}
   </>;
