@@ -116,7 +116,7 @@ export default function CheckoutPage() {
           <div className="jt-fields">
             {field("name", "Full name", (props) => <input {...props} autoComplete="name" />, true)}
             {field("address", "Complete address", (props) => <textarea {...props} autoComplete="street-address" rows={3} placeholder="House, street, area, landmark" />, true)}
-            {field("email", "Email address (optional)", (props) => <input {...props} type="email" inputMode="email" autoComplete="email" />, true)}
+            {field("email", "Email address (optional)", (props) => <input {...props} type="email" inputMode="email" autoComplete="email" />, true, "We email you when your order is confirmed, shipped and delivered")}
             {field("phone", "Phone number", (props) => <input {...props} type="tel" inputMode="tel" autoComplete="tel" />, false, "We confirm your order on this WhatsApp number")}
             {field("altPhone", "Alternate phone number (optional)", (props) => <input {...props} type="tel" inputMode="tel" autoComplete="off" />, false, "The courier can try this one too")}
             {field("pincode", "PIN code", (props) => <input {...props} inputMode="numeric" autoComplete="postal-code" maxLength={6} />)}

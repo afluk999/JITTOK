@@ -304,3 +304,32 @@ test("the shopping feed lists each size once, groups colours, and gives only the
   assert.match(feed, /<g:image_link>https:\/\/jittok\.in\/drop\/a\.webp/);
   assert.match(feed, /<g:color>White\/Camo</);
 });
+
+const orderEmail = load("src/lib/orderEmail.ts", { "@/lib/checkout": checkout, "@/lib/format": format, "@/lib/site": site });
+const shopFacts = { deliveryTime: "7–9 days", exchangeText: "Message us within 7 days.", supportEmail: "shop@example.com" };
+
+test("order emails carry the right facts for each status", () => {
+  const order = { ...sampleOrder, paymentMethod: "cod", shipping: 100, total: 2098, courier: "DTDC", trackingNumber: "D123", trackingUrl: "https://track.example/D123", deliveryAddress: "12 Test House\nEmail: a@b.in" };
+  const confirmed = orderEmail.buildOrderEmail(order, "confirmed", shopFacts);
+  assert.equal(confirmed.subject, "Your order is confirmed (JT-TEST2345)");
+  for (const part of [confirmed.text, confirmed.html]) {
+    assert.match(part, /Hi Shini,[^]*7–9 days[^]*12 Test House[^]*BLACK WAFFLE[^]*₹2,098/);
+    assert.doesNotMatch(part, /a@b\.in|DTDC/);
+  }
+  const shipped = orderEmail.buildOrderEmail(order, "shipped", shopFacts);
+  assert.match(shipped.text, /keep ₹2,098 ready[^]*DTDC[^]*D123[^]*https:\/\/track\.example\/D123/);
+  assert.match(orderEmail.buildOrderEmail({ ...order, trackingUrl: "javascript:alert(1)" }, "shipped", shopFacts).html, /jittok\.in\/orders\?ref=JT-TEST2345/);
+  assert.match(orderEmail.buildOrderEmail(order, "delivered", shopFacts).text, /Message us within 7 days/);
+});
+
+test("customer text cannot add its own code to an email", () => {
+  const { html } = orderEmail.buildOrderEmail({ ...sampleOrder, customerName: "<img/src=x>", deliveryAddress: '"><script>x</script>' }, "confirmed", shopFacts);
+  assert.doesNotMatch(html, /<img|<script/);
+});
+
+test("the customer's email is found, also in orders saved under the older rules", () => {
+  assert.equal(orderEmail.getOrderEmail({ customerEmail: " a@b.in " }), "a@b.in");
+  assert.equal(orderEmail.getOrderEmail({ deliveryAddress: "12 Test House\nPayment: Prepaid\nEmail: a@b.in" }), "a@b.in");
+  for (const customerEmail of ["", "nobody", "a@b.in,c@d.in", "a@b.in\nBcc: c@d.in"]) assert.equal(orderEmail.getOrderEmail({ customerEmail }), "");
+  assert.deepEqual(["new", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"].filter(orderEmail.isEmailStatus), ["confirmed", "shipped", "delivered"]);
+});

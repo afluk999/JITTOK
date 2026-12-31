@@ -16,7 +16,7 @@ export default async function PrivacyPage() {
     <h2>On your device</h2>
     <p>Your cart, saved items and recent order IDs are kept in your own browser so you can come back to them. Clearing your browser data removes them. We do not use advertising or tracking cookies. The <Link href="/cookies">cookies page</Link> lists everything we keep.</p>
     <h2>Services we rely on</h2>
-    <p>Orders are stored with Google Firebase. Conversations happen on WhatsApp, under WhatsApp’s own privacy policy.</p>
+    <p>Orders are stored with Google Firebase. If you give your email, order updates are sent to it through Gmail. Conversations happen on WhatsApp, under WhatsApp’s own privacy policy.</p>
     <h2>Your choices</h2>
     <p>To see, correct or delete your information, email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.</p>
   </InfoPage>;
